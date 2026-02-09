@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "prepare": "husky install",
+    "test": "echo \"No tests yet\""
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^20.4.1",
+    "@commitlint/config-conventional": "^20.4.1"
+  }
+}
