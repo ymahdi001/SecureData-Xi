@@ -86,7 +86,7 @@ Si une commande retourne une erreur, le commit sera bloqué.
 chmod +x .husky/pre-commit
 ```
 
-## *** Tester un commit
+## ✅ Tester un commit
 ```bash
 git add .
 git commit -m "feat(api): test commitlint"
@@ -95,3 +95,31 @@ git commit -m "feat(api): test commitlint"
 Si le message respecte les règles → le commit passe ✅
 
 Sinon → le commit est bloqué avec un message d’erreur ❌
+
+
+
+## 🔍 Qualité du code & Analyse statique
+
+Ce projet utilise des plugins Maven pour le formatage du code et l’analyse statique.
+Ces outils sont configurés directement dans le fichier `pom.xml` (pas via Spring Initializr).
+
+### 🖌️ Formatage du code
+
+Pour formater automatiquement le code :
+- Vérifier le format
+```bash
+mvn spotless:check
+```
+- Corriger automatiquement
+```bash
+mvn spotless:apply
+```
+
+##  📊 Analyse statique du code
+
+Pour lancer les outils d’analyse statique :
+```bash
+mvn checkstyle:check
+mvn spotbugs:check
+
+```
