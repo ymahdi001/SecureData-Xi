@@ -1,3 +1,3 @@
 package fr.univ.pd2s.backend.model;
 
-public class EncryptionResult {}
+public record EncryptionResult(String encryptedPayload, String encryptedKs, String iv) {}
