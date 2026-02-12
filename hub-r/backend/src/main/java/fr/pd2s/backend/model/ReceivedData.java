@@ -12,13 +12,20 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ReceivedData {
-    
-    private String encryptedKs;
-    private String encryptedPayload;
-    private String iv; 
 
-    @Override
-    public String toString() {
-        return "encryptedKs : "+encryptedKs+"\n"+"encryptedPayload : "+encryptedPayload+"\n"+"iv : "+iv;
-    }
+  private String encryptedKs;
+  private String encryptedPayload;
+  private String iv;
+
+  @Override
+  public String toString() {
+    return "encryptedKs : "
+        + encryptedKs
+        + "\n"
+        + "encryptedPayload : "
+        + encryptedPayload
+        + "\n"
+        + "iv : "
+        + iv;
+  }
 }
