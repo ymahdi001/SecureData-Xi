@@ -32,7 +32,7 @@ public class EncryptionMapper {
    * @param attributes Map of attributeName -> value
    * @return JSON string
    */
-  private String toJson(Map<String, String> attributes) {
+  public String toJson(Map<String, String> attributes) {
     try {
       return objectMapper.writeValueAsString(attributes);
     } catch (Exception e) { // TODO create exception handle

@@ -7,4 +7,5 @@ spring:
       uri: mongodb://localhost:27017/pd2s
 
 
-
+rsa:
+  public-key: TO_FILL
