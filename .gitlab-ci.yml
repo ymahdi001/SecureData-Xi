@@ -1,5 +1,9 @@
 image: maven:3.9.6-eclipse-temurin-21
 
+default:
+  tags:
+    - Gitlab-runner
+
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
 
