@@ -39,6 +39,7 @@ public class AesKeyAdapter implements SymmetricKey {
    *
    * @return the wrapped {@link SecretKey}
    */
+  @Override
   public SecretKey getSecretKey() {
     return secretKey;
   }

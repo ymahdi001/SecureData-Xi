@@ -1,5 +1,7 @@
 package fr.univ.pd2s.backend.crypto;
 
+import javax.crypto.SecretKey;
+
 /**
  * Abstraction representing a symmetric encryption key.
  *
@@ -20,4 +22,6 @@ public interface SymmetricKey {
    * @return the raw key bytes
    */
   byte[] getBytes();
+
+  public SecretKey getSecretKey();
 }
