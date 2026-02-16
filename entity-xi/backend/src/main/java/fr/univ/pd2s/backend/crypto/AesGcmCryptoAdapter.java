@@ -22,6 +22,8 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class AesGcmCryptoAdapter implements SymmetricCryptoService {
+  private static final SecureRandom secureRandom = new SecureRandom();
+
   private final RsaCryptoAdapter rsaEncryptor;
 
   /** Cipher transformation used for AES-GCM. */
@@ -120,7 +122,7 @@ public class AesGcmCryptoAdapter implements SymmetricCryptoService {
 
   private byte[] generateIv() {
     byte[] iv = new byte[IV_SIZE];
-    new SecureRandom().nextBytes(iv);
+    secureRandom.nextBytes(iv);
 
     return iv;
   }
