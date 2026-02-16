@@ -1,8 +1,8 @@
 package fr.univ.pd2s.backend.model;
 
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.Map;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,7 +21,6 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @Getter
 @Setter
 @Builder
-@AllArgsConstructor
 @NoArgsConstructor
 @Document(collection = "encrypted_data")
 public class EncryptedData {
@@ -33,7 +32,7 @@ public class EncryptedData {
   @Indexed private String tag;
 
   /** Hashed indexes generated from payload attributes for secure search. */
-  private Map<String, String> indexHash;
+  @Builder.Default private Map<String, String> indexHash = new HashMap<>();
 
   /** AES-encrypted JSON payload. */
   private String encryptedPayload;
@@ -46,4 +45,32 @@ public class EncryptedData {
 
   /** Timestamp of record creation. Defaults to current time. */
   private Instant createdAt = Instant.now();
+
+  // Defensive constructor
+  public EncryptedData(
+      String id,
+      String tag,
+      Map<String, String> indexHash,
+      String encryptedPayload,
+      String encryptedKs,
+      String iv,
+      Instant createdAt) {
+    this.id = id;
+    this.tag = tag;
+    this.indexHash = indexHash == null ? new HashMap<>() : new HashMap<>(indexHash);
+    this.encryptedPayload = encryptedPayload;
+    this.encryptedKs = encryptedKs;
+    this.iv = iv;
+    this.createdAt = createdAt;
+  }
+
+  // Defensive Getter
+  public Map<String, String> getIndexHash() {
+    return Map.copyOf(indexHash);
+  }
+
+  // Defensive setter
+  public void setIndexHash(Map<String, String> indexHash) {
+    this.indexHash = indexHash == null ? new HashMap<>() : new HashMap<>(indexHash);
+  }
 }
