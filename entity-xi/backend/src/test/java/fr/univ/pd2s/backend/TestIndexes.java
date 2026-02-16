@@ -1,12 +1,14 @@
 package fr.univ.pd2s.backend;
 
-import fr.univ.pd2s.backend.service.IndexRecoveryService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map.Entry;
+
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import fr.univ.pd2s.backend.service.IndexRecoveryService;
 
 public class TestIndexes {
 
@@ -32,7 +34,7 @@ public class TestIndexes {
     """;
   private IndexRecoveryService service;
   private List<List<String>> indexes;
-  private Iterable<? extends Entry<String, String>> result;
+  private Iterable<? extends Entry<Iterable<String>, String>> result;
 
   @BeforeEach
   void setUp() {
