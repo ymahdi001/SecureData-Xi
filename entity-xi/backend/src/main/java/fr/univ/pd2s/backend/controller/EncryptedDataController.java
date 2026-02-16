@@ -2,6 +2,7 @@ package fr.univ.pd2s.backend.controller;
 
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.service.EncryptedDataService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,7 +36,7 @@ public class EncryptedDataController {
    * @return HTTP 202 Accepted if the batch is successfully received for processing
    */
   @PostMapping("/batch") // TODO: adjust endpoint path if needed
-  public ResponseEntity<Void> encryptBatch(@RequestBody EncryptionBatchRequest request) {
+  public ResponseEntity<Void> encryptBatch(@Valid @RequestBody EncryptionBatchRequest request) {
     encryptionService.encryptAndStoreBatch(request);
     return ResponseEntity.status(HttpStatus.ACCEPTED).build();
   }
