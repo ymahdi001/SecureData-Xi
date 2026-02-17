@@ -2,13 +2,13 @@ package fr.univ.pd2s.backend;
 
 import fr.univ.pd2s.backend.service.IndexRecoveryService;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map.Entry;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.shaded.org.yaml.snakeyaml.util.ArrayUtils;
 
 public class TestIndexes {
 
@@ -43,7 +43,8 @@ public class TestIndexes {
   }
 
   private void addIndexToIndexes(String[] indexArray) {
-    List<String> indexList = ArrayUtils.toUnmodifiableList(indexArray);
+    List<String> indexList;
+    indexList = Arrays.asList(indexArray);
     indexes.add(indexList);
   }
 
@@ -229,9 +230,10 @@ public class TestIndexes {
 
   @Test
   public void getIndexValuesFromJSON_shouldWorkInBusinessScenario() {
-    addIndexToIndexes(new String[] {"user_name"});
+    addIndexToIndexes(new String[] {"username"});
     addIndexToIndexes(new String[] {"first_name", "last_name"});
     addIndexToIndexes(new String[] {"phone_number"});
+    addIndexToIndexes(new String[] {"username", "missing_field"});
 
     Iterator<? extends Entry<Iterable<String>, String>> resultIt =
         service.getIndexValuesFromJSON(json, indexes).iterator();

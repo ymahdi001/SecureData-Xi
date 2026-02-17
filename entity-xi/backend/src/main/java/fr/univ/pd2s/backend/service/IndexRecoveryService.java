@@ -29,12 +29,19 @@ public class IndexRecoveryService {
     JsonObject jsonObject = JsonParser.parseString(jsonString).getAsJsonObject();
 
     for (Iterable<String> mainIndex : indexes) {
+      String result = "";
       for (String subIndex : mainIndex) {
         JsonElement matchInJson = jsonObject.get(subIndex);
 
         if (matchInJson != null) {
-          indexesList.add(new AbstractMap.SimpleEntry<>(mainIndex, matchInJson.toString()));
+          result += matchInJson.toString();
+        } else {
+          result = null;
+          break;
         }
+      }
+      if (result != null) {
+        indexesList.add(new AbstractMap.SimpleEntry<>(mainIndex, result));
       }
     }
 
