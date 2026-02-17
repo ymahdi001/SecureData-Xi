@@ -1,0 +1,65 @@
+@startuml
+' ==========================
+' Packages
+' ==========================
+package "Controller" {
+    class HubRController {
+        - xiClient : XiClient
+        - decryptionService : DecryptionService
+        + search(indexHash : Map<String,String>) : List<DecryptedDataResponse>
+    }
+}
+
+package "Service" {
+    class DecryptionService {
+        - aesService : SymmetricDecryptService
+        - rsaService : AsymmetricDecryptService
+        + decrypt(encryptedDataList : List<EncryptedDataRecord>) : List<DecryptedDataResponse>
+    }
+}
+
+package "Decryption Adapters" {
+    interface SymmetricDecryptService {
+        + decrypt(encryptedPayload : String, aesKey : byte[], iv : byte[]) : String
+    }
+    interface AsymmetricDecryptService {
+        + decryptKey(encryptedKeyBase64 : String) : byte[]
+    }
+
+    class AesGcmDecryptAdapter implements SymmetricDecryptService {
+        + decrypt(encryptedPayload, aesKey, iv) : String
+    }
+    class RsaPrivateKeyAdapter implements AsymmetricDecryptService {
+        + decryptKey(encryptedKeyBase64) : byte[]
+    }
+}
+
+package "Model" {
+    class EncryptedDataRecord {
+        - id : String
+        - tag : String
+        - indexHash : Map<String,String>
+        - encryptedPayload : String
+        - encryptedKs : String
+        - iv : String
+        - createdAt : Instant
+    }
+
+    class DecryptedDataResponse {
+        - tag : String
+        - payloadJson : String
+    }
+}
+
+' ==========================
+' Relations
+' ==========================
+HubRController --> DecryptionService : uses
+DecryptionService --> SymmetricDecryptService : uses
+DecryptionService --> AsymmetricDecryptService : uses
+AesGcmDecryptAdapter ..|> SymmetricDecryptService
+RsaPrivateKeyAdapter ..|> AsymmetricDecryptService
+DecryptionService --> DecryptedDataResponse : returns
+DecryptionService --> EncryptedDataRecord : consumes
+
+@enduml
