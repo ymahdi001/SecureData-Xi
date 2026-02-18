@@ -1,7 +1,6 @@
 package fr.univ.pd2s.backend.service;
 
 import fr.univ.pd2s.backend.common.IndexHashService;
-import fr.univ.pd2s.backend.crypto.RsaCryptoService;
 import fr.univ.pd2s.backend.crypto.SymmetricCryptoService;
 import fr.univ.pd2s.backend.crypto.SymmetricKey;
 import fr.univ.pd2s.backend.mapper.EncryptionMapper;
@@ -32,7 +31,6 @@ import org.springframework.stereotype.Service;
 public class EncryptedDataService {
 
   private final SymmetricCryptoService symmetricCryptoService;
-  private final RsaCryptoService rsaCryptoService;
   private final IndexHashService indexHashService;
   private final EncryptionMapper encryptionMapper;
   private final EncryptedDataRepository repository;
@@ -61,12 +59,8 @@ public class EncryptedDataService {
         SymmetricKey aesKey = symmetricCryptoService.generateKey();
         EncryptionResult aesResult = symmetricCryptoService.encrypt(payloadJson, aesKey);
 
-        String encryptedKey = rsaCryptoService.encryptKey(aesKey);
-        EncryptionResult encryptionResult =
-            new EncryptionResult(aesResult.encryptedPayload(), encryptedKey, aesResult.iv());
-
         EncryptedData encryptedData =
-            encryptionMapper.toEncryptedData(encryptionResult, request.tag(), indexHash);
+            encryptionMapper.toEncryptedData(aesResult, request.tag(), indexHash);
 
         repository.save(encryptedData);
 

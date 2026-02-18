@@ -1,10 +1,15 @@
 package fr.univ.pd2s.backend.service;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import fr.univ.pd2s.backend.common.IndexHashService;
-import fr.univ.pd2s.backend.crypto.RsaCryptoService;
 import fr.univ.pd2s.backend.crypto.SymmetricCryptoService;
 import fr.univ.pd2s.backend.crypto.SymmetricKey;
 import fr.univ.pd2s.backend.mapper.EncryptionMapper;
@@ -21,7 +26,6 @@ import org.mockito.ArgumentCaptor;
 class EncryptedDataServiceTest {
 
   private SymmetricCryptoService symmetricCrypto;
-  private RsaCryptoService rsaCrypto;
   private IndexHashService indexHashService;
   private EncryptionMapper mapper;
   private EncryptedDataRepository repository;
@@ -31,13 +35,11 @@ class EncryptedDataServiceTest {
   @BeforeEach
   void setUp() {
     symmetricCrypto = mock(SymmetricCryptoService.class);
-    rsaCrypto = mock(RsaCryptoService.class);
     indexHashService = mock(IndexHashService.class);
     mapper = mock(EncryptionMapper.class);
     repository = mock(EncryptedDataRepository.class);
 
-    service =
-        new EncryptedDataService(symmetricCrypto, rsaCrypto, indexHashService, mapper, repository);
+    service = new EncryptedDataService(symmetricCrypto, indexHashService, mapper, repository);
   }
 
   @Test
@@ -72,9 +74,6 @@ class EncryptedDataServiceTest {
     EncryptionResult aesResult = new EncryptionResult("cipherText", "ignored", "iv");
     when(symmetricCrypto.encrypt(anyString(), eq(aesKey))).thenReturn(aesResult);
 
-    // RSA encryption
-    when(rsaCrypto.encryptKey(aesKey)).thenReturn("encryptedKey");
-
     // entity mapping
     EncryptedData encryptedData = new EncryptedData();
     when(mapper.toEncryptedData(any(), eq("TAG1"), eq(indexHash))).thenReturn(encryptedData);
@@ -91,7 +90,6 @@ class EncryptedDataServiceTest {
 
     verify(symmetricCrypto).generateKey();
     verify(symmetricCrypto).encrypt(anyString(), eq(aesKey));
-    verify(rsaCrypto).encryptKey(aesKey);
     verify(indexHashService).generateCompositeIndexes(attributes);
   }
 
