@@ -26,5 +26,6 @@ public class EncryptedData {
   private String encryptedPayload;
   private String encryptedKs;
   private String iv; // IV for AES-GCM
-  private Instant createdAt = Instant.now();
+
+  @Builder.Default private Instant createdAt = Instant.now();
 }
