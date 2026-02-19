@@ -2,7 +2,9 @@ image: maven:3.9.6-eclipse-temurin-21
 
 default:
   tags:
-    - Gitlab-runner
+    - Docker
+    - Ombrage
+
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
@@ -19,18 +21,16 @@ stages:
 
 build_entity_xi:
   stage: build
-  before_script:
-    - chmod +x mvnw
   script:
     - cd entity-xi/backend
+    - chmod +x mvnw
     - ./mvnw -B -DskipTests clean package
 
 build_hub_r:
   stage: build
-  before_script:
-    - chmod +x mvnw
   script:
     - cd hub-r/backend
+    - chmod +x mvnw
     - ./mvnw -B -DskipTests clean package
 
 test_entity_xi:
@@ -43,60 +43,54 @@ test_entity_xi:
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
+    - chmod +x mvnw
     - ./mvnw -B test
 
 test_hub_r:
   stage: test
-  before_script:
-    - chmod +x mvnw
   script:
     - cd hub-r/backend
+    - chmod +x mvnw
     - ./mvnw -B test
 
 checkstyle_entity_xi:
   stage: quality
-  before_script:
-    - chmod +x mvnw
   script:
     - cd entity-xi/backend
+    - chmod +x mvnw
     - ./mvnw -B -DskipTests checkstyle:check
 
 spotbugs_entity_xi:
   stage: quality
-  before_script:
-    - chmod +x mvnw
   script:
     - cd entity-xi/backend
+    - chmod +x mvnw
     - ./mvnw -B -DskipTests spotbugs:check
 
 spotless_entity_xi:
   stage: quality
-  before_script:
-    - chmod +x mvnw
   script:
     - cd entity-xi/backend
+    - chmod +x mvnw
     - ./mvnw -B -DskipTests spotless:check
 
 checkstyle_hub_r:
   stage: quality
-  before_script:
-    - chmod +x mvnw
   script:
     - cd hub-r/backend
+    - chmod +x mvnw
     - ./mvnw -B -DskipTests checkstyle:check
 
 spotbugs_hub_r:
   stage: quality
-  before_script:
-    - chmod +x mvnw
   script:
     - cd hub-r/backend
+    - chmod +x mvnw
     - ./mvnw -B -DskipTests spotbugs:check
 
 spotless_hub_r:
   stage: quality
-  before_script:
-    - chmod +x mvnw
   script:
     - cd hub-r/backend
+    - chmod +x mvnw
     - ./mvnw -B -DskipTests spotless:check
