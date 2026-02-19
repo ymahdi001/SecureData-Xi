@@ -33,4 +33,12 @@ public interface EncryptedDataService {
    * @return List of matching encrypted data
    */
   List<EncryptedData> searchByHashes(Map<String, String> hashes);
+
+  /**
+   * Deletes encrypted data by hash (document ID).
+   *
+   * @param hash The unique identifier of the document to delete
+   * @return true if deleted, false if not found
+   */
+  boolean deleteByHash(String hash);
 }
