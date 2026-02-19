@@ -14,6 +14,7 @@ public class SecurityConfig {
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     http.csrf(csrf -> csrf.disable())
         .authorizeHttpRequests(
+          // Permit all requests to /data/** and any other request (for testing purposes), for production consider tightening this
             auth -> auth.requestMatchers("/data/**").permitAll().anyRequest().permitAll());
     return http.build();
   }
