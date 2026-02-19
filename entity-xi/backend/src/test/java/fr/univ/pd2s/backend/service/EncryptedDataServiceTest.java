@@ -2,16 +2,19 @@ package fr.univ.pd2s.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import fr.univ.pd2s.backend.common.IndexHashService;
 import fr.univ.pd2s.backend.crypto.SymmetricCryptoService;
 import fr.univ.pd2s.backend.crypto.SymmetricKey;
+import fr.univ.pd2s.backend.exception.CryptoException;
 import fr.univ.pd2s.backend.mapper.EncryptionMapper;
 import fr.univ.pd2s.backend.model.EncryptedData;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
@@ -52,9 +55,7 @@ class EncryptedDataServiceTest {
             "email", "alice@example.com",
             "city", "Paris");
 
-    EncryptionBatchRequest request = mock(EncryptionBatchRequest.class);
-    when(request.listNonEncryptedData()).thenReturn(List.of(attributes));
-    when(request.tag()).thenReturn("TAG1");
+    EncryptionBatchRequest request = new EncryptionBatchRequest(List.of(attributes), "TAG1");
 
     // index hash
     Map<String, String> indexHash =
@@ -64,7 +65,8 @@ class EncryptedDataServiceTest {
     when(indexHashService.generateCompositeIndexes(attributes)).thenReturn(indexHash);
 
     // JSON mapping
-    when(mapper.toJson(attributes)).thenReturn("{\"name\":\"Alice\"}");
+    String expectedJson = "{\"firstname\":\"Alice\"}";
+    when(mapper.toJson(attributes)).thenReturn(expectedJson);
 
     // AES key
     SymmetricKey aesKey = mock(SymmetricKey.class);
@@ -72,7 +74,7 @@ class EncryptedDataServiceTest {
 
     // AES encryption
     EncryptionResult aesResult = new EncryptionResult("cipherText", "ignored", "iv");
-    when(symmetricCrypto.encrypt(anyString(), eq(aesKey))).thenReturn(aesResult);
+    when(symmetricCrypto.encrypt(eq(expectedJson), eq(aesKey))).thenReturn(aesResult);
 
     // entity mapping
     EncryptedData encryptedData = new EncryptedData();
@@ -89,7 +91,7 @@ class EncryptedDataServiceTest {
     assertNotNull(captor.getValue());
 
     verify(symmetricCrypto).generateKey();
-    verify(symmetricCrypto).encrypt(anyString(), eq(aesKey));
+    verify(symmetricCrypto).encrypt(eq(expectedJson), eq(aesKey));
     verify(indexHashService).generateCompositeIndexes(attributes);
   }
 
@@ -115,5 +117,89 @@ class EncryptedDataServiceTest {
 
     assertEquals(1, results.size());
     assertEquals(ed1, results.get(0));
+  }
+
+  @Test
+  void testEncryptAndStoreBatch_ShouldSaveAllData_WhenSuccessful() throws Exception {
+    Map<String, String> attributes1 =
+        Map.of(
+            "firstname", "Alice",
+            "lastname", "Smith",
+            "email", "alice@example.com");
+
+    Map<String, String> attributes2 =
+        Map.of(
+            "firstname", "test",
+            "lastname", "tester",
+            "email", "test@example.com");
+
+    EncryptionBatchRequest request =
+        new EncryptionBatchRequest(List.of(attributes1, attributes2), "TAG1");
+
+    // index hash
+    Map<String, String> indexHash1 =
+        Map.of(
+            "firstname_lastname", "hash1",
+            "email_city", "hash2");
+    Map<String, String> indexHash2 =
+        Map.of(
+            "firstname_lastname", "hash3",
+            "email_city", "hash4");
+
+    when(indexHashService.generateCompositeIndexes(attributes1)).thenReturn(indexHash1);
+    when(indexHashService.generateCompositeIndexes(attributes2)).thenReturn(indexHash2);
+
+    // JSON mapping
+    String expectedJson1 = "{\"firstname\":\"Alice\"}";
+    String expectedJson2 = "{\"firstname\":\"test\"}";
+    when(mapper.toJson(attributes1)).thenReturn(expectedJson1);
+    when(mapper.toJson(attributes2)).thenReturn(expectedJson2);
+
+    // AES key
+    SymmetricKey aesKey = mock(SymmetricKey.class);
+    when(symmetricCrypto.generateKey()).thenReturn(aesKey);
+
+    // AES encryption
+    EncryptionResult aesResult1 = new EncryptionResult("cipherText1", "ignored", "iv");
+    EncryptionResult aesResult2 = new EncryptionResult("cipherText2", "ignored", "iv");
+    when(symmetricCrypto.encrypt(eq(expectedJson1), eq(aesKey))).thenReturn(aesResult1);
+    when(symmetricCrypto.encrypt(eq(expectedJson2), eq(aesKey))).thenReturn(aesResult2);
+
+    // entity mapping
+    EncryptedData encryptedData1 = new EncryptedData();
+    EncryptedData encryptedData2 = new EncryptedData();
+
+    when(mapper.toEncryptedData(any(), eq("TAG1"), eq(indexHash1))).thenReturn(encryptedData1);
+    when(mapper.toEncryptedData(any(), eq("TAG1"), eq(indexHash2))).thenReturn(encryptedData2);
+
+    // ---------- WHEN ----------
+    service.encryptAndStoreBatch(request);
+
+    // ---------- THEN ----------
+
+    verify(repository).save(encryptedData1);
+    verify(repository).save(encryptedData2);
+    verify(mapper, times(2)).toEncryptedData(any(EncryptionResult.class), eq("TAG1"), any());
+    verify(symmetricCrypto, times(2)).encrypt(any(), eq(aesKey));
+    verify(indexHashService).generateCompositeIndexes(attributes1);
+    verify(indexHashService).generateCompositeIndexes(attributes2);
+  }
+
+  @Test
+  void testEncrypt_ShouldThrowsException_WhenEncryptionFails() throws Exception {
+    Map<String, String> attributes =
+        Map.of(
+            "firstname", "Alice",
+            "lastname", "Smith",
+            "email", "alice@example.com");
+
+    EncryptionBatchRequest request = new EncryptionBatchRequest(List.of(attributes), "TAG1");
+
+    when(mapper.toJson(attributes)).thenReturn("{\"firstname\":\"Alice\"}");
+    when(symmetricCrypto.generateKey()).thenReturn(mock(SymmetricKey.class));
+    when(symmetricCrypto.encrypt(any(), any(SymmetricKey.class)))
+        .thenThrow(new CryptoException("Encryption failed"));
+    assertThrows(RuntimeException.class, () -> service.encryptAndStoreBatch(request));
+    verifyNoInteractions(repository);
   }
 }
