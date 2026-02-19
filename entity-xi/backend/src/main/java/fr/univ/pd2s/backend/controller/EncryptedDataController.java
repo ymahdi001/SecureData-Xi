@@ -17,8 +17,8 @@ public class EncryptedDataController {
   }
 
   /**
-   * DELETE /data/{hash} - Supprime définitivement les données associées à un hash.
-   * Endpoint RGPD pour la suppression physique des données.
+   * DELETE /data/{hash} - Supprime définitivement les données associées à un hash. Endpoint RGPD
+   * pour la suppression physique des données.
    *
    * @param hash L'identifiant unique du document à supprimer
    * @return Réponse de confirmation de suppression
@@ -28,16 +28,15 @@ public class EncryptedDataController {
     boolean deleted = encryptedDataService.deleteByHash(hash);
 
     if (deleted) {
-      DeletionResponse response = DeletionResponse.builder()
-          .deleted(true)
-          .message("Data successfully deleted")
-          .build();
+      DeletionResponse response =
+          DeletionResponse.builder().deleted(true).message("Data successfully deleted").build();
       return ResponseEntity.ok(response);
     } else {
-      DeletionResponse response = DeletionResponse.builder()
-          .deleted(false)
-          .message("No data found with the specified hash")
-          .build();
+      DeletionResponse response =
+          DeletionResponse.builder()
+              .deleted(false)
+              .message("No data found with the specified hash")
+              .build();
       return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
   }

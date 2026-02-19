@@ -32,9 +32,7 @@ public class EncryptedData {
 
   private Instant createdAt = Instant.now();
 
-  /**
-   * Constructeur utilisé par le Builder et pour la logique défensive.
-   */
+  /** Constructeur utilisé par le Builder et pour la logique défensive. */
   @Builder
   public EncryptedData(
       String id,
