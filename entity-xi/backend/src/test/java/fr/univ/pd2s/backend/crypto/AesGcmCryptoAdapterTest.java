@@ -8,20 +8,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import fr.univ.pd2s.backend.exception.CryptoException;
+import fr.univ.pd2s.backend.model.EncryptionResult;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
-
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import fr.univ.pd2s.backend.exception.CryptoException;
-import fr.univ.pd2s.backend.model.EncryptionResult;
 
 @ExtendWith(MockitoExtension.class)
 public class AesGcmCryptoAdapterTest {
