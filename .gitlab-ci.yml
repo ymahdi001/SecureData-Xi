@@ -35,10 +35,14 @@ build_hub_r:
 
 test_entity_xi:
   stage: test
-  before_script:
-    - chmod +x mvnw
+  services:
+    - name: mongo:latest
+      alias: mongodb
+  variables:
+    SPRING_DATA_MONGODB_URI: "mongodb://mongodb:27017/test"
   script:
     - cd entity-xi/backend
+    - chmod +x mvnw
     - ./mvnw -B test
 
 test_hub_r:
