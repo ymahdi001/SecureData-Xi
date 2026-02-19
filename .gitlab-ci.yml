@@ -5,12 +5,8 @@ default:
     - Docker
     - Ombrage
 
-
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
-  DOCKER_HOST: tcp://docker:2375
-  DOCKER_TLS_CERTDIR: ""
-  DOCKER_DRIVER: overlay2
 
 cache:
   key: "$CI_PROJECT_PATH_SLUG"
@@ -39,8 +35,10 @@ build_hub_r:
 test_entity_xi:
   stage: test
   services:
-    - name: docker:24.0.5-dind
-      alias: docker
+    - name: mongo:latest
+      alias: mongodb
+  variables:
+    SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/test
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -48,9 +46,6 @@ test_entity_xi:
 
 test_hub_r:
   stage: test
-  services:
-    - name: docker:24.0.5-dind
-      alias: docker
   script:
     - cd hub-r/backend
     - chmod +x mvnw
