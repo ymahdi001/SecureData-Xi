@@ -39,6 +39,7 @@ test_entity_xi:
       alias: mongodb
   variables:
     SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/test
+    TESTCONTAINERS_ENABLED: "false"
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
