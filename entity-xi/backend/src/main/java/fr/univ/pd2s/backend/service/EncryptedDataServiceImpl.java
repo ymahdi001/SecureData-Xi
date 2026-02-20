@@ -1,10 +1,12 @@
 package fr.univ.pd2s.backend.service;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import fr.univ.pd2s.backend.EncryptedDataRepository;
 import fr.univ.pd2s.backend.EncryptedDataService;
 import fr.univ.pd2s.backend.model.EncryptedData;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,10 +18,13 @@ public class EncryptedDataServiceImpl implements EncryptedDataService {
 
   private static final Logger log = LoggerFactory.getLogger(EncryptedDataServiceImpl.class);
 
+  @SuppressFBWarnings(
+      value = "EI_EXPOSE_REP2",
+      justification = "Spring injects repository bean; storing the reference is required for service operation")
   private final EncryptedDataRepository repository;
 
   public EncryptedDataServiceImpl(EncryptedDataRepository repository) {
-    this.repository = repository;
+    this.repository = Objects.requireNonNull(repository);
   }
 
   @Override

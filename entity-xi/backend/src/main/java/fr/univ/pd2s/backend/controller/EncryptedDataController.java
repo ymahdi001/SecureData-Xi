@@ -1,19 +1,27 @@
 package fr.univ.pd2s.backend.controller;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import fr.univ.pd2s.backend.EncryptedDataService;
 import fr.univ.pd2s.backend.model.DeletionResponse;
+import java.util.Objects;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/data")
-public class EncryptedDataController {
+public final class EncryptedDataController {
 
+  @SuppressFBWarnings(
+      value = "EI_EXPOSE_REP2",
+      justification = "Spring injects service bean; storing the reference is required for controller behavior")
   private final EncryptedDataService encryptedDataService;
 
   public EncryptedDataController(EncryptedDataService encryptedDataService) {
-    this.encryptedDataService = encryptedDataService;
+    this.encryptedDataService = Objects.requireNonNull(encryptedDataService);
   }
 
   /**
