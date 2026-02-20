@@ -5,6 +5,7 @@ import java.util.List;
 import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.index.Index;
@@ -12,6 +13,7 @@ import org.springframework.data.mongodb.core.index.IndexOperations;
 import org.springframework.stereotype.Component;
 
 @Component
+@Profile("!test")
 /* SpotBugs reports EI_EXPOSE_REP2 for mongoTemplate,
  * but it's a Spring singleton bean and safe to store, so the warning is suppressed.
  */
