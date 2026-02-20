@@ -1,5 +1,10 @@
 package fr.pd2s.backend.decryption;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Service;
 
 /**
@@ -11,6 +16,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class AesGcmDecryptAdapter implements SymmetricDecryptService {
 
+  private static final String ALGORITHM = "AES";
   private static final String TRANSFORMATION = "AES/GCM/NoPadding";
   private static final int TAG_LENGTH = 128;
 
@@ -26,6 +32,15 @@ public class AesGcmDecryptAdapter implements SymmetricDecryptService {
   @Override
   public String decrypt(String encryptedPayloadBase64, byte[] aesKey, byte[] iv) throws Exception {
 
-    return null; // TODO
+    SecretKeySpec keySpec = new SecretKeySpec(aesKey, ALGORITHM);
+
+    Cipher aesCipher = Cipher.getInstance(TRANSFORMATION);
+    byte[] encryptedPayloadBytes = Base64.getDecoder().decode(encryptedPayloadBase64);
+    GCMParameterSpec spec = new GCMParameterSpec(TAG_LENGTH, iv);
+
+    aesCipher.init(Cipher.DECRYPT_MODE, keySpec, spec);
+    byte[] decryptedBytes = aesCipher.doFinal(encryptedPayloadBytes);
+
+    return new String(decryptedBytes, StandardCharsets.UTF_8);
   }
 }

@@ -4,7 +4,9 @@ import fr.pd2s.backend.decryption.AsymmetricDecryptService;
 import fr.pd2s.backend.decryption.SymmetricDecryptService;
 import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
+import java.util.Base64;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -32,6 +34,21 @@ public class DecryptionService {
    * @return list of decrypted payloads with their tags
    */
   public List<DecryptedDataResponse> decrypt(List<EncryptedDataRecord> encryptedDataList) {
-    return null; // TODO
+    return encryptedDataList.stream().map(this::decryptRecord).collect(Collectors.toList());
+  }
+
+  private DecryptedDataResponse decryptRecord(EncryptedDataRecord record) {
+    try {
+
+      byte[] aesKey = rsaService.decryptKey(record.getEncryptedKs());
+      byte[] ivBytes = Base64.getDecoder().decode(record.getIv());
+
+      String decryptedJson = aesService.decrypt(record.getEncryptedPayload(), aesKey, ivBytes);
+
+      return new DecryptedDataResponse(record.getTag(), decryptedJson);
+
+    } catch (Exception e) {
+      throw new RuntimeException("Failed to decrypt record " + record.getId(), e);
+    }
   }
 }
