@@ -12,14 +12,21 @@ import org.springframework.test.context.TestPropertySource;
 @TestPropertySource(
     properties = {
       "hash-index.hash-indexes[0]=firstname, lastname",
-      "hash-index.hash-indexes[1]=email, city"
+      "hash-index.hash-indexes[1]=email, city",
+      "hash-index.hash-indexes[2]=phone_number"
     })
 public class TestHashIndexConfig {
   @Autowired HashIndexConfig config;
 
   @Test
-  void test() {
-    System.out.print(config.getHashIndexes().toString());
-    assertEquals(2, config.getHashIndexes().size());
+  void hashIndexConfig_shouldHaveCorrectNumberOfIndexes() {
+    assertEquals(3, config.getHashIndexes().size());
+  }
+
+  @Test
+  void hashIndexConfig_shouldHaveCorrectIndexesContent() {
+    assertEquals("[firstname, lastname]", config.getHashIndexes().get(0).toString());
+    assertEquals("[email, city]", config.getHashIndexes().get(1).toString());
+    assertEquals("[phone_number]", config.getHashIndexes().get(2).toString());
   }
 }

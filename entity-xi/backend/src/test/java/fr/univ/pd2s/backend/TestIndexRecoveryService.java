@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class TestIndexes {
+public class TestIndexRecoveryService {
 
   private final String json =
       """
@@ -37,6 +37,7 @@ public class TestIndexes {
   private Iterable<? extends Entry<Iterable<String>, String>> result;
 
   @BeforeEach
+  @SuppressWarnings("unused")
   void setUp() {
     service = new IndexRecoveryService();
     indexes = new ArrayList<>();
@@ -55,7 +56,7 @@ public class TestIndexes {
     addIndexToIndexes(new String[] {"username"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    for (Entry elem : result) {
+    for (Entry<Iterable<String>, String> elem : result) {
       Assertions.assertEquals("\"user123\"", elem.getValue());
     }
   }
@@ -65,7 +66,7 @@ public class TestIndexes {
     addIndexToIndexes(new String[] {"age"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    for (Entry elem : result) {
+    for (Entry<Iterable<String>, String> elem : result) {
       Assertions.assertEquals("30", elem.getValue());
     }
   }
@@ -75,7 +76,7 @@ public class TestIndexes {
     addIndexToIndexes(new String[] {"true"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    for (Entry elem : result) {
+    for (Entry<Iterable<String>, String> elem : result) {
       Assertions.assertEquals("true", elem.getValue());
     }
   }
@@ -85,7 +86,7 @@ public class TestIndexes {
     addIndexToIndexes(new String[] {"false"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    for (Entry elem : result) {
+    for (Entry<Iterable<String>, String> elem : result) {
       Assertions.assertEquals("false", elem.getValue());
     }
   }
@@ -95,7 +96,7 @@ public class TestIndexes {
     addIndexToIndexes(new String[] {"null"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    for (Entry elem : result) {
+    for (Entry<Iterable<String>, String> elem : result) {
       Assertions.assertEquals("null", elem.getValue());
     }
   }
@@ -105,7 +106,7 @@ public class TestIndexes {
     addIndexToIndexes(new String[] {"interests"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    for (Entry elem : result) {
+    for (Entry<Iterable<String>, String> elem : result) {
       Assertions.assertEquals("[\"Travel\",\"Technology\"]", elem.getValue());
     }
   }
@@ -115,7 +116,7 @@ public class TestIndexes {
     addIndexToIndexes(new String[] {"phone_number"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    for (Entry elem : result) {
+    for (Entry<Iterable<String>, String> elem : result) {
       Assertions.assertEquals(
           "{\"landline\":\"+1 111-111-1111\",\"mobile\":\"+1 222-222-2222\"}", elem.getValue());
     }
