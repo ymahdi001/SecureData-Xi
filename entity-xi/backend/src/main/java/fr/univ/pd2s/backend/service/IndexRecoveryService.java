@@ -24,7 +24,7 @@ public class IndexRecoveryService {
    */
   public Iterable<AbstractMap.SimpleEntry<Iterable<String>, String>> getIndexValuesFromJSON(
       String jsonString, Iterable<? extends Iterable<String>> indexes) {
-    ArrayList<AbstractMap.SimpleEntry<Iterable<String>, String>> indexesList = new ArrayList();
+    ArrayList<AbstractMap.SimpleEntry<Iterable<String>, String>> indexesList = new ArrayList<>();
 
     JsonObject jsonObject = JsonParser.parseString(jsonString).getAsJsonObject();
 
