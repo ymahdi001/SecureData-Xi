@@ -8,8 +8,6 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 public interface EncryptedDataRepository extends MongoRepository<EncryptedData, String> {
   List<EncryptedData> findByIndexHash(Map<String, String> indexHash);
 
-  /**
-   * Find all documents by tag.
-   */
+  /** Find all documents by tag. */
   List<EncryptedData> findByTag(String tag);
 }

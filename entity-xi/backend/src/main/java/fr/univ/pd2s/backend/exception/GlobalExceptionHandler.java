@@ -15,6 +15,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 /**
  * Centralized REST exception handler. Handles Crypto, Validation, JSON parsing and generic
@@ -101,6 +102,30 @@ public class GlobalExceptionHandler {
                 HttpStatus.BAD_REQUEST,
                 "VALIDATION_ERROR",
                 errors,
+                request.getRequestURI(),
+                traceId));
+  }
+
+  @ExceptionHandler(HandlerMethodValidationException.class)
+  public ResponseEntity<ApiError> handleHandlerMethodValidationException(
+      HandlerMethodValidationException ex, HttpServletRequest request) {
+
+    String traceId = generateTraceId();
+    String message = "Validation failure: " + ex.getReason();
+
+    log.warn(
+        "VALIDATION_ERROR [{} {}] traceId={}: {}",
+        request.getMethod(),
+        request.getRequestURI(),
+        traceId,
+        message);
+
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        .body(
+            buildApiError(
+                HttpStatus.BAD_REQUEST,
+                "VALIDATION_ERROR",
+                message,
                 request.getRequestURI(),
                 traceId));
   }

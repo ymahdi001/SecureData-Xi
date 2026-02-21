@@ -11,10 +11,10 @@ import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Service for encrypting, storing, and searching encrypted data.
@@ -97,14 +97,14 @@ public class EncryptedDataService {
     // D'abord, trouver tous les documents avec ce tag
     List<EncryptedData> docsToDelete = repository.findByTag(tag);
     log.info("Found {} documents with tag: {}", docsToDelete.size(), tag);
-    
+
     // Ensuite, les supprimer
     if (!docsToDelete.isEmpty()) {
       repository.deleteAll(docsToDelete);
       log.info("Successfully deleted {} documents with tag: {}", docsToDelete.size(), tag);
       return docsToDelete.size();
     }
-    
+
     log.info("No documents found with tag: {}", tag);
     return 0;
   }
