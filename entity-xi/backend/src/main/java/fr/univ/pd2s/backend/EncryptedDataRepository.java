@@ -1,7 +1,7 @@
 package fr.univ.pd2s.backend;
 
 import fr.univ.pd2s.backend.model.EncryptedData;
-import java.util.Optional;
+import java.util.List;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
@@ -9,17 +9,7 @@ import org.springframework.stereotype.Repository;
 public interface EncryptedDataRepository extends MongoRepository<EncryptedData, String> {
 
   /**
-   * Find encrypted data by ID (hash).
-   *
-   * @param id the document ID
-   * @return optional encrypted data
+   * Find all documents by tag.
    */
-  Optional<EncryptedData> findById(String id);
-
-  /**
-   * Delete encrypted data by ID (hash).
-   *
-   * @param id the document ID
-   */
-  void deleteById(String id);
+  List<EncryptedData> findByTag(String tag);
 }

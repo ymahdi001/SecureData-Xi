@@ -5,7 +5,6 @@ import fr.univ.pd2s.backend.EncryptedDataService;
 import fr.univ.pd2s.backend.model.EncryptedData;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -43,20 +42,21 @@ public class EncryptedDataServiceImpl implements EncryptedDataService {
 
   @Override
   @Transactional
-  public boolean deleteByHash(String hash) {
-    log.info("Attempting to delete data with hash: {}", hash);
+  public long deleteByTag(String tag) {
+    log.info("Attempting to delete all data with tag: {}", tag);
 
-    Optional<EncryptedData> dataOptional = repository.findById(hash);
-
-    if (dataOptional.isEmpty()) {
-      log.warn("No data found with hash: {}", hash);
-      return false;
+    // D'abord, trouver tous les documents avec ce tag
+    List<EncryptedData> docsToDelete = repository.findByTag(tag);
+    log.info("Found {} documents with tag: {}", docsToDelete.size(), tag);
+    
+    // Ensuite, les supprimer
+    if (!docsToDelete.isEmpty()) {
+      repository.deleteAll(docsToDelete);
+      log.info("Successfully deleted {} documents with tag: {}", docsToDelete.size(), tag);
+      return docsToDelete.size();
     }
-
-    // Suppression physique du document
-    repository.deleteById(hash);
-    log.info("Successfully deleted data with hash: {}", hash);
-
-    return true;
+    
+    log.info("No documents found with tag: {}", tag);
+    return 0;
   }
 }

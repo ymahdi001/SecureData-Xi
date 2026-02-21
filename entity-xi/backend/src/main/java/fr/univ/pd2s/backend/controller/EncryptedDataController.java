@@ -17,26 +17,26 @@ public class EncryptedDataController {
   }
 
   /**
-   * DELETE /data/{hash} - Supprime définitivement les données associées à un hash.
-   * Endpoint RGPD pour la suppression physique des données.
+   * DELETE /data/tag/{tag} - Supprime définitivement toutes les données associées à un tag.
+   * Endpoint RGPD pour la suppression physique des données par tag.
    *
-   * @param hash L'identifiant unique du document à supprimer
+   * @param tag Le tag identifiant le groupe de données à supprimer
    * @return Réponse de confirmation de suppression
    */
-  @DeleteMapping("/{hash}")
-  public ResponseEntity<DeletionResponse> deleteData(@PathVariable String hash) {
-    boolean deleted = encryptedDataService.deleteByHash(hash);
+  @DeleteMapping("/tag/{tag}")
+  public ResponseEntity<DeletionResponse> deleteDataByTag(@PathVariable String tag) {
+    long deletedCount = encryptedDataService.deleteByTag(tag);
 
-    if (deleted) {
+    if (deletedCount > 0) {
       DeletionResponse response = DeletionResponse.builder()
           .deleted(true)
-          .message("Data successfully deleted")
+          .message(String.format("Successfully deleted %d data entries with tag: %s", deletedCount, tag))
           .build();
       return ResponseEntity.ok(response);
     } else {
       DeletionResponse response = DeletionResponse.builder()
           .deleted(false)
-          .message("No data found with the specified hash")
+          .message("No data found with the specified tag")
           .build();
       return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }

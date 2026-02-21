@@ -35,10 +35,10 @@ public interface EncryptedDataService {
   List<EncryptedData> searchByHashes(Map<String, String> hashes);
 
   /**
-   * Deletes encrypted data by hash (document ID).
+   * Deletes all encrypted data by tag.
    *
-   * @param hash The unique identifier of the document to delete
-   * @return true if deleted, false if not found
+   * @param tag The tag identifying the group of data to delete
+   * @return number of deleted documents
    */
-  boolean deleteByHash(String hash);
+  long deleteByTag(String tag);
 }
