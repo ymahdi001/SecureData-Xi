@@ -4,9 +4,8 @@ spring:
   messages:
     basename: messages
 
-  data:
-    mongodb:
-      uri: mongodb://localhost:27017/pd2s
+  mongodb:
+    uri: mongodb://localhost:27017/pd2s
 
 
 rsa:

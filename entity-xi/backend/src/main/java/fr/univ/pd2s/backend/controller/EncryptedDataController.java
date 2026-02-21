@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/encryption") // TODO: adjust path if needed
+@RequestMapping("/api")
 public class EncryptedDataController {
 
   /** Service responsible for encrypting and storing data. */
@@ -35,7 +35,7 @@ public class EncryptedDataController {
    * @param request the batch of payloads to encrypt
    * @return HTTP 202 Accepted if the batch is successfully received for processing
    */
-  @PostMapping("/batch") // TODO: adjust endpoint path if needed
+  @PostMapping("/deposit")
   public ResponseEntity<Void> encryptBatch(@Valid @RequestBody EncryptionBatchRequest request) {
     encryptionService.encryptAndStoreBatch(request);
     return ResponseEntity.status(HttpStatus.ACCEPTED).build();
