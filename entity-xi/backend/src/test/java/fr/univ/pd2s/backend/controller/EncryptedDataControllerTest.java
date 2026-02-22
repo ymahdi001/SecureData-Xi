@@ -3,7 +3,10 @@ package fr.univ.pd2s.backend.controller;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
@@ -105,5 +108,43 @@ class EncryptedDataControllerTest {
         .perform(post("/api/deposit").contentType("application/json").content(requestJson))
         .andExpect(status().isBadRequest());
     verify(encryptionService, never()).encryptAndStoreBatch(any(EncryptionBatchRequest.class));
+  }
+
+  @Test
+  void testDeleteDataByTag_ShouldReturnOk_WhenTagExists() throws Exception {
+    String tagToDelete = "TAG1";
+    long deletedCount = 3;
+
+    when(encryptionService.deleteByTag(tagToDelete)).thenReturn(deletedCount);
+
+    mockMvc
+        .perform(delete("/api/data/{tag}", tagToDelete))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.deleted").value(true))
+        .andExpect(jsonPath("$.message").exists());
+
+    verify(encryptionService).deleteByTag(tagToDelete);
+  }
+
+  @Test
+  void testDeleteDatabyTag_ShouldReturnNotFound_WhenTagDoesNotExist() throws Exception {
+    String tagToDelete = "NOTAG";
+
+    when(encryptionService.deleteByTag(tagToDelete)).thenReturn(0L);
+
+    mockMvc
+        .perform(delete("/api/data/{tag}", tagToDelete))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.deleted").value(false))
+        .andExpect(jsonPath("$.message").exists());
+
+    verify(encryptionService).deleteByTag(tagToDelete);
+  }
+
+  @Test
+  void testDeleteDataByTag_ShouldReturnBadRequest_WhenTagIsBlank() throws Exception {
+    String blankTag = "   ";
+    mockMvc.perform(delete("/api/data/{tag}", blankTag)).andExpect(status().isBadRequest());
+    verify(encryptionService, never()).deleteByTag(any(String.class));
   }
 }

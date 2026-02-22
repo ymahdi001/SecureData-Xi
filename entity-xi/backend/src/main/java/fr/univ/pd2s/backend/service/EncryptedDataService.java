@@ -11,7 +11,10 @@ import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Service for encrypting, storing, and searching encrypted data.
@@ -29,6 +32,8 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class EncryptedDataService {
+
+  private static final Logger log = LoggerFactory.getLogger(EncryptedDataService.class);
 
   private final SymmetricCryptoService symmetricCryptoService;
   private final IndexHashService indexHashService;
@@ -83,5 +88,24 @@ public class EncryptedDataService {
     return repository.findAll().stream()
         .filter(ed -> ed.getIndexHash().entrySet().containsAll(indexHash.entrySet()))
         .toList();
+  }
+
+  /**
+   * Deletes all encrypted data associated with a specific tag.
+   *
+   * <p>This method directly deletes documents in MongoDB without loading them into memory, making
+   * it more efficient for GDPR compliance operations.
+   *
+   * @param tag the tag identifying the group of data to delete
+   * @return the number of deleted documents
+   */
+  @Transactional
+  public long deleteByTag(String tag) {
+    log.info("Attempting to delete all data with tag: {}", tag);
+
+    long deletedCount = repository.deleteByTag(tag);
+
+    log.info("Successfully deleted {} document(s) with tag: {}", deletedCount, tag);
+    return deletedCount;
   }
 }
