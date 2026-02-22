@@ -7,12 +7,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 /** Mapper to convert batch request DTOs into EncryptedData entities. */
 @RequiredArgsConstructor
 @Service
+@SuppressFBWarnings("EI_EXPOSE_REP2")
+// SpotBugs signals EI_EXPOSE_REP2 because ObjectMapper is mutable.
+// Safe here since Spring injects a singleton and it is not modified.
 public class EncryptionMapper {
   private final ObjectMapper objectMapper;
 
@@ -32,7 +36,7 @@ public class EncryptionMapper {
    * @param attributes Map of attributeName -> value
    * @return JSON string
    */
-  private String toJson(Map<String, String> attributes) {
+  public String toJson(Map<String, String> attributes) {
     try {
       return objectMapper.writeValueAsString(attributes);
     } catch (Exception e) { // TODO create exception handle

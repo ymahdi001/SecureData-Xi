@@ -1,6 +1,5 @@
-package fr.univ.pd2s.backend;
+package fr.univ.pd2s.backend.service;
 
-import fr.univ.pd2s.backend.service.IndexRecoveryService;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;

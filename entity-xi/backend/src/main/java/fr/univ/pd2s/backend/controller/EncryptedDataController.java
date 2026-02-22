@@ -1,25 +1,77 @@
 package fr.univ.pd2s.backend.controller;
 
+import fr.univ.pd2s.backend.model.DeletionResponse;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.service.EncryptedDataService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * REST controller for handling encryption requests.
+ *
+ * <p>Provides endpoints to encrypt and store batches of JSON payloads in the distributed storage
+ * nodes (Xi) using the hybrid encryption workflow (AES + RSA).
+ */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/encryption") // TODO à modifier
+@RequestMapping("/api")
 public class EncryptedDataController {
 
+  /** Service responsible for encrypting and storing data. */
   private final EncryptedDataService encryptionService;
 
-  @PostMapping("/batch") // TODO à modifier
-  public ResponseEntity<Void> encryptBatch(@RequestBody EncryptionBatchRequest request) {
+  /**
+   * Encrypts a batch of payloads and stores them securely.
+   *
+   * <p>Receives a batch of JSON payloads via {@link EncryptionBatchRequest}, encrypts each payload
+   * with AES, encrypts the AES key with RSA, generates hashed indexes, and stores the results in Xi
+   * nodes.
+   *
+   * @param request the batch of payloads to encrypt
+   * @return HTTP 202 Accepted if the batch is successfully received for processing
+   */
+  @PostMapping("/deposit")
+  public ResponseEntity<Void> encryptBatch(@Valid @RequestBody EncryptionBatchRequest request) {
     encryptionService.encryptAndStoreBatch(request);
     return ResponseEntity.status(HttpStatus.ACCEPTED).build();
+  }
+
+  /**
+   * DELETE /data/{tag} - Supprime définitivement toutes les données associées à un tag. Endpoint
+   * RGPD pour la suppression physique des données par tag.
+   *
+   * @param tag Le tag identifiant le groupe de données à supprimer
+   * @return Réponse de confirmation de suppression
+   */
+  @DeleteMapping("/data/{tag}")
+  public ResponseEntity<DeletionResponse> deleteDataByTag(@PathVariable @NotBlank String tag) {
+    long deletedCount = encryptionService.deleteByTag(tag);
+
+    if (deletedCount > 0) {
+      DeletionResponse response =
+          DeletionResponse.builder()
+              .deleted(true)
+              .message(
+                  String.format(
+                      "Successfully deleted %d data entries with tag: %s", deletedCount, tag))
+              .build();
+      return ResponseEntity.ok(response);
+    } else {
+      DeletionResponse response =
+          DeletionResponse.builder()
+              .deleted(false)
+              .message("No data found with the specified tag")
+              .build();
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
   }
 }
