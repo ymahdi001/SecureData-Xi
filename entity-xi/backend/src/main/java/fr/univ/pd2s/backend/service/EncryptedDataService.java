@@ -90,22 +90,22 @@ public class EncryptedDataService {
         .toList();
   }
 
+  /**
+   * Deletes all encrypted data associated with a specific tag.
+   *
+   * <p>This method directly deletes documents in MongoDB without loading them into memory, making
+   * it more efficient for GDPR compliance operations.
+   *
+   * @param tag the tag identifying the group of data to delete
+   * @return the number of deleted documents
+   */
   @Transactional
   public long deleteByTag(String tag) {
     log.info("Attempting to delete all data with tag: {}", tag);
 
-    // D'abord, trouver tous les documents avec ce tag
-    List<EncryptedData> docsToDelete = repository.findByTag(tag);
-    log.info("Found {} documents with tag: {}", docsToDelete.size(), tag);
+    long deletedCount = repository.deleteByTag(tag);
 
-    // Ensuite, les supprimer
-    if (!docsToDelete.isEmpty()) {
-      repository.deleteAll(docsToDelete);
-      log.info("Successfully deleted {} documents with tag: {}", docsToDelete.size(), tag);
-      return docsToDelete.size();
-    }
-
-    log.info("No documents found with tag: {}", tag);
-    return 0;
+    log.info("Successfully deleted {} document(s) with tag: {}", deletedCount, tag);
+    return deletedCount;
   }
 }
