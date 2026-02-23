@@ -14,7 +14,8 @@
                 "refactor",
                 "perf",
                 "test",
-                "chore"
+                "chore",
+                "i18n"
             ]
         ],
         "scope-empty": [
