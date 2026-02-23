@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class DecryptConfig {
 
-  @Value("${rsa.public-key}")
+  @Value("${rsa.private-key}")
   private String privateKeyBase64;
 
   @Bean
