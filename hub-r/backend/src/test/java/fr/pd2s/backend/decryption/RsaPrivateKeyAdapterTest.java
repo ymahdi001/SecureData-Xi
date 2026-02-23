@@ -19,7 +19,7 @@ class RsaPrivateKeyAdapterTest {
     RsaPrivateKeyAdapter adapter = new RsaPrivateKeyAdapter(pair.getPrivate());
     byte[] originalAesKey = "1234567890123456".getBytes();
 
-    Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+    Cipher cipher = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
     cipher.init(Cipher.ENCRYPT_MODE, pair.getPublic());
     String encryptedKeyBase64 = Base64.getEncoder().encodeToString(cipher.doFinal(originalAesKey));
 

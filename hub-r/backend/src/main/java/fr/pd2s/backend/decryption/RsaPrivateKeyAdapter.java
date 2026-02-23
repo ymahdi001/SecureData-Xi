@@ -21,7 +21,7 @@ public class RsaPrivateKeyAdapter implements AsymmetricDecryptService {
   /** Hub R's RSA private key, injected via constructor or configuration. */
   private final PrivateKey privateKey;
 
-  private static final String TRANSFORMATION = "RSA/ECB/PKCS1Padding";
+  private static final String TRANSFORMATION = "RSA/ECB/OAEPWithSHA-256AndMGF1Padding";
 
   /**
    * Decrypts a symmetric AES key using R's RSA private key.
