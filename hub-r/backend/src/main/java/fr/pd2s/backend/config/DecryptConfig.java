@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Configuration;
 /** Provides Hub R's RSA private key bean for decryption of AES keys. */
 @Configuration
 public class DecryptConfig {
+
   @Value("${rsa.private-key}")
   private String privateKeyBase64;
 
