@@ -47,8 +47,7 @@ public class HubRController {
    * @return list of decrypted payloads matching the query
    */
   @PostMapping("/search")
-  public List<DecryptedDataResponse> search(
-      @RequestBody Map<String, String> queryAttributes) {
+  public List<DecryptedDataResponse> search(@RequestBody Map<String, String> queryAttributes) {
 
     // compute hashed indexes from plain-text attributes locally
     Map<String, String> indexHashes = indexHashService.generateCompositeIndexes(queryAttributes);

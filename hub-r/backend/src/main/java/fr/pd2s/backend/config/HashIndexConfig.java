@@ -9,8 +9,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * Loads the composite hash-index configuration from {@code hash-index-config.properties}.
  *
- * <p>Must mirror the configuration used by Xi nodes so that R can compute the exact same
- * index hashes for a given set of query attributes.
+ * <p>Must mirror the configuration used by Xi nodes so that R can compute the exact same index
+ * hashes for a given set of query attributes.
  *
  * <ul>
  *   <li>{@code hash-index.fields} – all supported attribute field names
@@ -24,9 +24,7 @@ public class HashIndexConfig {
   /** Supported attribute field names. Example: {@code firstname, lastname, email, city} */
   private List<String> fields;
 
-  /**
-   * Composite index definitions. Example: {@code [[firstname, lastname], [email, city]]}
-   */
+  /** Composite index definitions. Example: {@code [[firstname, lastname], [email, city]]} */
   private List<List<String>> hashIndexes;
 
   public List<String> getFields() {

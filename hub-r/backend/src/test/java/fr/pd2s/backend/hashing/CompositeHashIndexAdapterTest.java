@@ -64,7 +64,8 @@ class CompositeHashIndexAdapterTest {
 
     Map<String, String> result = service.generateCompositeIndexes(attributes);
 
-    assertFalse(result.containsKey("firstname_lastname"),
+    assertFalse(
+        result.containsKey("firstname_lastname"),
         "Index must be omitted when a constituent field is absent");
     assertTrue(result.containsKey("email_city"));
   }

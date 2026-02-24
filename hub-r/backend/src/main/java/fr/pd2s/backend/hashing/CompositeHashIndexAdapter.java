@@ -11,11 +11,12 @@ import org.springframework.stereotype.Service;
  * Computes composite hashed indexes from clear-text query attributes on the R side.
  *
  * <p>For each composite index defined in {@link HashIndexConfig}:
+ *
  * <ol>
- *   <li>Verify that all constituent fields are present in the provided attributes map.</li>
- *   <li>Concatenate the field values in the order defined by the index.</li>
- *   <li>Apply SHA-256 hashing to the concatenated value.</li>
- *   <li>Store the result with a composite key derived by joining field names with {@code _}.</li>
+ *   <li>Verify that all constituent fields are present in the provided attributes map.
+ *   <li>Concatenate the field values in the order defined by the index.
+ *   <li>Apply SHA-256 hashing to the concatenated value.
+ *   <li>Store the result with a composite key derived by joining field names with {@code _}.
  * </ol>
  *
  * <p>The resulting map is identical in structure and value to the indexes stored by Xi nodes,
@@ -31,8 +32,8 @@ public class CompositeHashIndexAdapter implements IndexHashService {
   /**
    * {@inheritDoc}
    *
-   * <p>Only composite indexes for which <em>all</em> constituent fields exist in
-   * {@code queryAttributes} will produce an entry. Partial matches are ignored.
+   * <p>Only composite indexes for which <em>all</em> constituent fields exist in {@code
+   * queryAttributes} will produce an entry. Partial matches are ignored.
    */
   @Override
   public Map<String, String> generateCompositeIndexes(Map<String, String> queryAttributes) {

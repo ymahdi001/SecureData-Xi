@@ -8,9 +8,9 @@ import org.springframework.stereotype.Component;
 /**
  * SHA-256 implementation of {@link HashFunction}.
  *
- * <p>Produces a lowercase hex-encoded SHA-256 digest of the input string. The encoding is
- * UTF-8 and the output format is consistent with the one produced by Xi nodes, ensuring that
- * hashes computed on the R side can be matched against stored index hashes on Xi.
+ * <p>Produces a lowercase hex-encoded SHA-256 digest of the input string. The encoding is UTF-8 and
+ * the output format is consistent with the one produced by Xi nodes, ensuring that hashes computed
+ * on the R side can be matched against stored index hashes on Xi.
  */
 @Component
 public class HashFunctionSha256Adapter implements HashFunction {
@@ -25,7 +25,7 @@ public class HashFunctionSha256Adapter implements HashFunction {
   @Override
   public String hash(String clearValue) {
     try {
-      MessageDigest digest = MessageDigest.getInstance(ALGORITHM); 
+      MessageDigest digest = MessageDigest.getInstance(ALGORITHM);
       byte[] hashBytes = digest.digest(clearValue.getBytes(StandardCharsets.UTF_8));
       return bytesToHex(hashBytes);
     } catch (NoSuchAlgorithmException e) {
