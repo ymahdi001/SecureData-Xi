@@ -30,6 +30,13 @@ It allows a **central hub (R)** to query and retrieve data from multiple **distr
 git clone <project-url>  TODO to complet
 ```
 
+2. Enable Git hooks (once after cloning):
+```bash
+git config core.hooksPath .githooks
+```
+
+> This activates the `pre-commit` hook that automatically formats the code with Spotless before each commit.
+
 
 ## Git / Commit Standards
 

@@ -1,0 +1,95 @@
+image: maven:3.9.6-eclipse-temurin-21
+
+default:
+  tags:
+    - Docker
+    - Ombrage
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+cache:
+  key: "$CI_PROJECT_PATH_SLUG"
+  paths:
+    - .m2/repository
+
+stages:
+  - build
+  - test
+  - quality
+
+build_entity_xi:
+  stage: build
+  script:
+    - cd entity-xi/backend
+    - chmod +x mvnw
+    - ./mvnw -B -DskipTests clean package
+
+build_hub_r:
+  stage: build
+  script:
+    - cd hub-r/backend
+    - chmod +x mvnw
+    - ./mvnw -B -DskipTests clean package
+
+test_entity_xi:
+  stage: test
+  services:
+    - name: mongo:latest
+      alias: mongodb
+  variables:
+    SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/test
+    TESTCONTAINERS_ENABLED: "false"
+  script:
+    - cd entity-xi/backend
+    - chmod +x mvnw
+    - ./mvnw -B test
+
+test_hub_r:
+  stage: test
+  script:
+    - cd hub-r/backend
+    - chmod +x mvnw
+    - ./mvnw -B test
+
+checkstyle_entity_xi:
+  stage: quality
+  script:
+    - cd entity-xi/backend
+    - chmod +x mvnw
+    - ./mvnw -B -DskipTests checkstyle:check
+
+spotbugs_entity_xi:
+  stage: quality
+  script:
+    - cd entity-xi/backend
+    - chmod +x mvnw
+    - ./mvnw -B -DskipTests spotbugs:check
+
+spotless_entity_xi:
+  stage: quality
+  script:
+    - cd entity-xi/backend
+    - chmod +x mvnw
+    - ./mvnw -B -DskipTests spotless:check
+
+checkstyle_hub_r:
+  stage: quality
+  script:
+    - cd hub-r/backend
+    - chmod +x mvnw
+    - ./mvnw -B -DskipTests checkstyle:check
+
+spotbugs_hub_r:
+  stage: quality
+  script:
+    - cd hub-r/backend
+    - chmod +x mvnw
+    - ./mvnw -B -DskipTests spotbugs:check
+
+spotless_hub_r:
+  stage: quality
+  script:
+    - cd hub-r/backend
+    - chmod +x mvnw
+    - ./mvnw -B -DskipTests spotless:check

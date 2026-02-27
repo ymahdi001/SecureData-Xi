@@ -1,0 +1,14 @@
+{
+    "id": {
+        "$oid": "69956539fd5545ec25486f11"
+    },
+    "tag": "list-2026-01",
+    "indexHash": {},
+    "encryptedPayload": "uWBqO9GnaY+vD9dUA+UBEl/tq/OJylrRcy7cD4dfdGQ/6ReWhQK1+ru/mAxYfBHZeSoK9nchSafvkE12lc7VM4kD4d1FoxVIRYwZQO8Y3YvjiO/3M3OImGtUB2avKoshBos=",
+    "encryptedKs": "XgwKnXiC6nb2hTceJfVQsad6LUY4i2yJc23t7/hP7tDwiB+wIV0EBWTbEt4P5PyiU03JQMbm0SbfGzsH3OkMkIClLc3J5j2HbU7TpufJy2Obgb081FndRJ1uO/xwoUQ5AF+LxDDSlxLAaC9TyOhz5+4tgtkGiQvbJiBh6RNyHhs8LYNhiSg0Fyek8ngeCEhVDS+GVAmkoWQXKef/8cQskr2ZtA2X28E6W+4Rrh+zHzL3nYkrJwlyVlZJO6YiCswvjfxOZZdbxIWeTpq1Dyd2o2uMMsLkTCBAjCF4zKIYNr/GBaGEb17sqGVNXwyTlul6kLwNUVK0DV2FLWDQpTRVMA==",
+    "iv": "82s0teVq+2NYUTsE",
+    "createdAt": {
+        "$date": "2026-02-18T07:07:37.283Z"
+    },
+    "_class": "fr.univ.pd2s.backend.model.EncryptedData"
+}
