@@ -42,8 +42,9 @@ public class CompositeHashIndexAdapter implements IndexHashService {
     for (List<String> compositeIndex : hashIndexConfig.getHashIndexes()) {
       String concatenated = concatenateValues(compositeIndex, queryAttributes);
       if (concatenated != null) {
-        String compositeKey = String.join("_", compositeIndex);
-        result.put(compositeKey, hashFunction.hash(concatenated));
+        String plainKey = String.join("_", compositeIndex);
+        String hashedKey = hashFunction.hash(plainKey);
+        result.put(hashedKey, hashFunction.hash(concatenated));
       }
     }
 
