@@ -24,9 +24,14 @@ build_shared_hashing:
   script:
     - cd shared-hashing
     - mvn -B install
+  artifacts:
+    paths:
+      - .m2/repository/fr/pd2s/shared-hashing/
+    expire_in: 1 hour
 
 build_entity_xi:
   stage: build
+  needs: [build_shared_hashing]
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -34,6 +39,7 @@ build_entity_xi:
 
 build_hub_r:
   stage: build
+  needs: [build_shared_hashing]
   script:
     - cd hub-r/backend
     - chmod +x mvnw
