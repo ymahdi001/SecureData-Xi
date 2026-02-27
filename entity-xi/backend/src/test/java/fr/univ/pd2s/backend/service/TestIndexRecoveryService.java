@@ -31,14 +31,14 @@ public class TestIndexRecoveryService {
         "null": null
     }
     """;
-  private IndexRecoveryService service;
+  private EncryptedDataService service;
   private List<List<String>> indexes;
   private Map<String, String> result;
 
   @BeforeEach
   @SuppressWarnings("unused")
   void setUp() {
-    service = new IndexRecoveryService();
+    service = new EncryptedDataService(null, null, null, null);
     indexes = new ArrayList<>();
   }
 
