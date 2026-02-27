@@ -14,9 +14,16 @@ cache:
     - .m2/repository
 
 stages:
+  - shared
   - build
   - test
   - quality
+
+build_shared_hashing:
+  stage: shared
+  script:
+    - cd shared-hashing
+    - mvn -B install
 
 build_entity_xi:
   stage: build
