@@ -19,7 +19,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @Data
 @ConfigurationProperties(prefix = "hash-index")
-public class HashIndexConfig {
+public class HashIndexConfig implements fr.pd2s.shared.hashing.HashIndexProvider {
 
   /** Supported attribute field names. Example: {@code firstname, lastname, email, city} */
   private List<String> fields;
