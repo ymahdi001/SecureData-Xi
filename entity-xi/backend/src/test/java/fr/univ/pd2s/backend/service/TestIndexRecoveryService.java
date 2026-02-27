@@ -2,8 +2,8 @@ package fr.univ.pd2s.backend.service;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,7 +33,7 @@ public class TestIndexRecoveryService {
     """;
   private IndexRecoveryService service;
   private List<List<String>> indexes;
-  private Iterable<? extends Entry<Iterable<String>, String>> result;
+  private Map<String, String> result;
 
   @BeforeEach
   @SuppressWarnings("unused")
@@ -55,8 +55,8 @@ public class TestIndexRecoveryService {
     addIndexToIndexes(new String[] {"username"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    for (Entry<Iterable<String>, String> elem : result) {
-      Assertions.assertEquals("\"user123\"", elem.getValue());
+    for (Entry<String, String> elem : result.entrySet()) {
+      Assertions.assertEquals("user123", elem.getValue());
     }
   }
 
@@ -65,7 +65,7 @@ public class TestIndexRecoveryService {
     addIndexToIndexes(new String[] {"age"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    for (Entry<Iterable<String>, String> elem : result) {
+    for (Entry<String, String> elem : result.entrySet()) {
       Assertions.assertEquals("30", elem.getValue());
     }
   }
@@ -75,7 +75,7 @@ public class TestIndexRecoveryService {
     addIndexToIndexes(new String[] {"true"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    for (Entry<Iterable<String>, String> elem : result) {
+    for (Entry<String, String> elem : result.entrySet()) {
       Assertions.assertEquals("true", elem.getValue());
     }
   }
@@ -85,7 +85,7 @@ public class TestIndexRecoveryService {
     addIndexToIndexes(new String[] {"false"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    for (Entry<Iterable<String>, String> elem : result) {
+    for (Entry<String, String> elem : result.entrySet()) {
       Assertions.assertEquals("false", elem.getValue());
     }
   }
@@ -95,7 +95,7 @@ public class TestIndexRecoveryService {
     addIndexToIndexes(new String[] {"null"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    for (Entry<Iterable<String>, String> elem : result) {
+    for (Entry<String, String> elem : result.entrySet()) {
       Assertions.assertEquals("null", elem.getValue());
     }
   }
@@ -105,7 +105,7 @@ public class TestIndexRecoveryService {
     addIndexToIndexes(new String[] {"interests"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    for (Entry<Iterable<String>, String> elem : result) {
+    for (Entry<String, String> elem : result.entrySet()) {
       Assertions.assertEquals("[\"Travel\",\"Technology\"]", elem.getValue());
     }
   }
@@ -115,7 +115,7 @@ public class TestIndexRecoveryService {
     addIndexToIndexes(new String[] {"phone_number"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    for (Entry<Iterable<String>, String> elem : result) {
+    for (Entry<String, String> elem : result.entrySet()) {
       Assertions.assertEquals(
           "{\"landline\":\"+1 111-111-1111\",\"mobile\":\"+1 222-222-2222\"}", elem.getValue());
     }
@@ -126,7 +126,7 @@ public class TestIndexRecoveryService {
     addIndexToIndexes(new String[] {"missing_field"});
     result = service.getIndexValuesFromJSON(json, indexes);
 
-    Assertions.assertEquals(false, result.iterator().hasNext());
+    Assertions.assertEquals(0, result.entrySet().size());
   }
 
   // Multiple indexes (no composite index)
@@ -137,43 +137,37 @@ public class TestIndexRecoveryService {
     addIndexToIndexes(new String[] {"last_name"});
     addIndexToIndexes(new String[] {"email"});
     addIndexToIndexes(new String[] {"age"});
+    result = service.getIndexValuesFromJSON(json, indexes);
 
-    Iterator<? extends Entry<Iterable<String>, String>> resultIt =
-        service.getIndexValuesFromJSON(json, indexes).iterator();
-
-    Assertions.assertEquals("\"John\"", resultIt.next().getValue());
-    Assertions.assertEquals("\"Doe\"", resultIt.next().getValue());
-    Assertions.assertEquals("\"user@example.com\"", resultIt.next().getValue());
-    Assertions.assertEquals("30", resultIt.next().getValue());
-    Assertions.assertEquals(false, resultIt.hasNext());
+    Assertions.assertEquals("John", result.get("first_name"));
+    Assertions.assertEquals("Doe", result.get("last_name"));
+    Assertions.assertEquals("user@example.com", result.get("email"));
+    Assertions.assertEquals("30", result.get("age"));
+    Assertions.assertEquals(4, result.entrySet().size());
   }
 
   @Test
   public void getIndexValuesFromJSON_shouldWorkWithMultipleIndexesAndNonPrimitives() {
     addIndexToIndexes(new String[] {"interests"});
     addIndexToIndexes(new String[] {"phone_number"});
+    result = service.getIndexValuesFromJSON(json, indexes);
 
-    Iterator<? extends Entry<Iterable<String>, String>> resultIt =
-        service.getIndexValuesFromJSON(json, indexes).iterator();
-
-    Assertions.assertEquals("[\"Travel\",\"Technology\"]", resultIt.next().getValue());
+    Assertions.assertEquals("[\"Travel\",\"Technology\"]", result.get("interests"));
     Assertions.assertEquals(
         "{\"landline\":\"+1 111-111-1111\",\"mobile\":\"+1 222-222-2222\"}",
-        resultIt.next().getValue());
-    Assertions.assertEquals(false, resultIt.hasNext());
+        result.get("phone_number"));
+    Assertions.assertEquals(2, result.entrySet().size());
   }
 
   @Test
   public void getIndexValuesFromJSON_shouldWorkWithMultipleIndexesAndNullValues() {
     addIndexToIndexes(new String[] {"location"});
     addIndexToIndexes(new String[] {"null"});
+    result = service.getIndexValuesFromJSON(json, indexes);
 
-    Iterator<? extends Entry<Iterable<String>, String>> resultIt =
-        service.getIndexValuesFromJSON(json, indexes).iterator();
-
-    Assertions.assertEquals("\"Cityville\"", resultIt.next().getValue());
-    Assertions.assertEquals("null", resultIt.next().getValue());
-    Assertions.assertEquals(false, resultIt.hasNext());
+    Assertions.assertEquals("Cityville", result.get("location"));
+    Assertions.assertEquals("null", result.get("null"));
+    Assertions.assertEquals(2, result.entrySet().size());
   }
 
   @Test
@@ -181,13 +175,11 @@ public class TestIndexRecoveryService {
     addIndexToIndexes(new String[] {"username"});
     addIndexToIndexes(new String[] {"missing_field"});
     addIndexToIndexes(new String[] {"age"});
+    result = service.getIndexValuesFromJSON(json, indexes);
 
-    Iterator<? extends Entry<Iterable<String>, String>> resultIt =
-        service.getIndexValuesFromJSON(json, indexes).iterator();
-
-    Assertions.assertEquals("\"user123\"", resultIt.next().getValue());
-    Assertions.assertEquals("30", resultIt.next().getValue());
-    Assertions.assertEquals(false, resultIt.hasNext());
+    Assertions.assertEquals("user123", result.get("username"));
+    Assertions.assertEquals("30", result.get("age"));
+    Assertions.assertEquals(2, result.entrySet().size());
   }
 
   // Composite indexes
@@ -195,35 +187,32 @@ public class TestIndexRecoveryService {
   @Test
   public void getIndexValuesFromJSON_shouldWorkWithCompositeIndexesAndPrimitives() {
     addIndexToIndexes(new String[] {"first_name", "last_name"});
+    result = service.getIndexValuesFromJSON(json, indexes);
 
-    Iterator<? extends Entry<Iterable<String>, String>> resultIt =
-        service.getIndexValuesFromJSON(json, indexes).iterator();
-
-    Assertions.assertEquals("\"John\"\"Doe\"", resultIt.next().getValue());
-    Assertions.assertEquals(false, resultIt.hasNext());
+    Assertions.assertEquals("John", result.get("first_name"));
+    Assertions.assertEquals("Doe", result.get("last_name"));
+    Assertions.assertEquals(2, result.entrySet().size());
   }
 
   @Test
   public void getIndexValuesFromJSON_shouldWorkWithCompositeIndexesAndNonPrimitives() {
     addIndexToIndexes(new String[] {"interests", "phone_number"});
+    result = service.getIndexValuesFromJSON(json, indexes);
 
-    Iterator<? extends Entry<Iterable<String>, String>> resultIt =
-        service.getIndexValuesFromJSON(json, indexes).iterator();
-
+    Assertions.assertEquals("[\"Travel\",\"Technology\"]", result.get("interests"));
     Assertions.assertEquals(
-        "[\"Travel\",\"Technology\"]{\"landline\":\"+1 111-111-1111\",\"mobile\":\"+1 222-222-2222\"}",
-        resultIt.next().getValue());
-    Assertions.assertEquals(false, resultIt.hasNext());
+        "{\"landline\":\"+1 111-111-1111\",\"mobile\":\"+1 222-222-2222\"}",
+        result.get("phone_number"));
+    Assertions.assertEquals(2, result.entrySet().size());
   }
 
   @Test
-  public void getIndexValuesFromJSON_shouldGiveNullValueIncompleteCompositeIndex() {
+  public void getIndexValuesFromJSON_shouldGiveValidValuesIncompleteCompositeIndex() {
     addIndexToIndexes(new String[] {"age", "missing_field"});
+    result = service.getIndexValuesFromJSON(json, indexes);
 
-    Iterator<? extends Entry<Iterable<String>, String>> resultIt =
-        service.getIndexValuesFromJSON(json, indexes).iterator();
-
-    Assertions.assertEquals(false, resultIt.hasNext());
+    Assertions.assertEquals("30", result.get("age"));
+    Assertions.assertEquals(1, result.entrySet().size());
   }
 
   // Business scenario test
@@ -234,15 +223,14 @@ public class TestIndexRecoveryService {
     addIndexToIndexes(new String[] {"first_name", "last_name"});
     addIndexToIndexes(new String[] {"phone_number"});
     addIndexToIndexes(new String[] {"username", "missing_field"});
+    result = service.getIndexValuesFromJSON(json, indexes);
 
-    Iterator<? extends Entry<Iterable<String>, String>> resultIt =
-        service.getIndexValuesFromJSON(json, indexes).iterator();
-
-    Assertions.assertEquals("\"user123\"", resultIt.next().getValue());
-    Assertions.assertEquals("\"John\"\"Doe\"", resultIt.next().getValue());
+    Assertions.assertEquals("user123", result.get("username"));
+    Assertions.assertEquals("John", result.get("first_name"));
+    Assertions.assertEquals("Doe", result.get("last_name"));
     Assertions.assertEquals(
         "{\"landline\":\"+1 111-111-1111\",\"mobile\":\"+1 222-222-2222\"}",
-        resultIt.next().getValue());
-    Assertions.assertEquals(false, resultIt.hasNext());
+        result.get("phone_number"));
+    Assertions.assertEquals(4, result.entrySet().size());
   }
 }

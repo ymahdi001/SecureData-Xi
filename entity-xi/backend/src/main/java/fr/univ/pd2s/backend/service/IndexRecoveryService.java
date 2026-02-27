@@ -3,8 +3,8 @@ package fr.univ.pd2s.backend.service;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import java.util.AbstractMap;
-import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -22,29 +22,28 @@ public class IndexRecoveryService {
    * @return A collection of String Key/Value pairs. The key is the original index, the value is the
    *     matching field.
    */
-  public Iterable<AbstractMap.SimpleEntry<Iterable<String>, String>> getIndexValuesFromJSON(
+  public Map<String, String> getIndexValuesFromJSON(
       String jsonString, Iterable<? extends Iterable<String>> indexes) {
-    ArrayList<AbstractMap.SimpleEntry<Iterable<String>, String>> indexesList = new ArrayList<>();
+    Map<String, String> indexesMap = new HashMap<>();
 
     JsonObject jsonObject = JsonParser.parseString(jsonString).getAsJsonObject();
 
     for (Iterable<String> mainIndex : indexes) {
-      String result = "";
       for (String subIndex : mainIndex) {
         JsonElement matchInJson = jsonObject.get(subIndex);
 
+        if (indexesMap.containsKey(subIndex)) continue;
+
         if (matchInJson != null) {
-          result += matchInJson.toString();
-        } else {
-          result = null;
-          break;
+          if (matchInJson.isJsonPrimitive() && matchInJson.getAsJsonPrimitive().isString()) {
+            indexesMap.put(subIndex, matchInJson.getAsJsonPrimitive().getAsString());
+          } else {
+            indexesMap.put(subIndex, matchInJson.toString());
+          }
         }
-      }
-      if (result != null) {
-        indexesList.add(new AbstractMap.SimpleEntry<>(mainIndex, result));
       }
     }
 
-    return indexesList;
+    return indexesMap;
   }
 }
