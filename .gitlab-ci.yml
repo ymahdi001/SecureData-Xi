@@ -6,7 +6,7 @@ default:
     - Ombrage
 
 variables:
-  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
 
 cache:
   key: "$CI_PROJECT_PATH_SLUG"
@@ -14,12 +14,23 @@ cache:
     - .m2/repository
 
 stages:
+  - shared
   - build
   - test
   - quality
 
+build_shared_hashing:
+  stage: shared
+  script:
+    - mvn -B install -f shared-hashing/pom.xml
+  artifacts:
+    paths:
+      - .m2/repository/fr/pd2s/shared-hashing/
+    expire_in: 1 hour
+
 build_entity_xi:
   stage: build
+  needs: [build_shared_hashing]
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -27,6 +38,7 @@ build_entity_xi:
 
 build_hub_r:
   stage: build
+  needs: [build_shared_hashing]
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -34,6 +46,7 @@ build_hub_r:
 
 test_entity_xi:
   stage: test
+  needs: [build_shared_hashing, build_entity_xi]
   services:
     - name: mongo:latest
       alias: mongodb
@@ -47,6 +60,7 @@ test_entity_xi:
 
 test_hub_r:
   stage: test
+  needs: [build_shared_hashing, build_hub_r]
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -54,6 +68,7 @@ test_hub_r:
 
 checkstyle_entity_xi:
   stage: quality
+  needs: [build_shared_hashing, build_entity_xi]
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -61,6 +76,7 @@ checkstyle_entity_xi:
 
 spotbugs_entity_xi:
   stage: quality
+  needs: [build_shared_hashing, build_entity_xi]
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -68,6 +84,7 @@ spotbugs_entity_xi:
 
 spotless_entity_xi:
   stage: quality
+  needs: [build_shared_hashing, build_entity_xi]
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -75,6 +92,7 @@ spotless_entity_xi:
 
 checkstyle_hub_r:
   stage: quality
+  needs: [build_shared_hashing, build_hub_r]
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -82,6 +100,7 @@ checkstyle_hub_r:
 
 spotbugs_hub_r:
   stage: quality
+  needs: [build_shared_hashing, build_hub_r]
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -89,6 +108,7 @@ spotbugs_hub_r:
 
 spotless_hub_r:
   stage: quality
+  needs: [build_shared_hashing, build_hub_r]
   script:
     - cd hub-r/backend
     - chmod +x mvnw

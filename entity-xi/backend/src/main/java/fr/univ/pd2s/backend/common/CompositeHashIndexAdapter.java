@@ -1,18 +1,20 @@
 package fr.univ.pd2s.backend.common;
 
 import fr.univ.pd2s.backend.config.HashIndexConfig;
-import java.util.Map;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+/**
+ * Spring-managed composite hash-index adapter.
+ *
+ * <p>Extends the shared {@code CompositeHashIndexAdapter} from {@code shared-hashing} and exposes
+ * it as a Spring {@link Service}. All hashing logic lives in the shared module to avoid duplication
+ * with Hub-R.
+ */
 @Service
-@RequiredArgsConstructor
-public class CompositeHashIndexAdapter implements IndexHashService {
-  private final HashIndexConfig hashIndexConfig;
-  private final HashFunction hashFunction;
+public class CompositeHashIndexAdapter extends fr.pd2s.shared.hashing.CompositeHashIndexAdapter
+    implements IndexHashService {
 
-  @Override
-  public Map<String, String> generateCompositeIndexes(Map<String, String> attributes) {
-    return Map.of(); // TODO
+  public CompositeHashIndexAdapter(HashIndexConfig config, HashFunction hashFunction) {
+    super(config, hashFunction);
   }
 }

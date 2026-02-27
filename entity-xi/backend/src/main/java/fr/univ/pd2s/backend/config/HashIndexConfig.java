@@ -13,7 +13,7 @@ import org.springframework.context.annotation.PropertySource;
 /* Loads and stores the JSON file structure and fields to hash from a config file.
  * The file can be found in ressources/hash-index-config.properties
  */
-public class HashIndexConfig {
+public class HashIndexConfig implements fr.pd2s.shared.hashing.HashIndexProvider {
   /** List of all supported fields in payloads. Example: firstname, lastname, email, city */
   private List<String> fields; // map "fields" of YAML
 
