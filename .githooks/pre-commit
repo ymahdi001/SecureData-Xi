@@ -1,5 +1,4 @@
 #!/bin/sh
-# Pre-commit hook: auto-format hub-r and entity-xi with Spotless before each commit
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
 FAILED=0
@@ -8,14 +7,20 @@ for module in "hub-r/backend" "entity-xi/backend"; do
   MODULE_PATH="$REPO_ROOT/$module"
   if [ -f "$MODULE_PATH/pom.xml" ]; then
     echo "[spotless] Formatting $module..."
+
+    # Save only already-staged java files
+    STAGED=$(git diff --cached --name-only --diff-filter=ACM | grep "^$module/src/.*\.java$")
+
     (cd "$MODULE_PATH" && ./mvnw spotless:apply -q)
     if [ $? -ne 0 ]; then
       echo "[spotless] ERROR: spotless:apply failed in $module"
       FAILED=1
     else
       echo "[spotless] $module is clean."
-      # Re-stage files that were modified by spotless
-      git add "$MODULE_PATH/src"
+      # Re-stage only files that were already staged
+      for f in $STAGED; do
+        git add "$REPO_ROOT/$f"
+      done
     fi
   fi
 done
