@@ -1,5 +1,6 @@
 package fr.univ.pd2s.backend.config;
 
+import fr.univ.pd2s.backend.common.HashFunction;
 import fr.univ.pd2s.backend.model.EncryptedData;
 import java.util.List;
 import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
@@ -22,10 +23,13 @@ public class MongoIndexInitializer implements ApplicationRunner {
 
   private final MongoTemplate mongoTemplate;
   private final List<List<String>> hashIndexes;
+  private final HashFunction hashFunction;
 
-  public MongoIndexInitializer(MongoTemplate mongoTemplate, HashIndexConfig hashIndexConfig) {
+  public MongoIndexInitializer(
+      MongoTemplate mongoTemplate, HashIndexConfig hashIndexConfig, HashFunction hashFunction) {
     this.mongoTemplate = mongoTemplate;
     this.hashIndexes = hashIndexConfig.getHashIndexes();
+    this.hashFunction = hashFunction;
   }
 
   @Override
@@ -33,14 +37,15 @@ public class MongoIndexInitializer implements ApplicationRunner {
     IndexOperations indexOps = mongoTemplate.indexOps(EncryptedData.class);
     indexOps.createIndex(new Index().on("tag", Sort.Direction.ASC));
 
-    // Dynamic indexes on indexHash for each composite index defined in the config file
+    // Dynamic indexes on indexHash for each composite index defined in the config file.
+    // Both the field name (key) and its value are hashed for anonymity; the MongoDB index
+    // is therefore created on the hashed key name.
     for (List<String> composite : this.hashIndexes) {
-      String hashFieldName = "h_" + String.join("_", composite);
+      String plainKey = String.join("_", composite);
+      String hashedKey = hashFunction.hash(plainKey);
 
       Index index =
-          new Index()
-              .on("indexHash." + hashFieldName, Sort.Direction.ASC)
-              .named("idx_" + hashFieldName);
+          new Index().on("indexHash." + hashedKey, Sort.Direction.ASC).named("idx_" + hashedKey);
 
       indexOps.createIndex(index);
     }
