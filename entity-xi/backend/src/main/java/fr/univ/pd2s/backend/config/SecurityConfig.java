@@ -2,6 +2,7 @@ package fr.univ.pd2s.backend.config;
 
 import fr.univ.pd2s.backend.service.JwtFilter;
 import lombok.RequiredArgsConstructor;
+import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -11,6 +12,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @RequiredArgsConstructor
+@SuppressFBWarnings("EI_EXPOSE_REP2")
 public class SecurityConfig {
   private final JwtFilter jwtFilter;
 
