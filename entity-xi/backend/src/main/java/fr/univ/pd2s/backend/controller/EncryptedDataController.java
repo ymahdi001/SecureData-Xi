@@ -90,6 +90,10 @@ public class EncryptedDataController {
   @PostMapping("/fetch")
   public ResponseEntity<List<EncryptedData>> fetchByMultipleHashes(
       @RequestBody Map<String, String> indexHashes) {
+    if (indexHashes == null || indexHashes.isEmpty()) {
+      return ResponseEntity.badRequest().build();
+    }
+
     List<EncryptedData> foundRecords = encryptionService.searchByIndex(indexHashes);
     return ResponseEntity.ok(foundRecords);
   }
