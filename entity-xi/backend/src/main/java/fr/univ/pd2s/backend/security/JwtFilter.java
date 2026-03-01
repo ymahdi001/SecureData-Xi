@@ -67,8 +67,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
     String jwt = jwtToken.get();
 
-    final String userEmail;
-    userEmail = jwtService.extractUsername(jwt);
+    final String userEmail = jwtService.extractUsername(jwt);
     if (userEmail == null || SecurityContextHolder.getContext().getAuthentication() != null) {
       filterChain.doFilter(request, response);
       return;
