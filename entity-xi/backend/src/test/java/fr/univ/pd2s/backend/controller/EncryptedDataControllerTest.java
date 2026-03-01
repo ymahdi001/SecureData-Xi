@@ -203,4 +203,16 @@ class EncryptedDataControllerTest {
 
     verify(encryptionService, never()).searchByIndex(any());
   }
+
+  @Test
+  void testFetchByMultipleHashes_ShouldReturnBadRequest_WhenHashesMapIsEmpty() throws Exception {
+    Map<String, String> emptyHashes = Map.of();
+    String requestJson = objectMapper.writeValueAsString(emptyHashes);
+
+    mockMvc
+        .perform(post("/api/fetch").contentType("application/json").content(requestJson))
+        .andExpect(status().isBadRequest());
+
+    verify(encryptionService, never()).searchByIndex(any());
+  }
 }
