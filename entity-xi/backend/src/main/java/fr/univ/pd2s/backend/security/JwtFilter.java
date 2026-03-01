@@ -1,4 +1,4 @@
-package fr.univ.pd2s.backend.service;
+package fr.univ.pd2s.backend.security;
 
 import fr.univ.pd2s.backend.model.JwtUserAdapter;
 import fr.univ.pd2s.backend.model.User;
@@ -66,15 +66,22 @@ public class JwtFilter extends OncePerRequestFilter {
     }
 
     String jwt = jwtToken.get();
-
-    final String userEmail = jwtService.extractUsername(jwt);
-    if (userEmail == null || SecurityContextHolder.getContext().getAuthentication() != null) {
+    try {
+      final String userEmail = jwtService.extractUsername(jwt);
+      if (userEmail == null || SecurityContextHolder.getContext().getAuthentication() != null) {
+        filterChain.doFilter(request, response);
+        return;
+      }
+      authenticateUser(userEmail, jwt, request);
+      // Continue filter chain
       filterChain.doFilter(request, response);
-      return;
+    } catch (InvalidTokenException ex) {
+      // Exceptions like InvalidTokenException must be caught here because
+      // filters run before controllers, so @ExceptionHandler cannot handle them.
+      // We return 401 and clear the security context for invalid tokens.
+      SecurityContextHolder.clearContext();
+      response.sendError(HttpServletResponse.SC_UNAUTHORIZED, ex.getMessage());
     }
-    authenticateUser(userEmail, jwt, request);
-    // Continue filter chain
-    filterChain.doFilter(request, response);
   }
 
   private boolean isAuthEndpoint(HttpServletRequest request) {

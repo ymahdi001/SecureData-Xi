@@ -1,6 +1,6 @@
 package fr.univ.pd2s.backend.config;
 
-import fr.univ.pd2s.backend.service.JwtFilter;
+import fr.univ.pd2s.backend.security.JwtFilter;
 import lombok.RequiredArgsConstructor;
 import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.springframework.context.annotation.Bean;
