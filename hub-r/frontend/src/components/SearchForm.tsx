@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useHashIndexes } from "../hooks/useHashIndexes";
 import { useSearchData } from "../hooks/useSearchData";
+import "../styles/SearchFormStyles.css";
 import type { SearchRequest } from "../types/types";
 
 /**
@@ -16,20 +17,15 @@ const SearchForm = () => {
         fetchHashIndexes();
     }, [fetchHashIndexes]);
 
-    if (hashIndexesError) {
-        return <div className="error">Error fetching hash indexes: {hashIndexesError}</div>;
-    }
-
-    if (searchError) {
-        return <div className="error">Error fetching search results: {searchError}</div>;
-    }
-
     if (isLoading) {
         return <div className="loading">Searching data...</div>;
     }
 
     return (
         <div className="search-form">
+            {searchError && <div className="error">Error fetching search results: {searchError}</div>}
+            {hashIndexesError && <div className="error">Error fetching hash indexes: {hashIndexesError}</div>}
+
             {/* Render search input fields based on hashIndexes */}
             <div className="search-inputs">
                 {hashIndexes.map((index) => (
@@ -52,16 +48,27 @@ const SearchForm = () => {
 
             {/* Render search results */}
             <div className="search-results">
-                {searchResults.length > 0 ? (
-                    searchResults.map((result, idx) => (
-                        <div key={idx} className="search-result">
-                            <h3>{result.tag}</h3>
-                            <p>{result.payloadJson}</p>
-                        </div>
-                    ))
-                ) : (
-                    <p>No results found.</p>
-                )}
+                {searchResults && searchResults.length > 0 &&
+                    searchResults.map((result, idx) => {
+                        return (
+                            <div key={idx} className="search-result">
+                                <div className="result-header">
+                                    <h3>Result #{idx + 1}</h3>
+                                    <span className="tag-badge">{result.tag}</span>
+                                </div>
+                                <div className="payload">
+                                    {Object.entries(typeof result.payloadJson === 'string'
+                                        ? JSON.parse(result.payloadJson)
+                                        : result.payloadJson).map(([key, value]) => (
+                                            <div key={key} className="payload-field">
+                                                <span className="field-key">{key}:</span>
+                                                <span className="field-value">{String(value)}</span>
+                                            </div>
+                                        ))}
+                                </div>
+                            </div>
+                        );
+                    })}
             </div>
         </div>
     );

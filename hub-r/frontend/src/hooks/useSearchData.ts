@@ -16,7 +16,10 @@ export const useSearchData = () => {
         try {
             setError(null);
             setIsLoading(true);
-            const response = await searchData(queryAttributes);
+            const filteredQuery = Object.fromEntries(
+                Object.entries(queryAttributes).filter(([, value]) => value !== "" && value !== null && value !== undefined)
+            );
+            const response = await searchData(filteredQuery);
             setSearchResults(response);
         } catch (error: unknown) {
             setError(error instanceof Error ? error.message : "An unknown error occurred");
