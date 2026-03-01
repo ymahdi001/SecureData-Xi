@@ -18,23 +18,20 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 @ExtendWith(MockitoExtension.class)
 class BroadcastServiceTest {
 
+  @Mock private DynamicXiProvider dynamicXiProvider;
   @Mock private RestTemplate restTemplate;
 
   @InjectMocks private BroadcastService broadcastService;
 
   @BeforeEach
   void setUp() {
-    ReflectionTestUtils.setField(
-        broadcastService,
-        "xiNodesUrls",
-        List.of("http://ip-x1/api/fetch", "http://ip-x2/api/fetch"));
+    when(dynamicXiProvider.getXiListUrls()).thenReturn(List.of("http://ip-x1", "http://ip-x2"));
   }
 
   @Test
@@ -112,7 +109,7 @@ class BroadcastServiceTest {
     for (int i = 0; i < 100; i++) {
       hundredNodes.add("http://ip-x" + i + "/api/fetch");
     }
-    ReflectionTestUtils.setField(broadcastService, "xiNodesUrls", hundredNodes);
+    when(dynamicXiProvider.getXiListUrls()).thenReturn(hundredNodes);
 
     when(restTemplate.postForObject(
             any(String.class), eq(searchHashes), eq(EncryptedDataRecord[].class)))

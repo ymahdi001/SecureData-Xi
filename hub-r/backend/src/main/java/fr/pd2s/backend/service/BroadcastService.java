@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
@@ -19,14 +18,15 @@ public class BroadcastService {
 
   private final RestTemplate restTemplate;
 
-  // TODO: Fetch Xi node URLs from an external configuration file
-  // to allow real-time updates without restarting the application.
-  @Value("${xi.nodes.urls:http://localhost:8081/api/fetch}")
-  private List<String> xiNodesUrls;
+  private final DynamicXiProvider dynamicXiProvider;
+
+  private static final String FETCH_ENDPOINT = "/api/fetch";
 
   public List<EncryptedDataRecord> fetchFromAllXiNodes(Map<String, String> indexHashes) {
+    List<String> currentList = dynamicXiProvider.getXiListUrls();
+
     List<CompletableFuture<List<EncryptedDataRecord>>> futures =
-        xiNodesUrls.stream()
+        currentList.stream()
             .map(url -> CompletableFuture.supplyAsync(() -> fetchFromSingleNode(url, indexHashes)))
             .collect(Collectors.toList());
 
@@ -38,10 +38,12 @@ public class BroadcastService {
 
   /** Single thread */
   private List<EncryptedDataRecord> fetchFromSingleNode(
-      String url, Map<String, String> indexHashes) {
+      String baseUrl, Map<String, String> indexHashes) {
+    String fullUrl = baseUrl + FETCH_ENDPOINT;
+
     try {
       EncryptedDataRecord[] records =
-          restTemplate.postForObject(url, indexHashes, EncryptedDataRecord[].class);
+          restTemplate.postForObject(fullUrl, indexHashes, EncryptedDataRecord[].class);
 
       if (records != null && records.length > 0) {
         return Arrays.asList(records);
