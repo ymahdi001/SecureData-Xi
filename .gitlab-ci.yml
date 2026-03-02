@@ -55,7 +55,7 @@ build_hub_r:
 
 test_entity_xi:
   stage: test
-  needs: [build_shared_hashing, build_shared_authentication, build_entity_xi]
+  needs: [build_shared_hashing, build_shared_authentication]
   services:
     - name: mongo:latest
       alias: mongodb
@@ -65,15 +65,15 @@ test_entity_xi:
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
-    - ./mvnw -B test
+    - ./mvnw -B clean test
 
 test_hub_r:
   stage: test
-  needs: [build_shared_hashing, build_hub_r]
+  needs: [build_shared_hashing]
   script:
     - cd hub-r/backend
     - chmod +x mvnw
-    - ./mvnw -B test
+    - ./mvnw -B clean test
 
 checkstyle_entity_xi:
   stage: quality
