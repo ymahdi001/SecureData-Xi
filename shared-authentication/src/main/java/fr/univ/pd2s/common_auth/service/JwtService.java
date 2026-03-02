@@ -27,7 +27,7 @@ import java.util.function.Function;
  *
  * <p>The token can be used in a stateless RESTAPI setup or any backend service.
  */
-public class JwtService {
+public final class JwtService {
 
   /** Key used to sign JWTs. Must be kept secret. */
   private final Key signingKey;
