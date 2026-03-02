@@ -17,6 +17,7 @@ stages:
   - shared
   - build
   - test
+  - test-frontend
   - quality
 
 build_shared_hashing:
@@ -113,3 +114,29 @@ spotless_hub_r:
     - cd hub-r/backend
     - chmod +x mvnw
     - ./mvnw -B -DskipTests spotless:check
+
+test_frontend_hub_r:
+  stage: test-frontend
+  image: node:20
+  cache:
+    key: "$CI_PROJECT_PATH_SLUG-frontend-hub-r"
+    paths:
+      - hub-r/frontend/node_modules/
+  before_script:
+    - cd hub-r/frontend
+    - npm ci
+  script:
+    - npm run test
+
+lint_frontend_hub_r:
+  stage: quality
+  image: node:20
+  cache:
+    key: "$CI_PROJECT_PATH_SLUG-frontend-hub-r"
+    paths:
+      - hub-r/frontend/node_modules/
+  before_script:
+    - cd hub-r/frontend
+    - npm ci
+  script:
+    - npm run lint
