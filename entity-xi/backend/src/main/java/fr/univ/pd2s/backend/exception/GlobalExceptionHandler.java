@@ -1,6 +1,9 @@
 package fr.univ.pd2s.backend.exception;
 
 import fr.univ.pd2s.backend.model.ApiError;
+import fr.univ.pd2s.common_auth.exception.InvalidTokenException;
+import fr.univ.pd2s.common_auth.exception.TokenExpiredException;
+import fr.univ.pd2s.common_auth.exception.UsernameAlreadyExistsException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.UUID;
@@ -12,6 +15,8 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -150,6 +155,122 @@ public class GlobalExceptionHandler {
                 HttpStatus.BAD_REQUEST,
                 "MALFORMED_JSON",
                 "Malformed JSON request",
+                request.getRequestURI(),
+                traceId));
+  }
+
+  @ExceptionHandler(UsernameNotFoundException.class)
+  public ResponseEntity<ApiError> handleUserNotFound(
+      UsernameNotFoundException ex, HttpServletRequest request) {
+
+    String traceId = generateTraceId();
+
+    log.warn(
+        "AUTH_ERROR [{} {}] traceId={}: {}",
+        request.getMethod(),
+        request.getRequestURI(),
+        traceId,
+        ex.getMessage());
+
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        .body(
+            buildApiError(
+                HttpStatus.UNAUTHORIZED,
+                "AUTH_ERROR",
+                "Invalid username or password",
+                request.getRequestURI(),
+                traceId));
+  }
+
+  // --- Invalid JWT token ---
+  @ExceptionHandler(InvalidTokenException.class)
+  public ResponseEntity<ApiError> handleInvalidTokenException(
+      InvalidTokenException ex, HttpServletRequest request) {
+
+    String traceId = generateTraceId();
+
+    log.warn(
+        "INVALID_TOKEN [{} {}] traceId={}: {}",
+        request.getMethod(),
+        request.getRequestURI(),
+        traceId,
+        ex.getMessage());
+
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        .body(
+            buildApiError(
+                HttpStatus.UNAUTHORIZED,
+                "INVALID_TOKEN",
+                "Token is invalid",
+                request.getRequestURI(),
+                traceId));
+  }
+
+  // --- Expired JWT token ---
+  @ExceptionHandler(TokenExpiredException.class)
+  public ResponseEntity<ApiError> handleTokenExpiredException(
+      TokenExpiredException ex, HttpServletRequest request) {
+
+    String traceId = generateTraceId();
+
+    log.warn(
+        "EXPIRED_TOKEN [{} {}] traceId={}: {}",
+        request.getMethod(),
+        request.getRequestURI(),
+        traceId,
+        ex.getMessage());
+
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        .body(
+            buildApiError(
+                HttpStatus.UNAUTHORIZED,
+                "EXPIRED_TOKEN",
+                "Token has expired",
+                request.getRequestURI(),
+                traceId));
+  }
+
+  @ExceptionHandler(UsernameAlreadyExistsException.class)
+  public ResponseEntity<ApiError> handleUsernameAlreadyExists(
+      UsernameAlreadyExistsException ex, HttpServletRequest request) {
+
+    String traceId = generateTraceId();
+    log.warn(
+        "USERNAME_DUPLICATE [{} {}] traceId={}: {}",
+        request.getMethod(),
+        request.getRequestURI(),
+        traceId,
+        ex.getMessage());
+
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        .body(
+            buildApiError(
+                HttpStatus.BAD_REQUEST,
+                "USERNAME_DUPLICATE",
+                ex.getMessage(),
+                request.getRequestURI(),
+                traceId));
+  }
+
+  @ExceptionHandler(BadCredentialsException.class)
+  public ResponseEntity<ApiError> handleBadCredentials(
+      BadCredentialsException ex, HttpServletRequest request) {
+
+    String traceId = generateTraceId();
+
+    log.warn(
+        "AUTH_ERROR [{} {}] traceId={}: {}",
+        request.getMethod(),
+        request.getRequestURI(),
+        traceId,
+        ex.getMessage());
+
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        .body(
+            buildApiError(
+                HttpStatus.UNAUTHORIZED,
+                "AUTH_ERROR",
+                "Invalid username or password",
                 request.getRequestURI(),
                 traceId));
   }
