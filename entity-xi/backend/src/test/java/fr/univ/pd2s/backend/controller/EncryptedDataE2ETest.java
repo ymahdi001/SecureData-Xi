@@ -6,28 +6,28 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.univ.pd2s.backend.model.EncryptedData;
-import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
-import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+
+import fr.univ.pd2s.backend.model.EncryptedData;
+import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
+import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("test")
-@EnabledIfEnvironmentVariable(named = "SPRING_DATA_MONGODB_URI", matches = ".+")
 public class EncryptedDataE2ETest {
 
   @Autowired private MockMvc mockMvc;
@@ -54,7 +54,7 @@ public class EncryptedDataE2ETest {
     EncryptionBatchRequest request = new EncryptionBatchRequest(List.of(attributes), "TAG1");
     String requestJson = objectMapper.writeValueAsString(request);
     mockMvc
-        .perform(post("/api/deposit").contentType("application/json").content(requestJson))
+        .perform(post("/deposit").contentType("application/json").content(requestJson))
         .andExpect(status().isAccepted());
 
     List<EncryptedData> data = repository.findAll();
@@ -87,14 +87,14 @@ public class EncryptedDataE2ETest {
     EncryptionBatchRequest request = new EncryptionBatchRequest(List.of(attributes), tagToDelete);
     String requestJson = objectMapper.writeValueAsString(request);
     mockMvc
-        .perform(post("/api/deposit").contentType("application/json").content(requestJson))
+        .perform(post("/deposit").contentType("application/json").content(requestJson))
         .andExpect(status().isAccepted());
 
     long countBeforeDelete = repository.count();
     assertThat(countBeforeDelete).isEqualTo(1);
 
     mockMvc
-        .perform(delete("/api/data/{tag}", tagToDelete))
+        .perform(delete("/data/{tag}", tagToDelete))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.deleted").value(true))
         .andExpect(jsonPath("$.message").exists());
@@ -107,7 +107,7 @@ public class EncryptedDataE2ETest {
   void test_DeleteDataByTag_ShouldReturnNotFound_WhenTagDoesNotExist() throws Exception {
     String nonExistentTag = "NON-EXISTENT-TAG";
     mockMvc
-        .perform(delete("/api/data/{tag}", nonExistentTag))
+        .perform(delete("/data/{tag}", nonExistentTag))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.deleted").value(false))
         .andExpect(jsonPath("$.message").exists());
@@ -132,16 +132,16 @@ public class EncryptedDataE2ETest {
     String requestJson1 = objectMapper.writeValueAsString(request1);
     String requestJson2 = objectMapper.writeValueAsString(request2);
     mockMvc
-        .perform(post("/api/deposit").contentType("application/json").content(requestJson1))
+        .perform(post("/deposit").contentType("application/json").content(requestJson1))
         .andExpect(status().isAccepted());
     mockMvc
-        .perform(post("/api/deposit").contentType("application/json").content(requestJson2))
+        .perform(post("/deposit").contentType("application/json").content(requestJson2))
         .andExpect(status().isAccepted());
     long countBeforeDelete = repository.count();
     assertThat(countBeforeDelete).isEqualTo(2);
 
     mockMvc
-        .perform(delete("/api/data/{tag}", tagToDelete))
+        .perform(delete("/data/{tag}", tagToDelete))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.deleted").value(true))
         .andExpect(jsonPath("$.message").exists());
@@ -174,7 +174,7 @@ public class EncryptedDataE2ETest {
 
     mockMvc
         .perform(
-            post("/api/deposit")
+            post("/deposit")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(request)))
         .andExpect(status().isAccepted());
