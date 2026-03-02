@@ -16,7 +16,9 @@ import fr.pd2s.backend.model.EncryptedDataRecord;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -138,6 +140,8 @@ class DecryptionServiceTest {
   }
 
   @Test
+  @Tag("performance")
+  @EnabledIfSystemProperty(named = "runPerf", matches = "true")
   void shouldHandleLargeVolumeOfRecordsWithinTimeLimit() throws Exception {
     List<EncryptedDataRecord> massiveList = new ArrayList<>();
     for (int i = 0; i < 1000000; i++) {
@@ -155,7 +159,7 @@ class DecryptionServiceTest {
     when(aesService.decrypt(any(), any(), any())).thenReturn("{\"data\":\"test\"}");
 
     assertTimeout(
-        Duration.ofSeconds(20),
+        Duration.ofSeconds(10),
         () -> {
           List<DecryptedDataResponse> results = decryptionService.decrypt(massiveList);
           assertEquals(1000000, results.size());
