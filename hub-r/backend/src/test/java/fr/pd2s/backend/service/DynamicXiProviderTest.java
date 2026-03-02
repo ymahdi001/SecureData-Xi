@@ -47,6 +47,7 @@ class DynamicXiProviderTest {
     assertEquals(1, dynamicXiProvider.getXiListUrls().size());
 
     Files.writeString(tempFile.toPath(), "[\"http://new-ip-x1\", \"http://new-ip-x2\"]");
+    tempFile.setLastModified(System.currentTimeMillis() + 2000);
 
     List<String> updatedUrls = dynamicXiProvider.getXiListUrls();
     assertEquals(2, updatedUrls.size());

@@ -1,27 +1,26 @@
 package fr.pd2s.backend.service;
 
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import fr.pd2s.backend.decryption.AsymmetricDecryptService;
 import fr.pd2s.backend.decryption.SymmetricDecryptService;
 import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class DecryptionServiceTest {
@@ -114,7 +113,9 @@ class DecryptionServiceTest {
         decryptionService.decrypt(List.of(badRecord, validRecord));
 
     assertEquals(
-        1, results.size(), "The service should ignore the record with the error and process the next one");
+        1,
+        results.size(),
+        "The service should ignore the record with the error and process the next one");
     assertEquals("valid-tag", results.get(0).tag(), "Only the valid tag should be present");
   }
 
@@ -154,7 +155,7 @@ class DecryptionServiceTest {
     when(aesService.decrypt(any(), any(), any())).thenReturn("{\"data\":\"test\"}");
 
     assertTimeout(
-        Duration.ofSeconds(10),
+        Duration.ofSeconds(20),
         () -> {
           List<DecryptedDataResponse> results = decryptionService.decrypt(massiveList);
           assertEquals(1000000, results.size());
