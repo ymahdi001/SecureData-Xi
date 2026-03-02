@@ -53,7 +53,7 @@ const SearchForm = () => {
                         return (
                             <div key={idx} className="search-result">
                                 <div className="result-header">
-                                    <h3>Result #{idx + 1}</h3>
+                                    {result.name ? <span className="name-badge">{result.name}</span> : null}
                                     <span className="tag-badge">{result.tag}</span>
                                 </div>
                                 <div className="payload">

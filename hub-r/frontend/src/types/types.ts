@@ -14,6 +14,7 @@ export type HashIndexesResponse = string[];
  * including a tag and a payloadJson string.
  */
 export interface DecryptedData {
+    name: string | null; // Not implemented in the backend yet, so the value is set to null for now.
     tag: string;
     payloadJson: string;
 }

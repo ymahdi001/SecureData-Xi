@@ -26,6 +26,7 @@ describe('useSearchData', () => {
     it('retrieves search results successfully', async () => {
         const mockData: SearchResponse = [
             {
+                name: "Entity test",
                 tag: 'test-tag',
                 payloadJson: "{ key1: 'value1', key2: 'value2' }",
             },

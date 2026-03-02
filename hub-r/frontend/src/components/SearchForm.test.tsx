@@ -45,6 +45,7 @@ describe('SearchForm Component', () => {
     it('displays search results', async () => {
         const mockSearchResults: SearchResponse = [
             {
+                name: "Entity test",
                 tag: 'test-tag',
                 payloadJson: '{ "key1": "value1", "key2": "value2" }',
             }
@@ -59,7 +60,7 @@ describe('SearchForm Component', () => {
             fireEvent.click(button);
         });
 
-        expect(await screen.findByText('Result #1')).toBeInTheDocument();
+        expect(await screen.findByText('Entity test')).toBeInTheDocument();
         expect(await screen.findByText('test-tag')).toBeInTheDocument();
         expect(await screen.findByText('key1:')).toBeInTheDocument();
         expect(await screen.findByText('value1')).toBeInTheDocument();
