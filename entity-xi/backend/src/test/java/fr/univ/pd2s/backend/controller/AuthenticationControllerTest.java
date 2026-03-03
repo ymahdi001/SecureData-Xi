@@ -1,10 +1,15 @@
 package fr.univ.pd2s.backend.controller;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import fr.univ.pd2s.backend.config.SecurityConfig;
-import fr.univ.pd2s.backend.model.*;
+import fr.univ.pd2s.backend.model.AuthenticationRequest;
+import fr.univ.pd2s.backend.model.AuthenticationResponse;
+import fr.univ.pd2s.backend.model.UserRequest;
 import fr.univ.pd2s.backend.security.AuthenticationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +23,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -28,7 +33,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(SecurityConfig.class)
-@TestPropertySource(properties = "spring.security.enabled=false")
+// @TestPropertySource(properties = "spring.security.enabled=false")
+@ActiveProfiles("test")
 class AuthenticationControllerTest {
 
   // =======================
