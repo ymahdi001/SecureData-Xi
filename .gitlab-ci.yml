@@ -42,6 +42,8 @@ build_shared_authentication:
 build_entity_xi:
   stage: build
   needs: [build_shared_hashing, build_shared_authentication]
+  rules:
+    - if not: $CI_COMMIT_TAG
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -50,6 +52,8 @@ build_entity_xi:
 build_hub_r:
   stage: build
   needs: [build_shared_hashing]
+  rules:
+    - if not: $CI_COMMIT_TAG
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -58,6 +62,8 @@ build_hub_r:
 test_entity_xi:
   stage: test
   needs: [build_shared_hashing, build_shared_authentication]
+  rules:
+    - if not: $CI_COMMIT_TAG
   services:
     - name: mongo:latest
       alias: mongodb
@@ -72,6 +78,8 @@ test_entity_xi:
 test_hub_r:
   stage: test
   needs: [build_shared_hashing]
+  rules:
+    - if not: $CI_COMMIT_TAG
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -80,6 +88,8 @@ test_hub_r:
 checkstyle_entity_xi:
   stage: quality
   needs: [build_shared_hashing, build_shared_authentication, build_entity_xi]
+  rules:
+    - if not: $CI_COMMIT_TAG
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -88,6 +98,8 @@ checkstyle_entity_xi:
 spotbugs_entity_xi:
   stage: quality
   needs: [build_shared_hashing, build_shared_authentication, build_entity_xi]
+  rules:
+    - if not: $CI_COMMIT_TAG
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -96,6 +108,8 @@ spotbugs_entity_xi:
 spotless_entity_xi:
   stage: quality
   needs: [build_shared_hashing, build_shared_authentication, build_entity_xi]
+  rules:
+    - if not: $CI_COMMIT_TAG
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -104,6 +118,8 @@ spotless_entity_xi:
 checkstyle_hub_r:
   stage: quality
   needs: [build_shared_hashing, build_hub_r]
+  rules:
+    - if not: $CI_COMMIT_TAG
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -112,6 +128,8 @@ checkstyle_hub_r:
 spotbugs_hub_r:
   stage: quality
   needs: [build_shared_hashing, build_hub_r]
+  rules:
+    - if not: $CI_COMMIT_TAG
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -120,6 +138,8 @@ spotbugs_hub_r:
 spotless_hub_r:
   stage: quality
   needs: [build_shared_hashing, build_hub_r]
+  rules:
+    - if not: $CI_COMMIT_TAG
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -128,6 +148,8 @@ spotless_hub_r:
 test_frontend_hub_r:
   stage: test-frontend
   image: node:20
+  rules:
+    - if not: $CI_COMMIT_TAG
   cache:
     key: "$CI_PROJECT_PATH_SLUG-frontend-hub-r"
     paths:
@@ -141,6 +163,8 @@ test_frontend_hub_r:
 lint_frontend_hub_r:
   stage: quality
   image: node:20
+  rules:
+    - if not: $CI_COMMIT_TAG
   cache:
     key: "$CI_PROJECT_PATH_SLUG-frontend-hub-r"
     paths:
@@ -206,7 +230,6 @@ release_entity_xi:
     - cp target/*.jar ../../release/entity-xi/
     - cp src/main/resources/application.yml ../../release/entity-xi/
     - cp src/main/resources/hash-index-config.properties ../../release/entity-xi/
-    - cp src/main/resources/messages*.properties ../../release/entity-xi/ 2>/dev/null || true
     - cd ../../release
     - tar -czf entity-xi-${CI_COMMIT_TAG}.tar.gz entity-xi/
   artifacts:
@@ -234,6 +257,7 @@ release_hub_r:
     - cp target/*.jar ../../release/hub-r/
     - cp src/main/resources/application.yml ../../release/hub-r/
     - cp src/main/resources/hash-index-config.properties ../../release/hub-r/
+    - cp src/main/resources/xi-list.json ../../release/hub-r/
     - cd ../../release
     - tar -czf hub-r-${CI_COMMIT_TAG}.tar.gz hub-r/
   artifacts:
