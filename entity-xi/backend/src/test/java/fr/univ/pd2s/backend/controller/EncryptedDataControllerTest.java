@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import fr.univ.pd2s.backend.model.EncryptedData;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.service.EncryptedDataService;
 import java.util.List;
@@ -170,5 +171,72 @@ class EncryptedDataControllerTest {
     String blankTag = "   ";
     mockMvc.perform(delete(DATA_URL + "/{tag}", blankTag)).andExpect(status().isBadRequest());
     verify(encryptionService, never()).deleteByTag(any(String.class));
+  }
+
+  @Test
+  void testFetchByMultipleHashes_ShouldReturnRecords_WhenHashesMatch() throws Exception {
+    Map<String, String> indexHashes =
+        Map.of(
+            "firstname", "hashed-firstname-123",
+            "lastname", "hashed-lastname-456");
+
+    EncryptedData mockRecord =
+        EncryptedData.builder()
+            .id("1")
+            .tag("tag1")
+            .encryptedPayload("encrypted-payload-xyz")
+            .build();
+
+    when(encryptionService.searchByIndex(indexHashes)).thenReturn(List.of(mockRecord));
+
+    String requestJson = objectMapper.writeValueAsString(indexHashes);
+
+    mockMvc
+        .perform(post("/fetch").contentType("application/json").content(requestJson))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$").isArray())
+        .andExpect(jsonPath("$.length()").value(1))
+        .andExpect(jsonPath("$[0].id").value("1"))
+        .andExpect(jsonPath("$[0].tag").value("tag1"));
+
+    verify(encryptionService).searchByIndex(indexHashes);
+  }
+
+  @Test
+  void testFetchByMultipleHashes_ShouldReturnEmptyList_WhenNoMatchFound() throws Exception {
+    Map<String, String> unknownHashes = Map.of("email", "unknown-hash-789");
+
+    when(encryptionService.searchByIndex(unknownHashes)).thenReturn(List.of());
+
+    String requestJson = objectMapper.writeValueAsString(unknownHashes);
+
+    mockMvc
+        .perform(post("/fetch").contentType("application/json").content(requestJson))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$").isArray())
+        .andExpect(jsonPath("$.length()").value(0));
+
+    verify(encryptionService).searchByIndex(unknownHashes);
+  }
+
+  @Test
+  void testFetchByMultipleHashes_ShouldReturnBadRequest_WhenBodyIsMissing() throws Exception {
+    mockMvc
+        .perform(post("/fetch").contentType("application/json"))
+        .andExpect(status().isBadRequest());
+
+    verify(encryptionService, never()).searchByIndex(any());
+  }
+
+  @Test
+  void testFetchByMultipleHashes_ShouldReturnBadRequest_WhenHashesMapIsEmpty() throws Exception {
+    Map<String, String> emptyHashes = Map.of();
+    String requestJson = objectMapper.writeValueAsString(emptyHashes);
+
+    mockMvc
+        .perform(post("/fetch").contentType("application/json").content(requestJson))
+        .andExpect(status().isBadRequest());
+
+    verify(encryptionService, never()).searchByIndex(any());
   }
 }
