@@ -19,6 +19,7 @@ stages:
   - test
   - test-frontend
   - quality
+  - release
 
 build_shared_hashing:
   stage: shared
