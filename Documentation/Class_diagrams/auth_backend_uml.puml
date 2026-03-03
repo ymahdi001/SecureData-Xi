@@ -1,0 +1,91 @@
+@startuml
+' -------------------- Common Auth Library --------------------
+package "common_auth" {
+    class JwtProperties {
+        - secretKey : String
+        - expiration : long
+        + getSecretKey() : String
+        + getExpiration() : long
+    }
+
+    interface JwtUser {
+        + getId() : String
+        + getUsername() : String
+        + getRoles() : String[]
+    }
+
+    class JwtService {
+        - signingKey : Key
+        - jwtExpirationMs : long
+        + generateToken(user: JwtUser) : String
+        + generateToken(user: JwtUser, extraClaims: Map) : String
+        + extractUsername(token: String) : String
+        + extractClaim(token: String, claimsResolver: Function) : T
+        + isTokenValid(token: String, user: JwtUser) : boolean
+    }
+
+    class InvalidTokenException
+    class TokenExpiredException
+    class UsernameAlreadyExistsException
+
+    JwtService --> JwtUser : uses
+    JwtService --> InvalidTokenException : throws
+    JwtService --> TokenExpiredException : throws
+}
+
+' -------------------- Backend --------------------
+package "backend" {
+    class User {
+        - id : String
+        - username : String
+        - password : String
+        - plainPassword : String
+        + getUsername() : String
+        + getPassword() : String
+        + getAuthorities() : Collection<GrantedAuthority>
+    }
+
+    class JwtUserAdapter {
+        - user : User
+        + getId() : String
+        + getUsername() : String
+        + getRoles() : String[]
+    }
+
+    class UserRepository
+    class UserDetailsServiceImpl {
+        + loadUserByUsername(username: String) : UserDetails
+        + save(user: User) : User
+    }
+
+    class AuthenticationService {
+        + authenticate(request: AuthenticationRequest) : AuthenticationResponse
+        + createUser(request: UserRequest) : void
+    }
+
+    class JwtFilter {
+        + doFilterInternal(request, response, filterChain) : void
+    }
+
+    class AuthenticationController {
+        + login(request: AuthenticationRequest) : ResponseEntity<AuthenticationResponse>
+        + createUser(request: UserRequest) : ResponseEntity<Void>
+    }
+
+    ' Implémentations
+    UserDetailsServiceImpl --> UserRepository
+    AuthenticationService --> UserRepository
+    AuthenticationService --> JwtService
+    AuthenticationService --> JwtUserAdapter
+    JwtFilter --> JwtService
+    JwtFilter --> UserDetailsServiceImpl
+    AuthenticationController --> AuthenticationService
+    JwtUserAdapter ..|> JwtUser
+    User ..|> org.springframework.security.core.userdetails.UserDetails
+}
+
+' Associations
+UserRepository --> User : manages
+JwtUserAdapter --> User : adapts
+AuthenticationService --> UsernameAlreadyExistsException : throws
+@enduml
