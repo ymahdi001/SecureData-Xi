@@ -1,0 +1,80 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: pd2s-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  xi-1:
+    image: maven:3.9.9-eclipse-temurin-21
+    container_name: pd2s-xi-1
+    working_dir: /workspace
+    command: sh -c "mvn -f /shared-hashing/pom.xml install -DskipTests ; mvn -Dmaven.test.skip=true -Dproject.build.directory=target-xi1 spring-boot:run"
+    environment:
+      SERVER_PORT: 8080
+      SPRING_MONGODB_URI: mongodb://mongo:27017/pd2s_xi1
+    volumes:
+      - ./entity-xi/backend:/workspace
+      - ./shared-hashing:/shared-hashing
+      - maven-cache:/root/.m2
+    depends_on:
+      - mongo
+    ports:
+      - "8081:8080"
+
+  xi-2:
+    image: maven:3.9.9-eclipse-temurin-21
+    container_name: pd2s-xi-2
+    working_dir: /workspace
+    command: sh -c "mvn -f /shared-hashing/pom.xml install -DskipTests ; mvn -Dmaven.test.skip=true -Dproject.build.directory=target-xi2 spring-boot:run"
+    environment:
+      SERVER_PORT: 8080
+      SPRING_MONGODB_URI: mongodb://mongo:27017/pd2s_xi2
+    volumes:
+      - ./entity-xi/backend:/workspace
+      - ./shared-hashing:/shared-hashing
+      - maven-cache:/root/.m2
+    depends_on:
+      - mongo
+    ports:
+      - "8082:8080"
+
+  xi-3:
+    image: maven:3.9.9-eclipse-temurin-21
+    container_name: pd2s-xi-3
+    working_dir: /workspace
+    command: sh -c "mvn -f /shared-hashing/pom.xml install -DskipTests ; mvn -Dmaven.test.skip=true -Dproject.build.directory=target-xi3 spring-boot:run"
+    environment:
+      SERVER_PORT: 8080
+      SPRING_MONGODB_URI: mongodb://mongo:27017/pd2s_xi3
+    volumes:
+      - ./entity-xi/backend:/workspace
+      - ./shared-hashing:/shared-hashing
+      - maven-cache:/root/.m2
+    depends_on:
+      - mongo
+    ports:
+      - "8083:8080"
+
+  hub-r:
+    image: maven:3.9.9-eclipse-temurin-21
+    container_name: pd2s-r
+    working_dir: /workspace
+    command: sh -c "mvn -f /shared-hashing/pom.xml install -DskipTests ; mvn -Dmaven.test.skip=true -Dproject.build.directory=target-hubr spring-boot:run"
+    volumes:
+      - ./hub-r/backend:/workspace
+      - ./shared-hashing:/shared-hashing
+      - maven-cache:/root/.m2
+    depends_on:
+      - xi-1
+      - xi-2
+      - xi-3
+    ports:
+      - "8080:8082"
+
+volumes:
+  mongo-data:
+  maven-cache:
