@@ -1,3 +1,13 @@
 spring:
     mongodb:
         uri: ${SPRING_DATA_MONGODB_URI:mongodb://localhost:27017/test}
+
+admin:
+  username: admin
+  password: adminpass
+
+application:
+  security:
+    jwt:
+      secret-key: 1fGueh53kT1kT4zUvAn4m5+vZl9D2Z+UcZ7gEdcCqUM=
+      expiration: 7200000
