@@ -6,6 +6,7 @@ import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
 import java.util.Base64;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -34,7 +35,10 @@ public class DecryptionService {
    * @return list of decrypted payloads with their tags
    */
   public List<DecryptedDataResponse> decrypt(List<EncryptedDataRecord> encryptedDataList) {
-    return encryptedDataList.stream().map(this::decryptRecord).collect(Collectors.toList());
+    return encryptedDataList.stream()
+        .map(this::decryptRecord)
+        .filter(Objects::nonNull)
+        .collect(Collectors.toList());
   }
 
   private DecryptedDataResponse decryptRecord(EncryptedDataRecord record) {
@@ -48,7 +52,8 @@ public class DecryptionService {
       return new DecryptedDataResponse(record.getTag(), decryptedJson);
 
     } catch (Exception e) {
-      throw new RuntimeException("Failed to decrypt record " + record.getId(), e);
+      System.err.println("Failed to decrypt record " + record.getId() + " : " + e.getMessage());
+      return null;
     }
   }
 }

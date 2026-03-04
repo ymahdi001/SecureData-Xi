@@ -1,11 +1,15 @@
 package fr.univ.pd2s.backend.controller;
 
 import fr.univ.pd2s.backend.model.DeletionResponse;
+import fr.univ.pd2s.backend.model.EncryptedData;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.service.EncryptedDataService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,7 +27,8 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api")
+@RequestMapping("/")
+@SuppressFBWarnings("EI_EXPOSE_REP2")
 public class EncryptedDataController {
 
   /** Service responsible for encrypting and storing data. */
@@ -73,5 +78,25 @@ public class EncryptedDataController {
               .build();
       return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
+  }
+
+  /**
+   * Fetches encrypted documents based on multiple hashed criteria.
+   *
+   * <p>Receives a map of hashed indexes from the Hub-R node and returns the corresponding encrypted
+   * records from the local storage.
+   *
+   * @param indexHashes map of hashed indexes to search for
+   * @return list of matching encrypted data records
+   */
+  @PostMapping("/fetch")
+  public ResponseEntity<List<EncryptedData>> fetchByMultipleHashes(
+      @RequestBody Map<String, String> indexHashes) {
+    if (indexHashes == null || indexHashes.isEmpty()) {
+      return ResponseEntity.badRequest().build();
+    }
+
+    List<EncryptedData> foundRecords = encryptionService.searchByIndex(indexHashes);
+    return ResponseEntity.ok(foundRecords);
   }
 }

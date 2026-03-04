@@ -1,4 +1,4 @@
-package fr.pd2s.backend.hashing;
+package fr.pd2s.shared.hashing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
