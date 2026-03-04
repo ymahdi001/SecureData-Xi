@@ -1,10 +1,12 @@
 package fr.pd2s.backend.controller;
 
+import fr.pd2s.backend.audit.AuditLogger;
 import fr.pd2s.backend.hashing.IndexHashService;
 import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
 import fr.pd2s.backend.service.BroadcastService;
 import fr.pd2s.backend.service.DecryptionService;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +36,8 @@ public class HubRController {
   /** Service to broadcast to all xi */
   private final BroadcastService broadcastService;
 
+  private final AuditLogger auditLogger;
+
   /**
    * Searches encrypted data stored on Xi nodes.
    *
@@ -45,10 +49,16 @@ public class HubRController {
    * @return list of decrypted payloads matching the query
    */
   @PostMapping("/search")
-  public List<DecryptedDataResponse> search(@RequestBody Map<String, String> queryAttributes) {
+  public List<DecryptedDataResponse> search(
+      @RequestBody Map<String, String> queryAttributes, HttpServletRequest httpRequest)
+      throws Exception {
 
     // compute hashed indexes from plain-text attributes locally
     Map<String, String> indexHashes = indexHashService.generateCompositeIndexes(queryAttributes);
+
+    // log the search request with metadata
+    auditLogger.logSearchRequest(
+        httpRequest.getRemoteAddr(), httpRequest.getRequestURI(), indexHashes);
 
     List<EncryptedDataRecord> allEncryptedRecords =
         broadcastService.fetchFromAllXiNodes(indexHashes);
