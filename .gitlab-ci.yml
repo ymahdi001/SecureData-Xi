@@ -15,14 +15,17 @@ cache:
 
 stages:
   - shared
-  - build
+  - quality
   - test
   - test-frontend
-  - quality
   - release
 
 build_shared_hashing:
   stage: shared
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
+    - if: $CI_COMMIT_TAG
   script:
     - mvn -B install -f shared-hashing/pom.xml
   artifacts:
@@ -32,6 +35,10 @@ build_shared_hashing:
 
 build_shared_authentication:
   stage: shared
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
+    - if: $CI_COMMIT_TAG
   script:
     - mvn -B install -f shared-authentication/pom.xml
   artifacts:
@@ -39,31 +46,12 @@ build_shared_authentication:
       - .m2/repository/fr/univ/pd2s/common-auth/
     expire_in: 1 hour
 
-build_entity_xi:
-  stage: build
-  needs: [build_shared_hashing, build_shared_authentication]
-  rules:
-    - if: $CI_COMMIT_TAG == null
-  script:
-    - cd entity-xi/backend
-    - chmod +x mvnw
-    - ./mvnw -B -DskipTests clean package
-
-build_hub_r:
-  stage: build
-  needs: [build_shared_hashing]
-  rules:
-    - if: $CI_COMMIT_TAG == null
-  script:
-    - cd hub-r/backend
-    - chmod +x mvnw
-    - ./mvnw -B -DskipTests clean package
-
 test_entity_xi:
   stage: test
   needs: [build_shared_hashing, build_shared_authentication]
   rules:
-    - if: $CI_COMMIT_TAG == null
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   services:
     - name: mongo:latest
       alias: mongodb
@@ -77,9 +65,10 @@ test_entity_xi:
 
 test_hub_r:
   stage: test
-  needs: [build_shared_hashing]
+  needs: [build_shared_hashing, build_shared_authentication]
   rules:
-    - if: $CI_COMMIT_TAG == null
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -87,9 +76,10 @@ test_hub_r:
 
 checkstyle_entity_xi:
   stage: quality
-  needs: [build_shared_hashing, build_shared_authentication, build_entity_xi]
+  needs: [build_shared_hashing, build_shared_authentication]
   rules:
-    - if: $CI_COMMIT_TAG == null
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -97,9 +87,10 @@ checkstyle_entity_xi:
 
 spotbugs_entity_xi:
   stage: quality
-  needs: [build_shared_hashing, build_shared_authentication, build_entity_xi]
+  needs: [build_shared_hashing, build_shared_authentication]
   rules:
-    - if: $CI_COMMIT_TAG == null
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -107,9 +98,10 @@ spotbugs_entity_xi:
 
 spotless_entity_xi:
   stage: quality
-  needs: [build_shared_hashing, build_shared_authentication, build_entity_xi]
+  needs: [build_shared_hashing, build_shared_authentication]
   rules:
-    - if: $CI_COMMIT_TAG == null
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -117,9 +109,10 @@ spotless_entity_xi:
 
 checkstyle_hub_r:
   stage: quality
-  needs: [build_shared_hashing, build_hub_r]
+  needs: [build_shared_hashing, build_shared_authentication]
   rules:
-    - if: $CI_COMMIT_TAG == null
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -127,9 +120,10 @@ checkstyle_hub_r:
 
 spotbugs_hub_r:
   stage: quality
-  needs: [build_shared_hashing, build_hub_r]
+  needs: [build_shared_hashing, build_shared_authentication]
   rules:
-    - if: $CI_COMMIT_TAG == null
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -137,9 +131,10 @@ spotbugs_hub_r:
 
 spotless_hub_r:
   stage: quality
-  needs: [build_shared_hashing, build_hub_r]
+  needs: [build_shared_hashing, build_shared_authentication]
   rules:
-    - if: $CI_COMMIT_TAG == null
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -149,7 +144,8 @@ test_frontend_hub_r:
   stage: test-frontend
   image: node:20
   rules:
-    - if: $CI_COMMIT_TAG == null
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   cache:
     key: "$CI_PROJECT_PATH_SLUG-frontend-hub-r"
     paths:
@@ -164,7 +160,8 @@ lint_frontend_hub_r:
   stage: quality
   image: node:20
   rules:
-    - if: $CI_COMMIT_TAG == null
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   cache:
     key: "$CI_PROJECT_PATH_SLUG-frontend-hub-r"
     paths:
@@ -214,7 +211,7 @@ build_frontend_hub_r_release:
 release_entity_xi:
   stage: release
   image: maven:3.9.6-eclipse-temurin-21
-  needs: [build_shared_hashing, build_frontend_entity_xi_release]
+  needs: [build_shared_hashing, build_shared_authentication, build_frontend_entity_xi_release]
   rules:
     - if: $CI_COMMIT_TAG
   script:
@@ -241,7 +238,7 @@ release_entity_xi:
 release_hub_r:
   stage: release
   image: maven:3.9.6-eclipse-temurin-21
-  needs: [build_shared_hashing, build_frontend_hub_r_release]
+  needs: [build_shared_hashing, build_shared_authentication, build_frontend_hub_r_release]
   rules:
     - if: $CI_COMMIT_TAG
   script:

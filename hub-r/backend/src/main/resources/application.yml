@@ -1,4 +1,6 @@
 spring:
+    config:
+        import: "optional:file:./hash-index-config.properties"
     application:
         name: backend
 
