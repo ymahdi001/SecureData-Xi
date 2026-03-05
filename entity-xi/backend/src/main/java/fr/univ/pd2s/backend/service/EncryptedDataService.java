@@ -62,6 +62,7 @@ public class EncryptedDataService {
     for (Map<String, String> attributes : request.listNonEncryptedData()) {
       try {
         Map<String, String> indexHash = indexHashService.generateCompositeIndexes(attributes);
+        if (indexHash.isEmpty()) continue;
         String payloadJson = encryptionMapper.toJson(attributes);
         SymmetricKey aesKey = symmetricCryptoService.generateKey();
         EncryptionResult aesResult = symmetricCryptoService.encrypt(payloadJson, aesKey);

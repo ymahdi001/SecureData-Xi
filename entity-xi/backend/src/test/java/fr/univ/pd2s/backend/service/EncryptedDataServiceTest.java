@@ -237,8 +237,14 @@ class EncryptedDataServiceTest {
             "lastname", "Smith",
             "email", "alice@example.com");
 
+    Map<String, String> indexHash =
+        Map.of(
+            "firstname_lastname", "hash1",
+            "email_city", "hash2");
+
     EncryptionBatchRequest request = new EncryptionBatchRequest(List.of(attributes), "TAG1");
 
+    when(indexHashService.generateCompositeIndexes(attributes)).thenReturn(indexHash);
     when(mapper.toJson(attributes)).thenReturn("{\"firstname\":\"Alice\"}");
     when(symmetricCrypto.generateKey()).thenReturn(mock(SymmetricKey.class));
     when(symmetricCrypto.encrypt(any(), any(SymmetricKey.class)))
