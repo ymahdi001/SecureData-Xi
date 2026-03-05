@@ -37,10 +37,10 @@ export interface DeleteDataResponse {
     message: string;
 }
 
-export interface DistinctTagsResponse {
-    tags: string[];
-    message: string;
-}    
+/**
+ * This type defines the structure of a distinct tag response, which is an array of strings representing distinct tags.
+ */
+export type DistinctTagResponse = string[];
 
 
 
