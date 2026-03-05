@@ -127,9 +127,7 @@ public class EncryptedDataService {
    * @return list of matching encrypted data records
    */
   public List<EncryptedData> searchByIndex(Map<String, String> indexHash) {
-    return repository.findAll().stream()
-        .filter(ed -> ed.getIndexHash().entrySet().containsAll(indexHash.entrySet()))
-        .toList();
+    return repository.searchByHashedIndexes(indexHash);
   }
 
   /**
@@ -149,5 +147,16 @@ public class EncryptedDataService {
 
     log.info("Successfully deleted {} document(s) with tag: {}", deletedCount, tag);
     return deletedCount;
+  }
+
+  /**
+   * Retrieves a list of all unique tags currently stored in the database. This can be useful for
+   * administrative purposes, allowing users to see which tags are in use and manage them
+   * accordingly.
+   *
+   * @return a list of unique tags
+   */
+  public List<String> getDistinctTags() {
+    return repository.findDistinctTags();
   }
 }

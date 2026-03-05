@@ -1,23 +1,26 @@
 package fr.univ.pd2s.backend.controller;
 
+import java.util.List;
+import java.util.Map;
+
+import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import fr.univ.pd2s.backend.model.DeletionResponse;
 import fr.univ.pd2s.backend.model.EncryptedData;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.service.EncryptedDataService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 /**
  * REST controller for handling encryption requests.
@@ -45,9 +48,10 @@ public class EncryptedDataController {
    * @return HTTP 202 Accepted if the batch is successfully received for processing
    */
   @PostMapping("/deposit")
-  public ResponseEntity<Void> encryptBatch(@Valid @RequestBody EncryptionBatchRequest request) {
+  public ResponseEntity<String> encryptBatch(
+      @Valid @RequestBody EncryptionBatchRequest request) {
     encryptionService.encryptAndStoreBatch(request);
-    return ResponseEntity.status(HttpStatus.ACCEPTED).build();
+    return ResponseEntity.status(HttpStatus.ACCEPTED).body("Batch encryption and storage initiated successfully");
   }
 
   /**
@@ -98,5 +102,17 @@ public class EncryptedDataController {
 
     List<EncryptedData> foundRecords = encryptionService.searchByIndex(indexHashes);
     return ResponseEntity.ok(foundRecords);
+  }
+
+  /**
+   * GET /tags - Fetches distinct tags from the stored encrypted data. Endpoint for retrieving all
+   * unique tags stored.
+   *
+   * @return List of distinct tags or a message if no tags are found
+   */
+  @GetMapping("/tags")
+  public ResponseEntity<List<String>> getDistinctTags() {
+    List<String> tags = encryptionService.getDistinctTags();
+    return ResponseEntity.ok(tags);
   }
 }
