@@ -1,4 +1,4 @@
-import type { ApiError, DepositDataRequest } from "../types/types";
+import type { ApiError } from "../types/types";
 
 const API_URL = '/api';
 
@@ -60,33 +60,6 @@ export const api = () => {
         return handleResponse(response);
     };
 
-    /**
-     * Makes a POST request to the specified API endpoint with a custom body format for depositing data.
-     * Should improve performance by avoiding the overhead of JSON.stringify on the entire body object, especially for large datasets.
-     * The body is constructed by manually creating a JSON string that includes the list of non-encrypted data and the tag.
-     * @param endpoint - The API endpoint to send the POST request to.
-     * @param body - The DepositDataRequest object containing the list of non-encrypted data and the tag.
-     * @returns A promise that resolves to the parsed JSON data from the response.
-     */
-    const postData = async <T>(endpoint: string, body: DepositDataRequest): Promise<T> => {
-        const startTime = performance.now();
-        const prefix = `{"listNonEncryptedData": [`;
-        const suffix = `], "tag": "${body.tag}"}`;
-        const jsonData = body.listNonEncryptedData.map(record => JSON.stringify(record)).join(',');
-        const requestBody = prefix + jsonData + suffix;
-        const endTime = performance.now();
-        const blob = new Blob([requestBody], { type: 'application/json' });
-        console.log(`Request body prepared in ${(endTime - startTime).toFixed(2)} ms, size: ${(blob.size / 1024).toFixed(2)} KB`);
-
-        const response = await fetch(`${API_URL}${endpoint}`, {        
-            method: 'POST',
-            headers,
-            body: blob,
-        });
-        console.log(response);
-        return handleResponse(response);
-    };
-
     const del = async <T>(endpoint: string, body: unknown): Promise<T> => {
         const response = await fetch(`${API_URL}${endpoint}`, {
             method: 'DELETE',
@@ -97,5 +70,5 @@ export const api = () => {
         return handleResponse(response);
     };
 
-    return { get, post, del, postData };
+    return { get, post, del };
 }

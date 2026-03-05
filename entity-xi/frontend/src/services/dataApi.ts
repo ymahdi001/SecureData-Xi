@@ -1,4 +1,4 @@
-import type { DeleteDataResponse, DepositDataRequest, DepositDataResponse, DistinctTagsResponse } from '../types/types';
+import type { DeleteDataResponse, DepositDataRequest, DepositDataResponse, DistinctTagResponse } from '../types/types';
 import { api } from './api';
 
 const apiInstance = api();
@@ -15,7 +15,7 @@ export const dataApi = {
      * @returns A promise that resolves to the response from the API after depositing the data.
      */
     depositData: async (depositData: DepositDataRequest): Promise<DepositDataResponse> => {
-        const response = await apiInstance.postData<DepositDataResponse>('/deposit', depositData);
+        const response = await apiInstance.post<DepositDataResponse>('/deposit', depositData);
         return response;
     },
 
@@ -33,8 +33,8 @@ export const dataApi = {
      * Retrieves a list of distinct tags from the backend API by making a GET request.
      * @returns A promise that resolves to an array of distinct tags retrieved from the API.
      */
-    getDistinctTags: async (): Promise<string[]> => {
-        const response = await apiInstance.get<DistinctTagsResponse>('/tags');
-        return response.tags;
+    getDistinctTags: async (): Promise<DistinctTagResponse> => {
+        const response = await apiInstance.get<DistinctTagResponse>('/tags');
+        return response;
     }
 }
