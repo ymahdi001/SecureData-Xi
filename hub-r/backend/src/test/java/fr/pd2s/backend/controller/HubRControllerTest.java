@@ -110,15 +110,17 @@ class HubRControllerTest {
   }
 
   @Test
-    void shouldReturnBadRequestWhenSearchQueryIsEmpty() throws Exception {
-        Map<String, String> emptyQuery = Collections.emptyMap();
-        mockMvc.perform(post("/hubr/search")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(emptyQuery)))
-                .andExpect(status().isBadRequest());
+  void shouldReturnBadRequestWhenSearchQueryIsEmpty() throws Exception {
+    Map<String, String> emptyQuery = Collections.emptyMap();
+    mockMvc
+        .perform(
+            post("/hubr/search")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(emptyQuery)))
+        .andExpect(status().isBadRequest());
 
-        then(indexHashService).should(never()).generateCompositeIndexes(any());
-        then(broadcastService).should(never()).fetchFromAllXiNodes(any());
-        then(decryptionService).should(never()).decrypt(any());
-    }
+    then(indexHashService).should(never()).generateCompositeIndexes(any());
+    then(broadcastService).should(never()).fetchFromAllXiNodes(any());
+    then(decryptionService).should(never()).decrypt(any());
+  }
 }
