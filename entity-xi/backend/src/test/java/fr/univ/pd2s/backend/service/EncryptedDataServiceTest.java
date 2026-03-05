@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -93,6 +94,49 @@ class EncryptedDataServiceTest {
     verify(symmetricCrypto).generateKey();
     verify(symmetricCrypto).encrypt(eq(expectedJson), eq(aesKey));
     verify(indexHashService).generateCompositeIndexes(attributes);
+  }
+
+  @Test
+  void encryptAndStoreBatch_shouldNotStoreDataWithoutIndex() throws Exception {
+    // ---------- GIVEN ----------
+    Map<String, String> attributes =
+        Map.of(
+            "firstname", "Alice",
+            "email", "alice@example.com",
+            "age", "30");
+
+    EncryptionBatchRequest request = new EncryptionBatchRequest(List.of(attributes), "TAG1");
+
+    // index hash
+    Map<String, String> indexHash = Map.of();
+    when(indexHashService.generateCompositeIndexes(attributes)).thenReturn(indexHash);
+
+    // JSON mapping
+    String expectedJson = "{\"firstname\":\"Alice\"}";
+    when(mapper.toJson(attributes)).thenReturn(expectedJson);
+
+    // AES key
+    SymmetricKey aesKey = mock(SymmetricKey.class);
+    when(symmetricCrypto.generateKey()).thenReturn(aesKey);
+
+    // AES encryption
+    EncryptionResult aesResult = new EncryptionResult("cipherText", "ignored", "iv");
+    when(symmetricCrypto.encrypt(eq(expectedJson), eq(aesKey))).thenReturn(aesResult);
+
+    // entity mapping
+    EncryptedData encryptedData = new EncryptedData();
+    when(mapper.toEncryptedData(any(), eq("TAG1"), eq(indexHash))).thenReturn(encryptedData);
+
+    // ---------- WHEN ----------
+    service.encryptAndStoreBatch(request);
+
+    // ---------- THEN ----------
+    ArgumentCaptor<EncryptedData> captor = ArgumentCaptor.forClass(EncryptedData.class);
+
+    verify(indexHashService).generateCompositeIndexes(attributes);
+    verify(symmetricCrypto, never()).generateKey();
+    verify(symmetricCrypto, never()).encrypt(eq(expectedJson), eq(aesKey));
+    verify(repository, never()).save(captor.capture());
   }
 
   @Test

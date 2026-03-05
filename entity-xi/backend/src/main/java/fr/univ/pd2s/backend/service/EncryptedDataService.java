@@ -1,8 +1,5 @@
 package fr.univ.pd2s.backend.service;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import fr.univ.pd2s.backend.common.IndexHashService;
 import fr.univ.pd2s.backend.crypto.SymmetricCryptoService;
 import fr.univ.pd2s.backend.crypto.SymmetricKey;
@@ -11,7 +8,6 @@ import fr.univ.pd2s.backend.model.EncryptedData;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.model.EncryptionResult;
 import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
