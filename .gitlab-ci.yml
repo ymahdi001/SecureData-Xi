@@ -69,6 +69,12 @@ test_hub_r:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
+  services:
+    - name: mongo:latest
+      alias: mongodb
+  variables:
+    SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/hubr-test
+    TESTCONTAINERS_ENABLED: "false"
   script:
     - cd hub-r/backend
     - chmod +x mvnw
