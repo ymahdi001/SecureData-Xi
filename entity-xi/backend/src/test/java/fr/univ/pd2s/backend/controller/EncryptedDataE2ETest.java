@@ -52,7 +52,7 @@ public class EncryptedDataE2ETest {
     EncryptionBatchRequest request = new EncryptionBatchRequest(List.of(attributes), "TAG1");
     String requestJson = objectMapper.writeValueAsString(request);
     mockMvc
-        .perform(post("/deposit").contentType("application/json").content(requestJson))
+        .perform(post("/api/deposit").contentType("application/json").content(requestJson))
         .andExpect(status().isAccepted());
 
     List<EncryptedData> data = repository.findAll();
@@ -85,14 +85,14 @@ public class EncryptedDataE2ETest {
     EncryptionBatchRequest request = new EncryptionBatchRequest(List.of(attributes), tagToDelete);
     String requestJson = objectMapper.writeValueAsString(request);
     mockMvc
-        .perform(post("/deposit").contentType("application/json").content(requestJson))
+        .perform(post("/api/deposit").contentType("application/json").content(requestJson))
         .andExpect(status().isAccepted());
 
     long countBeforeDelete = repository.count();
     assertThat(countBeforeDelete).isEqualTo(1);
 
     mockMvc
-        .perform(delete("/data/{tag}", tagToDelete))
+        .perform(delete("/api/data/{tag}", tagToDelete))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.deleted").value(true))
         .andExpect(jsonPath("$.message").exists());
@@ -105,7 +105,7 @@ public class EncryptedDataE2ETest {
   void test_DeleteDataByTag_ShouldReturnNotFound_WhenTagDoesNotExist() throws Exception {
     String nonExistentTag = "NON-EXISTENT-TAG";
     mockMvc
-        .perform(delete("/data/{tag}", nonExistentTag))
+        .perform(delete("/api/data/{tag}", nonExistentTag))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.deleted").value(false))
         .andExpect(jsonPath("$.message").exists());
@@ -130,16 +130,16 @@ public class EncryptedDataE2ETest {
     String requestJson1 = objectMapper.writeValueAsString(request1);
     String requestJson2 = objectMapper.writeValueAsString(request2);
     mockMvc
-        .perform(post("/deposit").contentType("application/json").content(requestJson1))
+        .perform(post("/api/deposit").contentType("application/json").content(requestJson1))
         .andExpect(status().isAccepted());
     mockMvc
-        .perform(post("/deposit").contentType("application/json").content(requestJson2))
+        .perform(post("/api/deposit").contentType("application/json").content(requestJson2))
         .andExpect(status().isAccepted());
     long countBeforeDelete = repository.count();
     assertThat(countBeforeDelete).isEqualTo(2);
 
     mockMvc
-        .perform(delete("/data/{tag}", tagToDelete))
+        .perform(delete("/api/data/{tag}", tagToDelete))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.deleted").value(true))
         .andExpect(jsonPath("$.message").exists());
@@ -172,7 +172,7 @@ public class EncryptedDataE2ETest {
 
     mockMvc
         .perform(
-            post("/deposit")
+            post("/api/deposit")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(request)))
         .andExpect(status().isAccepted());

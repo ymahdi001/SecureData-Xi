@@ -1,8 +1,15 @@
 package fr.univ.pd2s.backend.controller;
 
+import fr.univ.pd2s.backend.config.ApiEndoints;
+import fr.univ.pd2s.backend.model.DeletionResponse;
+import fr.univ.pd2s.backend.model.EncryptedData;
+import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
+import fr.univ.pd2s.backend.service.EncryptedDataService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 import java.util.Map;
-
+import lombok.RequiredArgsConstructor;
 import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,14 +21,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr.univ.pd2s.backend.model.DeletionResponse;
-import fr.univ.pd2s.backend.model.EncryptedData;
-import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
-import fr.univ.pd2s.backend.service.EncryptedDataService;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import lombok.RequiredArgsConstructor;
-
 /**
  * REST controller for handling encryption requests.
  *
@@ -30,7 +29,7 @@ import lombok.RequiredArgsConstructor;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/")
+@RequestMapping(ApiEndoints.API_BASE)
 @SuppressFBWarnings("EI_EXPOSE_REP2")
 public class EncryptedDataController {
 
@@ -47,11 +46,10 @@ public class EncryptedDataController {
    * @param request the batch of payloads to encrypt
    * @return HTTP 202 Accepted if the batch is successfully received for processing
    */
-  @PostMapping("/deposit")
-  public ResponseEntity<String> encryptBatch(
-      @Valid @RequestBody EncryptionBatchRequest request) {
+  @PostMapping(ApiEndoints.DEPOSIT)
+  public ResponseEntity<Void> encryptBatch(@Valid @RequestBody EncryptionBatchRequest request) {
     encryptionService.encryptAndStoreBatch(request);
-    return ResponseEntity.status(HttpStatus.ACCEPTED).body("Batch encryption and storage initiated successfully");
+    return ResponseEntity.status(HttpStatus.ACCEPTED).build();
   }
 
   /**
@@ -61,7 +59,7 @@ public class EncryptedDataController {
    * @param tag Le tag identifiant le groupe de données à supprimer
    * @return Réponse de confirmation de suppression
    */
-  @DeleteMapping("/data/{tag}")
+  @DeleteMapping(ApiEndoints.DELETE_BY_TAG)
   public ResponseEntity<DeletionResponse> deleteDataByTag(@PathVariable @NotBlank String tag) {
     long deletedCount = encryptionService.deleteByTag(tag);
 
@@ -93,7 +91,7 @@ public class EncryptedDataController {
    * @param indexHashes map of hashed indexes to search for
    * @return list of matching encrypted data records
    */
-  @PostMapping("/fetch")
+  @PostMapping(ApiEndoints.FETCH)
   public ResponseEntity<List<EncryptedData>> fetchByMultipleHashes(
       @RequestBody Map<String, String> indexHashes) {
     if (indexHashes == null || indexHashes.isEmpty()) {
@@ -110,7 +108,7 @@ public class EncryptedDataController {
    *
    * @return List of distinct tags or a message if no tags are found
    */
-  @GetMapping("/tags")
+  @GetMapping(ApiEndoints.GET_TAGS)
   public ResponseEntity<List<String>> getDistinctTags() {
     List<String> tags = encryptionService.getDistinctTags();
     return ResponseEntity.ok(tags);

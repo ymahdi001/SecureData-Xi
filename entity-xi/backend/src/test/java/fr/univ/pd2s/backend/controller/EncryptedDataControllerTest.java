@@ -28,8 +28,8 @@ import tools.jackson.databind.ObjectMapper;
 @ActiveProfiles("test")
 class EncryptedDataControllerTest {
   private static final String CONTENT_TYPE_JSON = "application/json";
-  private static final String DEPOSIT_URL = "/deposit";
-  private static final String DATA_URL = "/data";
+  private static final String DEPOSIT_URL = "/api/deposit";
+  private static final String DATA_URL = "/api/data";
   @Autowired private MockMvc mockMvc;
 
   @MockitoBean private EncryptedDataService encryptionService;
@@ -192,7 +192,7 @@ class EncryptedDataControllerTest {
     String requestJson = objectMapper.writeValueAsString(indexHashes);
 
     mockMvc
-        .perform(post("/fetch").contentType("application/json").content(requestJson))
+        .perform(post("/api/fetch").contentType("application/json").content(requestJson))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$").isArray())
         .andExpect(jsonPath("$.length()").value(1))
@@ -211,7 +211,7 @@ class EncryptedDataControllerTest {
     String requestJson = objectMapper.writeValueAsString(unknownHashes);
 
     mockMvc
-        .perform(post("/fetch").contentType("application/json").content(requestJson))
+        .perform(post("/api/fetch").contentType("application/json").content(requestJson))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$").isArray())
         .andExpect(jsonPath("$.length()").value(0));
@@ -222,7 +222,7 @@ class EncryptedDataControllerTest {
   @Test
   void testFetchByMultipleHashes_ShouldReturnBadRequest_WhenBodyIsMissing() throws Exception {
     mockMvc
-        .perform(post("/fetch").contentType("application/json"))
+        .perform(post("/api/fetch").contentType("application/json"))
         .andExpect(status().isBadRequest());
 
     verify(encryptionService, never()).searchByIndex(any());
@@ -234,7 +234,7 @@ class EncryptedDataControllerTest {
     String requestJson = objectMapper.writeValueAsString(emptyHashes);
 
     mockMvc
-        .perform(post("/fetch").contentType("application/json").content(requestJson))
+        .perform(post("/api/fetch").contentType("application/json").content(requestJson))
         .andExpect(status().isBadRequest());
 
     verify(encryptionService, never()).searchByIndex(any());
