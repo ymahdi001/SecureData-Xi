@@ -1,5 +1,6 @@
 package fr.pd2s.backend.controller;
 
+import fr.pd2s.backend.config.ApiEndpoints;
 import fr.pd2s.backend.hashing.IndexHashService;
 import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
@@ -21,7 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
  * retrieved payloads, and returns the decrypted JSON responses.
  */
 @RestController
-@RequestMapping("/hubr")
 @RequiredArgsConstructor
 public class HubRController {
 
@@ -44,7 +44,7 @@ public class HubRController {
    * @param queryAttributes map of field name to clear-text search value
    * @return list of decrypted payloads matching the query
    */
-  @PostMapping("/search")
+  @PostMapping(ApiEndpoints.SEARCH)
   public List<DecryptedDataResponse> search(@RequestBody Map<String, String> queryAttributes) {
 
     // compute hashed indexes from plain-text attributes locally
