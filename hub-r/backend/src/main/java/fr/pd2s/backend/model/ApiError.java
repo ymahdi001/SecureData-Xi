@@ -4,4 +4,4 @@ import java.time.Instant;
 
 /** Standard API error response. */
 public record ApiError(
-        Instant timestamp, int status, String error, String message, String path, String traceId) {}
+    Instant timestamp, int status, String error, String message, String path, String traceId) {}

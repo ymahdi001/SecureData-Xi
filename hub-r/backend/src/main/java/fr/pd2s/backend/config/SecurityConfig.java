@@ -17,10 +17,7 @@ public class SecurityConfig {
   private final JwtFilter jwtFilter;
 
   private static final String[] AUTH_WHITELIST = {
-          "/api/auth/**",
-          "/api/v3/api-docs/**",
-          "/swagger-ui/**",
-          "/swagger-ui.html"
+    "/api/auth/**", "/api/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"
   };
 
   @Bean
