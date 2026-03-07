@@ -56,6 +56,11 @@ public class HubRController {
     // compute hashed indexes from plain-text attributes locally
     Map<String, String> indexHashes = indexHashService.generateCompositeIndexes(queryAttributes);
 
+    if (indexHashes == null || indexHashes.isEmpty()) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Invalid or unsupported query attributes");
+    }
+
     List<EncryptedDataRecord> allEncryptedRecords =
         broadcastService.fetchFromAllXiNodes(indexHashes);
 
