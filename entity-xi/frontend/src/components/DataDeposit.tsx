@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useDepositData } from '../hooks/useDepositData';
 import { useDistinctTags } from '../hooks/useDistinctTags';
+import '../styles/dataDepositStyle.css';
 
 /**
  * Component for depositing data from a file.
@@ -78,44 +79,46 @@ export const DataDeposit = () => {
             {validationError && (<div className='error'>{validationError}</div>)}
             {error && (<div className='error'>Error: {error}</div>)}
             
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label htmlFor="file-input">
-                        Upload File:
-                    </label>
-                    <input
-                        id="file-input"
-                        type="file"
-                        accept=".json,.ndjson,.nljson"
-                        onChange={handleFileChange}
-                        disabled={isDepositing}
-                        ref={fileInputRef}
-                        required
-                    />
-                </div>
+            <div className="deposit-form">
+                <form onSubmit={handleSubmit}>
+                    <div className="file-upload">
+                        <label htmlFor="file-input">
+                            Upload File:
+                        </label>
+                        <input
+                            id="file-input"
+                            type="file"
+                            accept=".json,.ndjson,.nljson"
+                            onChange={handleFileChange}
+                            disabled={isDepositing}
+                            ref={fileInputRef}
+                            required
+                        />
+                    </div>
 
-                <div className='tag-form-group'>
-                    <label htmlFor="tag-input">
-                        Tag:
-                    </label>
-                    <input
-                        id="tag-input"
-                        type="text"
-                        value={tag}
-                        onChange={(e) => setTag(e.target.value)}
-                        placeholder="e.g., 2025"
-                        disabled={isDepositing}
-                        required
-                    />
-                </div>
+                    <div className='tag-form-group'>
+                        <label htmlFor="tag-input">
+                            Tag:
+                        </label>
+                        <input
+                            id="tag-input"
+                            type="text"
+                            value={tag}
+                            onChange={(e) => setTag(e.target.value)}
+                            placeholder="e.g., 2025"
+                            disabled={isDepositing}
+                            required
+                        />
+                    </div>
 
-                <button
-                    type="submit"
-                    disabled={isDepositing}
-                >
+                    <button
+                        type="submit"
+                        disabled={isDepositing}
+                    >
                     {isDepositing ? 'Depositing...' : 'Deposit'}
-                </button>
-            </form>
+                    </button>
+                </form>
+            </div>
 
             {message && (<div className='success'>Success: {message}</div>)}
         </div>

@@ -124,4 +124,23 @@ describe('DeleteData Component', () => {
             expect(screen.getByText('tag2')).toBeInTheDocument();
         });
     });
+
+    it('should not submit the form if no tag is selected', async () => {
+        vi.mocked(dataApi.getDistinctTags).mockResolvedValue(['tag1']);
+        
+        render(<DeleteData />);
+
+        await waitFor(() => {
+            expect(dataApi.getDistinctTags).toHaveBeenCalled();
+        });
+
+        const select = screen.getByLabelText('Select a tag to delete:') as HTMLSelectElement;
+        const form = select.closest('form')!;
+        fireEvent.submit(form);
+        
+        await waitFor(() => {
+            expect(dataApi.deleteData).not.toHaveBeenCalled();
+            expect(screen.getByText('Please select a tag to delete')).toBeInTheDocument();
+        });
+    });
 });
