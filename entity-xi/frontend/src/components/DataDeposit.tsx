@@ -1,5 +1,6 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useDepositData } from '../hooks/useDepositData';
+import { useDistinctTags } from '../hooks/useDistinctTags';
 
 /**
  * Component for depositing data from a file.
@@ -8,7 +9,13 @@ import { useDepositData } from '../hooks/useDepositData';
 export const DataDeposit = () => {
     const [file, setFile] = useState<File | null>(null);
     const [tag, setTag] = useState<string>('');
-    const { handleDepositData, isDepositing, error, message } = useDepositData();
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const { handleDepositData, isDepositing, error, message } = useDepositData({ setFile });
+    const { tags, fetchDistinctTags } = useDistinctTags();
+
+    useEffect(() => {
+        fetchDistinctTags();
+    }, []);
 
     /**
      * Handles the change event for the file input.
@@ -16,11 +23,19 @@ export const DataDeposit = () => {
      * Checks if a file is selected and validates its size (max 1 GB). If valid, sets the file state; otherwise, shows an alert and clears the input.
      */
     const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+        setFile(null);
         const selectedFile = e.target.files?.[0];
         if (!selectedFile) {
             return;
         }
         
+        const MAX_FILE_SIZE = 1 * 1024 * 1024 * 1024; 
+        if (selectedFile.size > MAX_FILE_SIZE) {
+            alert('File size exceeds the maximum limit of 1 GB. Please select a smaller file.');
+            e.target.value = '';
+            return;
+        }
+
         setFile(selectedFile);
     };
 
@@ -37,9 +52,20 @@ export const DataDeposit = () => {
             return;
         }
         
+        if (tags.includes(tag)) {
+            alert('The tag already exists. Please choose a different tag.');
+            return;
+        }
+
         await handleDepositData(file, tag);
         setFile(null);
         setTag('');
+        
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+
+        await fetchDistinctTags(); // Refresh tags after successful deposit
     };
 
     return (
@@ -49,7 +75,7 @@ export const DataDeposit = () => {
             <form onSubmit={handleSubmit}>
                 <div>
                     <label htmlFor="file-input">
-                        File (NDJSON):
+                        Upload File:
                     </label>
                     <input
                         id="file-input"
@@ -57,6 +83,8 @@ export const DataDeposit = () => {
                         accept=".json,.ndjson,.nljson"
                         onChange={handleFileChange}
                         disabled={isDepositing}
+                        ref={fileInputRef}
+                        required
                     />
                 </div>
 
@@ -77,7 +105,7 @@ export const DataDeposit = () => {
 
                 <button
                     type="submit"
-                    disabled={isDepositing || !file || !tag.trim()}
+                    disabled={isDepositing}
                 >
                     {isDepositing ? 'Depositing...' : 'Deposit'}
                 </button>
