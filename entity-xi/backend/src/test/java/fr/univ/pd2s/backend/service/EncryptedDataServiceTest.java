@@ -139,6 +139,203 @@ class EncryptedDataServiceTest {
     verify(repository, never()).save(captor.capture());
   }
 
+  /* Tests that, given three entries following the pattern {VALID, INVALID, VALID},
+   * the invalid one is correctly skipped while the other two are saved.
+   */
+  @Test
+  void encryptAndStoreBatch_shouldSkipDataWithoutIndexAndStoreDataWithIndex() throws Exception {
+    // ---------- GIVEN ----------
+    Map<String, String> attributes1 =
+        Map.of(
+            "firstname", "Bob",
+            "lastname", "Marley",
+            "email", "bob@example.com",
+            "age", "30");
+    Map<String, String> attributes2 =
+        Map.of(
+            "firstname", "Alice",
+            "email", "alice@example.com",
+            "age", "30");
+    Map<String, String> attributes3 =
+        Map.of(
+            "firstname", "Charlie",
+            "lastname", "Chaplin",
+            "email", "charlie@example.com",
+            "city", "Cityville",
+            "age", "30");
+
+    EncryptionBatchRequest request =
+        new EncryptionBatchRequest(List.of(attributes1, attributes2, attributes3), "TAG1");
+
+    // index hash
+    Map<String, String> indexHash1 = Map.of("firstname_lastname", "hash1");
+    Map<String, String> indexHash2 = Map.of();
+    Map<String, String> indexHash3 =
+        Map.of(
+            "firstname_lastname", "hash1",
+            "email_city", "hash2");
+    ;
+    when(indexHashService.generateCompositeIndexes(attributes1)).thenReturn(indexHash1);
+    when(indexHashService.generateCompositeIndexes(attributes2)).thenReturn(indexHash2);
+    when(indexHashService.generateCompositeIndexes(attributes3)).thenReturn(indexHash3);
+
+    // JSON mapping
+    String expectedJson1 = "{\"firstname\":\"Bob\"}";
+    String expectedJson2 = "{\"firstname\":\"Alice\"}";
+    String expectedJson3 = "{\"firstname\":\"Charlie\"}";
+    when(mapper.toJson(attributes1)).thenReturn(expectedJson1);
+    when(mapper.toJson(attributes2)).thenReturn(expectedJson2);
+    when(mapper.toJson(attributes3)).thenReturn(expectedJson3);
+
+    // AES key
+    SymmetricKey aesKey = mock(SymmetricKey.class);
+    when(symmetricCrypto.generateKey()).thenReturn(aesKey);
+
+    // AES encryption
+    EncryptionResult aesResult1 = new EncryptionResult("cipherText1", "ignored", "iv");
+    EncryptionResult aesResult2 = new EncryptionResult("cipherText2", "ignored", "iv");
+    EncryptionResult aesResult3 = new EncryptionResult("cipherText3", "ignored", "iv");
+    when(symmetricCrypto.encrypt(eq(expectedJson1), eq(aesKey))).thenReturn(aesResult1);
+    when(symmetricCrypto.encrypt(eq(expectedJson2), eq(aesKey))).thenReturn(aesResult2);
+    when(symmetricCrypto.encrypt(eq(expectedJson3), eq(aesKey))).thenReturn(aesResult3);
+
+    // entity mapping
+    EncryptedData encryptedData1 = new EncryptedData();
+    EncryptedData encryptedData2 = new EncryptedData();
+    EncryptedData encryptedData3 = new EncryptedData();
+    when(mapper.toEncryptedData(any(), eq("TAG1"), eq(indexHash1))).thenReturn(encryptedData1);
+    when(mapper.toEncryptedData(any(), eq("TAG1"), eq(indexHash2))).thenReturn(encryptedData2);
+    when(mapper.toEncryptedData(any(), eq("TAG1"), eq(indexHash3))).thenReturn(encryptedData3);
+
+    // ---------- WHEN ----------
+    service.encryptAndStoreBatch(request);
+
+    // ---------- THEN ----------
+    verify(indexHashService).generateCompositeIndexes(attributes1);
+    verify(indexHashService).generateCompositeIndexes(attributes2);
+    verify(indexHashService).generateCompositeIndexes(attributes3);
+    verify(symmetricCrypto, times(2)).generateKey();
+    verify(symmetricCrypto).encrypt(eq(expectedJson1), eq(aesKey));
+    verify(symmetricCrypto).encrypt(eq(expectedJson3), eq(aesKey));
+    verify(repository).save(encryptedData1);
+    verify(repository).save(encryptedData3);
+  }
+
+  @Test
+  void testEncryptAndStoreBatch_shouldOnlyStoreOneCopyOfDuplicata() throws Exception {
+    Map<String, String> attributes1 =
+        Map.of(
+            "firstname", "Alice",
+            "lastname", "Smith",
+            "email", "alice@example.com");
+
+    Map<String, String> attributes2 =
+        Map.of(
+            "firstname", "Alice",
+            "lastname", "Smith",
+            "email", "alice@example.com");
+
+    EncryptionBatchRequest request =
+        new EncryptionBatchRequest(List.of(attributes1, attributes2), "TAG1");
+
+    // index hash
+    Map<String, String> indexHash1 =
+        Map.of(
+            "firstname_lastname", "hash1",
+            "email_city", "hash2");
+    Map<String, String> indexHash2 =
+        Map.of(
+            "firstname_lastname", "hash1",
+            "email_city", "hash2");
+
+    when(indexHashService.generateCompositeIndexes(attributes1)).thenReturn(indexHash1);
+    when(indexHashService.generateCompositeIndexes(attributes2)).thenReturn(indexHash2);
+
+    // JSON mapping
+    String expectedJson1 = "{\"firstname\":\"Alice\"}";
+    String expectedJson2 = "{\"firstname\":\"Alice\"}";
+    when(mapper.toJson(attributes1)).thenReturn(expectedJson1);
+    when(mapper.toJson(attributes2)).thenReturn(expectedJson2);
+
+    // AES key
+    SymmetricKey aesKey = mock(SymmetricKey.class);
+    when(symmetricCrypto.generateKey()).thenReturn(aesKey);
+
+    // AES encryption
+    EncryptionResult aesResult1 = new EncryptionResult("cipherText1", "ignored", "iv");
+    EncryptionResult aesResult2 = new EncryptionResult("cipherText1", "ignored", "iv");
+    when(symmetricCrypto.encrypt(eq(expectedJson1), eq(aesKey))).thenReturn(aesResult1);
+    when(symmetricCrypto.encrypt(eq(expectedJson2), eq(aesKey))).thenReturn(aesResult2);
+
+    // entity mapping
+    EncryptedData encryptedData1 = new EncryptedData();
+    EncryptedData encryptedData2 = new EncryptedData();
+
+    when(mapper.toEncryptedData(any(), eq("TAG1"), eq(indexHash1))).thenReturn(encryptedData1);
+    when(mapper.toEncryptedData(any(), eq("TAG1"), eq(indexHash2))).thenReturn(encryptedData2);
+
+    // ---------- WHEN ----------
+    service.encryptAndStoreBatch(request);
+
+    // ---------- THEN ----------
+
+    verify(repository, times(1)).save(any());
+    verify(mapper, times(2)).toEncryptedData(any(EncryptionResult.class), eq("TAG1"), any());
+    verify(symmetricCrypto, times(2)).encrypt(any(), eq(aesKey));
+    verify(indexHashService).generateCompositeIndexes(attributes1);
+    verify(indexHashService).generateCompositeIndexes(attributes2);
+  }
+
+  @Test
+  void testEncryptAndStoreBatch_shouldStoreBothDuplicataWithDifferentTags() throws Exception {
+    Map<String, String> attributes =
+        Map.of(
+            "firstname", "Alice",
+            "lastname", "Smith",
+            "email", "alice@example.com");
+
+    EncryptionBatchRequest request1 = new EncryptionBatchRequest(List.of(attributes), "TAG1");
+    EncryptionBatchRequest request2 = new EncryptionBatchRequest(List.of(attributes), "TAG2");
+
+    // index hash
+    Map<String, String> indexHash =
+        Map.of(
+            "firstname_lastname", "hash1",
+            "email_city", "hash2");
+
+    when(indexHashService.generateCompositeIndexes(attributes)).thenReturn(indexHash);
+
+    // JSON mapping
+    String expectedJson = "{\"firstname\":\"Alice\"}";
+    when(mapper.toJson(attributes)).thenReturn(expectedJson);
+
+    // AES key
+    SymmetricKey aesKey = mock(SymmetricKey.class);
+    when(symmetricCrypto.generateKey()).thenReturn(aesKey);
+
+    // AES encryption
+    EncryptionResult aesResult = new EncryptionResult("cipherText1", "ignored", "iv");
+    when(symmetricCrypto.encrypt(eq(expectedJson), eq(aesKey))).thenReturn(aesResult);
+
+    // entity mapping
+    EncryptedData encryptedData1 = new EncryptedData();
+    EncryptedData encryptedData2 = new EncryptedData();
+
+    when(mapper.toEncryptedData(any(), eq("TAG1"), eq(indexHash))).thenReturn(encryptedData1);
+    when(mapper.toEncryptedData(any(), eq("TAG2"), eq(indexHash))).thenReturn(encryptedData2);
+
+    // ---------- WHEN ----------
+    service.encryptAndStoreBatch(request1);
+    service.encryptAndStoreBatch(request2);
+
+    // ---------- THEN ----------
+
+    verify(indexHashService, times(2)).generateCompositeIndexes(attributes);
+    verify(mapper, times(2)).toEncryptedData(any(EncryptionResult.class), any(), any());
+    verify(symmetricCrypto, times(2)).encrypt(any(), eq(aesKey));
+    verify(repository, times(2)).save(any());
+  }
+
   @Test
   void testSearchByIndex() {
     EncryptedData ed1 = new EncryptedData();
