@@ -11,6 +11,7 @@ import '../styles/deleteDataStyle.css';
  */
 export const DeleteData = () => {
     const [tag, setTag] = useState<string>('');
+    const [validationError, setValidationError] = useState<string | null>(null);
     const { tags, fetchDistinctTags, isLoading, error } = useDistinctTags();
     const { handleDeleteData, isDeleting, message, errorDelete } = useDeleteData();
 
@@ -20,11 +21,13 @@ export const DeleteData = () => {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (!tags) {
-            alert('Please select a tag to delete');
+        setValidationError(null);
+        if (!tag || tag === '') {
+            setValidationError('Please select a tag to delete');
             return;
         }
         await handleDeleteData(tag);
+        setTag('');
         fetchDistinctTags();
     };
 
@@ -34,6 +37,7 @@ export const DeleteData = () => {
             {isLoading && <p className='loading'>Loading tags...</p>}
             {error && <p className='error'>Error fetching tags: {error}</p>}
             {errorDelete && <p className='error'>Error deleting data: {errorDelete}</p>}
+            {validationError && <p className='error'> {validationError} </p>}
             { tags.length === 0 && !isLoading && !error && <p className='error'>No tags available for deletion.</p> }
             
             {/* Display the form only if tags are available */}
@@ -44,6 +48,7 @@ export const DeleteData = () => {
                         id="tag"
                         value={tag}
                         onChange={(e) => setTag(e.target.value)}
+                        required
                     >
                         <option value="">-- Select a tag --</option>
                         {tags.map((t) => (
@@ -52,8 +57,8 @@ export const DeleteData = () => {
                             </option>
                         ))}
                     </select>
-                    <button type="submit" disabled={isDeleting}>
-                        {isDeleting ? <p className='loading'>Deleting...</p> : 'Delete'}
+                    <button className="delete-button" type="submit" disabled={isDeleting}>
+                        {isDeleting ? 'Deleting...' : 'Delete'}
                     </button>
                 </form>
             )}
