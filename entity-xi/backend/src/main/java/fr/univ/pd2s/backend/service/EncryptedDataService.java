@@ -157,6 +157,12 @@ public class EncryptedDataService {
    * @return a list of unique tags
    */
   public List<String> getDistinctTags() {
-    return repository.findDistinctTags();
+    try {
+      List<String> tags = repository.findDistinctTags();
+      return tags != null ? tags : List.of();
+    } catch (Exception e) {
+      log.error("Failed to fetch distinct tags from database. Reason: {}", e.getMessage());
+      return List.of();
+    }
   }
 }
