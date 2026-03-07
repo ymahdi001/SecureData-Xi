@@ -25,10 +25,6 @@ export interface DepositDataRequest {
     tag: string;
 }
 
-export interface DepositDataResponse {
-    message: string;
-}
-
 /**
  * This interface defines the structure of a delete data response, 
  * which includes a message indicating the result of the deletion operation.

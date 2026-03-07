@@ -19,12 +19,17 @@ export const api = () => {
      * Handles the response from the API, checking for errors and parsing the JSON data.
      * 
      * @param response - The response object from the fetch request.
+     * @param responseJson - A boolean indicating whether to parse the response as JSON (default is true).
      * @returns A promise that resolves to the parsed JSON data if the response is successful, or throws an error if the response is not ok.
      */
-    const handleResponse = async <T>(response: Response): Promise<T> => {
+    const handleResponse = async <T>(response: Response, responseJson: boolean = true): Promise<T> => {
         if (!response.ok) {
             const errorData: ApiError = await response.json();
             throw new Error(errorData.message || 'API request failed');
+        }
+
+        if (!responseJson) {
+            return {} as T;
         }
         return response.json();
     };
@@ -47,17 +52,17 @@ export const api = () => {
      * Makes a POST request to the specified API endpoint with the provided body.
      * @param endpoint - The API endpoint to send the POST request to.
      * @param body - The data to be sent in the body of the POST request.
+     * @param responseJson - A boolean indicating whether to parse the response as JSON (default is true).
      * @returns A promise that resolves to the parsed JSON data from the response.
      */
-    const post = async <T>(endpoint: string, body: unknown): Promise<T> => {
+    const post = async <T>(endpoint: string, body: unknown, responseJson: boolean = true): Promise<T> => {
         const response = await fetch(`${API_URL}${endpoint}`, {
             method: 'POST',
             headers,
             body: JSON.stringify(body),
         });
 
-        console.log(response);
-        return handleResponse(response);
+        return handleResponse(response, responseJson);
     };
 
     const del = async <T>(endpoint: string, body: unknown): Promise<T> => {

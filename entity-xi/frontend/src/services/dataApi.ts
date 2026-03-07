@@ -1,4 +1,4 @@
-import type { DeleteDataResponse, DepositDataRequest, DepositDataResponse, DistinctTagResponse } from '../types/types';
+import type { DeleteDataResponse, DepositDataRequest, DistinctTagResponse } from '../types/types';
 import { api } from './api';
 
 const apiInstance = api();
@@ -14,9 +14,8 @@ export const dataApi = {
      * @param depositData - The data to be deposited, including a list of non-encrypted data and a tag.
      * @returns A promise that resolves to the response from the API after depositing the data.
      */
-    depositData: async (depositData: DepositDataRequest): Promise<DepositDataResponse> => {
-        const response = await apiInstance.post<DepositDataResponse>('/deposit', depositData);
-        return response;
+    depositData: async (depositData: DepositDataRequest): Promise<void> => {
+        await apiInstance.post<void>('/deposit', depositData, false);
     },
 
     /**
