@@ -10,7 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.util.ReflectionTestUtils;
 
-@SpringBootTest
+@SpringBootTest(classes = DecryptConfig.class)
 class DecryptConfigTest {
 
   @Autowired private PrivateKey privateKey;
