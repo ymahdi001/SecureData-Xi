@@ -9,6 +9,7 @@ import { useDistinctTags } from '../hooks/useDistinctTags';
 export const DataDeposit = () => {
     const [file, setFile] = useState<File | null>(null);
     const [tag, setTag] = useState<string>('');
+    const [validationError, setValidationError] = useState<string>('');
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { handleDepositData, isDepositing, error, message } = useDepositData({ setFile });
     const { tags, fetchDistinctTags } = useDistinctTags();
@@ -20,10 +21,11 @@ export const DataDeposit = () => {
     /**
      * Handles the change event for the file input.
      * @param e - The change event object.
-     * Checks if a file is selected and validates its size (max 1 GB). If valid, sets the file state; otherwise, shows an alert and clears the input.
+     * Checks if a file is selected and validates its size (max 1 GB). If valid, sets the file state; otherwise, shows an error and clears the input.
      */
     const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
         setFile(null);
+        setValidationError('');
         const selectedFile = e.target.files?.[0];
         if (!selectedFile) {
             return;
@@ -31,7 +33,7 @@ export const DataDeposit = () => {
         
         const MAX_FILE_SIZE = 1 * 1024 * 1024 * 1024; 
         if (selectedFile.size > MAX_FILE_SIZE) {
-            alert('File size exceeds the maximum limit of 1 GB. Please select a smaller file.');
+            setValidationError('File size exceeds the maximum limit of 1 GB. Please select a smaller file.');
             e.target.value = '';
             return;
         }
@@ -41,19 +43,20 @@ export const DataDeposit = () => {
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        setValidationError('');
         
         if (!file) {
-            alert('Please select a file');
+            setValidationError('Please select a file');
             return;
         }
         
         if (!tag.trim()) {
-            alert('Please enter a tag');
+            setValidationError('Please enter a tag');
             return;
         }
         
         if (tags.includes(tag)) {
-            alert('The tag already exists. Please choose a different tag.');
+            setValidationError('The tag already exists. Please choose a different tag.');
             return;
         }
 
@@ -71,6 +74,9 @@ export const DataDeposit = () => {
     return (
         <div className='container'>
             <h2>Deposit Data</h2>
+            
+            {validationError && (<div className='error'>{validationError}</div>)}
+            {error && (<div className='error'>Error: {error}</div>)}
             
             <form onSubmit={handleSubmit}>
                 <div>
@@ -111,7 +117,6 @@ export const DataDeposit = () => {
                 </button>
             </form>
 
-            {error && (<div className='error'>Error: {error}</div>)}
             {message && (<div className='success'>Success: {message}</div>)}
         </div>
     );
