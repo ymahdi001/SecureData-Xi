@@ -5,19 +5,23 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import fr.univ.pd2s.backend.model.EncryptedData;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
+import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
 import fr.univ.pd2s.backend.service.EncryptedDataService;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -33,6 +37,8 @@ class EncryptedDataControllerTest {
   @Autowired private MockMvc mockMvc;
 
   @MockitoBean private EncryptedDataService encryptionService;
+
+  @MockitoBean private EncryptedDataRepository repository;
 
   @Autowired private ObjectMapper objectMapper;
 
@@ -238,5 +244,40 @@ class EncryptedDataControllerTest {
         .andExpect(status().isBadRequest());
 
     verify(encryptionService, never()).searchByIndex(any());
+  }
+
+  @Nested
+  @AutoConfigureMockMvc(addFilters = true)
+  class TestDistinctTags {
+    @Test
+    @WithMockUser(
+        username = "user",
+        roles = {"USER"})
+    void testGetDistinctTags_ShouldReturnTags_WhenTagsExist() throws Exception {
+      List<String> expectedTags = List.of("TAG1", "TAG2");
+      when(encryptionService.getDistinctTags()).thenReturn(expectedTags);
+      mockMvc
+          .perform(get("/api/tags").contentType("application/json"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$").isArray())
+          .andExpect(jsonPath("$.length()").value(expectedTags.size()))
+          .andExpect(jsonPath("$[0]").value("TAG1"))
+          .andExpect(jsonPath("$[1]").value("TAG2"));
+      verify(encryptionService).getDistinctTags();
+    }
+
+    @Test
+    @WithMockUser(
+        username = "user",
+        roles = {"USER"})
+    void testGetDistinctTags_ShouldReturnEmptyList_WhenNoTagsExist() throws Exception {
+      when(encryptionService.getDistinctTags()).thenReturn(List.of());
+      mockMvc
+          .perform(get("/api/tags").contentType("application/json"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$").isArray())
+          .andExpect(jsonPath("$.length()").value(0));
+      verify(encryptionService).getDistinctTags();
+    }
   }
 }
