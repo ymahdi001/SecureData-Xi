@@ -33,20 +33,18 @@ export const parseFile = async (file: File): Promise<ParsedFile> => {
     const text = await file.text();
 
     try {
-        return text.split('\n').filter(line => line.trim() !== '').map((line, index) => {
+        return text.split('\n').filter(line => line.trim() !== '').map((line) => {
             try {
                 // convert all values to strings to ensure consistent data types for the backend
                 const parsed = JSON.parse(line);
                 return convertValuesToStrings(parsed);
             }
             catch (error) {
-                console.error(`Error parsing line ${index + 1}:`, error);
-                throw new Error(`Failed to parse line ${index + 1}: ${line}`);
+                throw new Error();
             }
         });
     }
     catch (error) {
-        console.error('Error parsing file:', error);
         throw new Error("Failed to parse the file. Please ensure it is in the correct format.");
     }
 }
