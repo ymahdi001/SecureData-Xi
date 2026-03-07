@@ -12,7 +12,7 @@ import '../styles/deleteDataStyle.css';
 export const DeleteData = () => {
     const [tag, setTag] = useState<string>('');
     const { tags, fetchDistinctTags, isLoading, error } = useDistinctTags();
-    const { handleDeleteData, isDeleting, message } = useDeleteData();
+    const { handleDeleteData, isDeleting, message, errorDelete } = useDeleteData();
 
     useEffect(() => {
         fetchDistinctTags();
@@ -33,6 +33,7 @@ export const DeleteData = () => {
             <h2>Delete Data</h2>
             {isLoading && <p className='loading'>Loading tags...</p>}
             {error && <p className='error'>Error fetching tags: {error}</p>}
+            {errorDelete && <p className='error'>Error deleting data: {errorDelete}</p>}
             { tags.length === 0 && !isLoading && !error && <p className='error'>No tags available for deletion.</p> }
             
             {/* Display the form only if tags are available */}
@@ -52,7 +53,7 @@ export const DeleteData = () => {
                         ))}
                     </select>
                     <button type="submit" disabled={isDeleting}>
-                        {isDeleting ? <p className='loading'>Deleting...</p> : 'Delete Data'}
+                        {isDeleting ? <p className='loading'>Deleting...</p> : 'Delete'}
                     </button>
                 </form>
             )}
