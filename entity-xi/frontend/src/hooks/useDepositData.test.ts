@@ -87,5 +87,20 @@ describe('useDepositData', () => {
         expect(result.current.message).toBeNull();
     });
 
-    
+    it('should call depositData multiple times for large files', async () => {
+        const largeData = Array.from({ length: 12000 }, (_, i) => ({ key: `value${i}` }));
+        vi.mocked(parseFile).mockResolvedValue(largeData);
+        vi.mocked(dataApi.depositData).mockResolvedValue();
+
+        const { result } = renderHook(() => useDepositData({ setFile: vi.fn() }));
+
+        await act(async () => {
+            await result.current.handleDepositData(new File([JSON.stringify(largeData)], 'test.ndjson'), 'test-tag');
+        });
+        
+        expect(dataApi.depositData).toHaveBeenCalledTimes(3);
+        expect(dataApi.depositData).toHaveBeenNthCalledWith(1, { listNonEncryptedData: largeData.slice(0, 5000), tag: 'test-tag' });
+        expect(dataApi.depositData).toHaveBeenNthCalledWith(2, { listNonEncryptedData: largeData.slice(5000, 10000), tag: 'test-tag' });
+        expect(dataApi.depositData).toHaveBeenNthCalledWith(3, { listNonEncryptedData: largeData.slice(10000), tag: 'test-tag' });
+    });
 });
