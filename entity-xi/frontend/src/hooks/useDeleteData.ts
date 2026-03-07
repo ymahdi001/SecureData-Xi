@@ -9,7 +9,7 @@ import { dataApi } from '../services/dataApi';
  */
 export const useDeleteData = () => {
     const { deleteData } = dataApi;
-    const [error, setError] = useState<string | null>(null);
+    const [errorDelete, setError] = useState<string | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
 
@@ -31,5 +31,5 @@ export const useDeleteData = () => {
         }
     };
 
-    return { handleDeleteData, isDeleting, error, message };
+    return { handleDeleteData, isDeleting, errorDelete, message };
 }

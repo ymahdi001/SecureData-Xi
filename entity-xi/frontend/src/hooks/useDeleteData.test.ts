@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { dataApi } from '../services/dataApi';
-import { useDeleteData } from './useDeleteData';
 import type { DeleteDataResponse } from '../types/types';
+import { useDeleteData } from './useDeleteData';
 
 vi.mock('../services/dataApi', () => ({
     dataApi: {
@@ -19,7 +19,7 @@ describe('useDeleteData', () => {
         const { result } = renderHook(() => useDeleteData());
     
         expect(result.current.isDeleting).toBe(false);
-        expect(result.current.error).toBeNull();
+        expect(result.current.errorDelete).toBeNull();
         expect(result.current.message).toBeNull();
     });
         
@@ -34,7 +34,7 @@ describe('useDeleteData', () => {
         });
 
         expect(result.current.isDeleting).toBe(false);
-        expect(result.current.error).toBeNull();
+        expect(result.current.errorDelete).toBeNull();
         expect(result.current.message).toBe(mockMessage.message);
     });
 
@@ -48,7 +48,7 @@ describe('useDeleteData', () => {
         });
 
         expect(result.current.isDeleting).toBe(false);
-        expect(result.current.error).toBe('API Error');
+        expect(result.current.errorDelete).toBe('API Error');
         expect(result.current.message).toBeNull();
     });
         
@@ -62,7 +62,7 @@ describe('useDeleteData', () => {
         });
 
         expect(result.current.isDeleting).toBe(false);
-        expect(result.current.error).toBe('An unknown error occurred');
+        expect(result.current.errorDelete).toBe('An unknown error occurred');
         expect(result.current.message).toBeNull();
     });
 
@@ -99,7 +99,7 @@ describe('useDeleteData', () => {
             await result.current.handleDeleteData('test-tag');
         });
 
-        expect(result.current.error).toBe('API Error');
+        expect(result.current.errorDelete).toBe('API Error');
         expect(result.current.message).toBeNull();
 
         const mockMessage: DeleteDataResponse = { message: 'Data deleted successfully' };
@@ -109,7 +109,7 @@ describe('useDeleteData', () => {
             await result.current.handleDeleteData('test-tag');
         });
 
-        expect(result.current.error).toBeNull();
+        expect(result.current.errorDelete).toBeNull();
         expect(result.current.message).toBe(mockMessage.message);
     });
 });
