@@ -2,6 +2,7 @@ package fr.univ.pd2s.backend.controller;
 
 import fr.univ.pd2s.backend.audit.AuditLogger;
 import fr.univ.pd2s.backend.model.DeletionResponse;
+import fr.univ.pd2s.backend.model.DepositStatistics;
 import fr.univ.pd2s.backend.model.EncryptedData;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.service.EncryptedDataService;
@@ -52,9 +53,13 @@ public class EncryptedDataController {
   @PostMapping("/deposit")
   public ResponseEntity<Void> encryptBatch(
       @Valid @RequestBody EncryptionBatchRequest request, Authentication auth) {
-    encryptionService.encryptAndStoreBatch(request);
+    DepositStatistics stats = encryptionService.encryptAndStoreBatch(request);
     auditLogger.logDeposit(
-        resolveUsername(auth), request.tag(), request.listNonEncryptedData().size());
+        resolveUsername(auth),
+        request.tag(),
+        stats.validCount(),
+        stats.invalidCount(),
+        stats.durationMs());
     return ResponseEntity.status(HttpStatus.ACCEPTED).build();
   }
 
