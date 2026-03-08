@@ -23,16 +23,21 @@ public class AuditLogger {
    *
    * @param username authenticated user who triggered the deposit
    * @param tag data tag for the deposited batch
-   * @param recordCount number of records in the batch
+   * @param validCount number of records successfully processed
+   * @param invalidCount number of records that failed to process
+   * @param durationMs time taken in milliseconds to complete the deposit
    */
-  public void logDeposit(String username, String tag, int recordCount) {
+  public void logDeposit(
+      String username, String tag, int validCount, int invalidCount, long durationMs) {
     log.info(
-        "{} deposit | who={} | when={} | tag={} | records={}",
+        "{} deposit | who={} | when={} | tag={} | validRecords={} | invalidRecords={} | durationMs={}",
         AUDIT_MARKER,
         username,
         Instant.now(),
         tag,
-        recordCount);
+        validCount,
+        invalidCount,
+        durationMs);
   }
 
   /**
