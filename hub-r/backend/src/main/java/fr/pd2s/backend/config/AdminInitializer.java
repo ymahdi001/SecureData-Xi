@@ -4,6 +4,8 @@ import fr.pd2s.backend.model.User;
 import fr.pd2s.backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,14 +22,17 @@ public class AdminInitializer {
 
   @Bean
   CommandLineRunner initializeAdmin(
-      UserRepository userRepository, PasswordEncoder passwordEncoder) {
-    return args -> createDefaultAdmin(userRepository, passwordEncoder);
+      UserRepository userRepository, PasswordEncoder passwordEncoder, ApplicationContext context) {
+    return args -> createDefaultAdmin(userRepository, passwordEncoder, context);
   }
 
-  private void createDefaultAdmin(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+  void createDefaultAdmin(
+      UserRepository userRepository, PasswordEncoder passwordEncoder, ApplicationContext context) {
     if (!StringUtils.hasText(adminUsername) || !StringUtils.hasText(adminPassword)) {
-      throw new IllegalStateException(
+      SpringApplication.exit(context, () -> 0);
+      System.out.println(
           "❌ Admin username or password not set in application.properties. Application will stop.");
+      return;
     }
     if (userRepository.count() == 0) {
       User admin =
