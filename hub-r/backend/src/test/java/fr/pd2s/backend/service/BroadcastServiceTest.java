@@ -14,7 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -252,5 +254,46 @@ class BroadcastServiceTest {
 
     assertEquals(1, results.size(), "Must ignore the node that returned corrupted data");
     assertEquals("77", results.get(0).getId());
+  }
+
+  @Test
+  @Tag("performance")
+  @EnabledIfSystemProperty(named = "runPerf", matches = "true")
+  void shouldMeasureAverageResponseTimeFor100Xi() {
+    Map<String, String> searchHashes = Map.of("tag", "perf-100-xi");
+
+    List<String> hundredNodes = new ArrayList<>();
+    for (int i = 0; i < 100; i++) {
+      hundredNodes.add("http://ip-x" + i);
+    }
+    when(dynamicXiProvider.getXiListUrls()).thenReturn(hundredNodes);
+
+    when(restTemplate.postForObject(
+            any(String.class), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenReturn(new EncryptedDataRecord[0]);
+
+    int runs = 5;
+    long totalNanos = 0L;
+
+    for (int i = 0; i < runs; i++) {
+      long start = System.nanoTime();
+      List<EncryptedDataRecord> results = broadcastService.fetchFromAllXiNodes(searchHashes);
+      long end = System.nanoTime();
+
+      assertTrue(results.isEmpty(), "Expected no data for the performance scenario");
+      totalNanos += (end - start);
+    }
+
+    double avgMs = (double) totalNanos / runs / 1_000_000.0;
+
+    System.out.printf(
+        "Average response time for 100 Xi over %d runs: %.2f ms%n",
+        runs,
+        avgMs);
+
+    assertTrue(avgMs >= 0.0, "Average response time should be a non-negative value");
+    assertTrue(avgMs < 2000.0, "Average response time should stay under 2 seconds");
+    verify(restTemplate, times(100 * runs))
+        .postForObject(any(String.class), eq(searchHashes), eq(EncryptedDataRecord[].class));
   }
 }
