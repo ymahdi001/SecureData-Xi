@@ -117,7 +117,7 @@ class HubRControllerTest {
     Map<String, String> emptyQuery = Collections.emptyMap();
     mockMvc
         .perform(
-            post("/hubr/search")
+            post(ApiEndpoints.SEARCH)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(emptyQuery)))
         .andExpect(status().isBadRequest());
@@ -136,7 +136,7 @@ class HubRControllerTest {
 
     mockMvc
         .perform(
-            post("/hubr/search")
+            post(ApiEndpoints.SEARCH)
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(queryAttributes)))
         .andExpect(status().isBadRequest())
