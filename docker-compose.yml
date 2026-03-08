@@ -1,79 +1,183 @@
+# ==============================================================================
+# ENVIRONNEMENT COMPLET : 1 HUB-R + 3 NOEUDS XI + FRONTENDS
+# Lancement : docker compose up --build
+# ==============================================================================
 services:
+
+  # ----------------------------------------------------------------------------
+  # BASE DE DONNÉES
+  # ----------------------------------------------------------------------------
   mongo:
     image: mongo:7
     container_name: pd2s-mongo
     restart: unless-stopped
     ports:
       - "27017:27017"
+    command: mongod --quiet --logpath /dev/null
+    environment:
+      - LOGGING_LEVEL_ORG_MONGODB_DRIVER=WARN
     volumes:
       - mongo-data:/data/db
+    healthcheck:
+      test: echo "ping" | mongosh localhost:27017/test --quiet
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ----------------------------------------------------------------------------
+  # BACKENDS (JAVA SPRING BOOT)
+  # ----------------------------------------------------------------------------
+  hub-r:
+    image: maven:3.9.9-eclipse-temurin-21
+    container_name: pd2s-hubr-backend
+    working_dir: /workspace
+    command: >
+      sh -c "mvn -f /shared-authentication/pom.xml install -DskipTests -Dspotbugs.skip=true -Dcheckstyle.skip=true && 
+             mvn -f /shared-hashing/pom.xml install -DskipTests -Dspotbugs.skip=true -Dcheckstyle.skip=true && 
+             mvn -Dmaven.test.skip=true -Dproject.build.directory=target-hubr spring-boot:run"
+    environment:
+      SERVER_PORT: 8080
+      XI_NODES_CONFIG_FILE: /workspace/src/main/resources/xi-list.json
+      SPRING_MONGODB_URI: mongodb://mongo:27017/pd2s_hubr
+    volumes:
+      - ./hub-r/backend:/workspace
+      - ./shared-hashing:/shared-hashing
+      - ./shared-authentication:/shared-authentication
+      - maven-cache:/root/.m2
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
 
   xi-1:
     image: maven:3.9.9-eclipse-temurin-21
-    container_name: pd2s-xi-1
+    container_name: pd2s-xi1-backend
     working_dir: /workspace
-    command: sh -c "mvn -f /shared-hashing/pom.xml install -DskipTests ; mvn -Dmaven.test.skip=true -Dproject.build.directory=target-xi1 spring-boot:run"
+    command: >
+      sh -c "mvn -f /shared-authentication/pom.xml install -DskipTests -Dspotbugs.skip=true -Dcheckstyle.skip=true && 
+             mvn -f /shared-hashing/pom.xml install -DskipTests -Dspotbugs.skip=true -Dcheckstyle.skip=true && 
+             mvn -Dmaven.test.skip=true -Dproject.build.directory=target-xi1 spring-boot:run"
     environment:
       SERVER_PORT: 8080
       SPRING_MONGODB_URI: mongodb://mongo:27017/pd2s_xi1
     volumes:
       - ./entity-xi/backend:/workspace
       - ./shared-hashing:/shared-hashing
+      - ./shared-authentication:/shared-authentication
       - maven-cache:/root/.m2
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
     ports:
       - "8081:8080"
 
   xi-2:
     image: maven:3.9.9-eclipse-temurin-21
-    container_name: pd2s-xi-2
+    container_name: pd2s-xi2-backend
     working_dir: /workspace
-    command: sh -c "mvn -f /shared-hashing/pom.xml install -DskipTests ; mvn -Dmaven.test.skip=true -Dproject.build.directory=target-xi2 spring-boot:run"
+    command: >
+      sh -c "mvn -f /shared-authentication/pom.xml install -DskipTests -Dspotbugs.skip=true -Dcheckstyle.skip=true && 
+             mvn -f /shared-hashing/pom.xml install -DskipTests -Dspotbugs.skip=true -Dcheckstyle.skip=true && 
+             mvn -Dmaven.test.skip=true -Dproject.build.directory=target-xi2 spring-boot:run"
     environment:
       SERVER_PORT: 8080
       SPRING_MONGODB_URI: mongodb://mongo:27017/pd2s_xi2
     volumes:
       - ./entity-xi/backend:/workspace
       - ./shared-hashing:/shared-hashing
+      - ./shared-authentication:/shared-authentication
       - maven-cache:/root/.m2
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
     ports:
       - "8082:8080"
 
   xi-3:
     image: maven:3.9.9-eclipse-temurin-21
-    container_name: pd2s-xi-3
+    container_name: pd2s-xi3-backend
     working_dir: /workspace
-    command: sh -c "mvn -f /shared-hashing/pom.xml install -DskipTests ; mvn -Dmaven.test.skip=true -Dproject.build.directory=target-xi3 spring-boot:run"
+    command: >
+      sh -c "mvn -f /shared-authentication/pom.xml install -DskipTests -Dspotbugs.skip=true -Dcheckstyle.skip=true && 
+             mvn -f /shared-hashing/pom.xml install -DskipTests -Dspotbugs.skip=true -Dcheckstyle.skip=true && 
+             mvn -Dmaven.test.skip=true -Dproject.build.directory=target-xi3 spring-boot:run"
     environment:
       SERVER_PORT: 8080
       SPRING_MONGODB_URI: mongodb://mongo:27017/pd2s_xi3
     volumes:
       - ./entity-xi/backend:/workspace
       - ./shared-hashing:/shared-hashing
+      - ./shared-authentication:/shared-authentication
       - maven-cache:/root/.m2
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
     ports:
       - "8083:8080"
 
-  hub-r:
-    image: maven:3.9.9-eclipse-temurin-21
-    container_name: pd2s-r
-    working_dir: /workspace
-    command: sh -c "mvn -f /shared-hashing/pom.xml install -DskipTests ; mvn -Dmaven.test.skip=true -Dproject.build.directory=target-hubr spring-boot:run"
+  # ----------------------------------------------------------------------------
+  # FRONTENDS (REACT VITE)
+  # ----------------------------------------------------------------------------
+  hub-r-front:
+    image: node:20-alpine
+    container_name: pd2s-hubr-front
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host --port 5173"
+    environment:
+      - BACKEND_URL=http://hub-r:8080
     volumes:
-      - ./hub-r/backend:/workspace
-      - ./shared-hashing:/shared-hashing
-      - maven-cache:/root/.m2
+      - ./hub-r/frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - hub-r
+
+  xi-1-front:
+    image: node:20-alpine
+    container_name: pd2s-xi1-front
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host --port 5174"
+    environment:
+      - BACKEND_URL=http://xi-1:8080
+    volumes:
+      - ./entity-xi/frontend:/app
+      - /app/node_modules
+    ports:
+      - "5174:5174"
     depends_on:
       - xi-1
-      - xi-2
-      - xi-3
+
+  xi-2-front:
+    image: node:20-alpine
+    container_name: pd2s-xi2-front
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host --port 5175"
+    environment:
+      - BACKEND_URL=http://xi-2:8080
+    volumes:
+      - ./entity-xi/frontend:/app
+      - /app/node_modules
     ports:
-      - "8080:8082"
+      - "5175:5175"
+    depends_on:
+      - xi-2
+
+  xi-3-front:
+    image: node:20-alpine
+    container_name: pd2s-xi3-front
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host --port 5176"
+    environment:
+      - BACKEND_URL=http://xi-3:8080
+    volumes:
+      - ./entity-xi/frontend:/app
+      - /app/node_modules
+    ports:
+      - "5176:5176"
+    depends_on:
+      - xi-3
 
 volumes:
   mongo-data:
