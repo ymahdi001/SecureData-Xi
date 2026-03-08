@@ -9,9 +9,11 @@ import fr.pd2s.backend.service.DecryptionService;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Hub R REST controller.
@@ -46,8 +48,17 @@ public class HubRController {
   @PostMapping(ApiEndpoints.SEARCH)
   public List<DecryptedDataResponse> search(@RequestBody Map<String, String> queryAttributes) {
 
+    if (queryAttributes == null || queryAttributes.isEmpty()) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The search query cannot be empty");
+    }
+
     // compute hashed indexes from plain-text attributes locally
     Map<String, String> indexHashes = indexHashService.generateCompositeIndexes(queryAttributes);
+
+    if (indexHashes == null || indexHashes.isEmpty()) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Invalid or unsupported query attributes");
+    }
 
     List<EncryptedDataRecord> allEncryptedRecords =
         broadcastService.fetchFromAllXiNodes(indexHashes);

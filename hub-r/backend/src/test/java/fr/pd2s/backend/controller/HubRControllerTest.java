@@ -111,4 +111,38 @@ class HubRControllerTest {
     then(broadcastService).should(never()).fetchFromAllXiNodes(any());
     then(decryptionService).should(never()).decrypt(any());
   }
+
+  @Test
+  void shouldReturnBadRequestWhenSearchQueryIsEmpty() throws Exception {
+    Map<String, String> emptyQuery = Collections.emptyMap();
+    mockMvc
+        .perform(
+            post("/hubr/search")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(emptyQuery)))
+        .andExpect(status().isBadRequest());
+
+    then(indexHashService).should(never()).generateCompositeIndexes(any());
+    then(broadcastService).should(never()).fetchFromAllXiNodes(any());
+    then(decryptionService).should(never()).decrypt(any());
+  }
+
+  @Test
+  void shouldReturnBadRequestWhenHashedIndexesAreEmpty() throws Exception {
+    Map<String, String> queryAttributes = Map.of("unknown", "value");
+
+    given(indexHashService.generateCompositeIndexes(queryAttributes))
+        .willReturn(java.util.Collections.emptyMap());
+
+    mockMvc
+        .perform(
+            post("/hubr/search")
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(queryAttributes)))
+        .andExpect(status().isBadRequest())
+        .andExpect(status().reason("Invalid or unsupported query attributes"));
+
+    then(broadcastService).should(never()).fetchFromAllXiNodes(any());
+    then(decryptionService).should(never()).decrypt(any());
+  }
 }

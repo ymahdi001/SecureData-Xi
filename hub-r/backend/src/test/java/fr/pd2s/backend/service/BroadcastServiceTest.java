@@ -1,6 +1,7 @@
 package fr.pd2s.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -18,8 +19,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
 class BroadcastServiceTest {
@@ -42,8 +45,8 @@ class BroadcastServiceTest {
       EncryptedDataRecord.builder().id("1").tag("tag1").build()
     };
     EncryptedDataRecord[] responseNode2 = {
-      EncryptedDataRecord.builder().id("1").tag("tag1").build(),
-      EncryptedDataRecord.builder().id("1").tag("tag2").build()
+      EncryptedDataRecord.builder().id("2").tag("tag1").build(),
+      EncryptedDataRecord.builder().id("3").tag("tag2").build()
     };
 
     when(restTemplate.postForObject(
@@ -58,8 +61,8 @@ class BroadcastServiceTest {
 
     assertEquals(3, results.size(), "Should combine records from all responsive nodes");
     assertEquals("1", results.get(0).getId());
-    assertEquals("1", results.get(1).getId());
-    assertEquals("1", results.get(2).getId());
+    assertEquals("2", results.get(1).getId());
+    assertEquals("3", results.get(2).getId());
   }
 
   @Test
@@ -143,7 +146,111 @@ class BroadcastServiceTest {
     List<EncryptedDataRecord> results = broadcastService.fetchFromAllXiNodes(searchHashes);
 
     assertEquals(massiveAmount, results.size(), "Should successfully aggregate 10,000 records");
-    assertEquals("ID-0", results.get(0).getId());
-    assertEquals("ID-9999", results.get(9999).getId());
+    List<String> ids = results.stream().map(EncryptedDataRecord::getId).toList();
+    assertTrue(ids.contains("ID-0"), "Must contain the first ID");
+    assertTrue(ids.contains("ID-9999"), "Must contain the last ID");
+  }
+
+  @Test
+  void shouldFetchDataFromOneNodeAmongOneHundred() {
+    Map<String, String> searchHashes = Map.of("tag", "value");
+
+    List<String> hundredNodes = new ArrayList<>();
+    for (int i = 0; i < 100; i++) {
+      hundredNodes.add("http://ip-x" + i);
+    }
+    when(dynamicXiProvider.getXiListUrls()).thenReturn(hundredNodes);
+
+    when(restTemplate.postForObject(
+            any(String.class), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenReturn(new EncryptedDataRecord[0]);
+
+    EncryptedDataRecord[] theFoundRecord = {
+      EncryptedDataRecord.builder().id("33").tag("tag-found").build()
+    };
+    when(restTemplate.postForObject(
+            eq("http://ip-x33/api/fetch"), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenReturn(theFoundRecord);
+
+    List<EncryptedDataRecord> results = broadcastService.fetchFromAllXiNodes(searchHashes);
+
+    assertEquals(1, results.size(), "Should find the only record among 100 nodes");
+    assertEquals("33", results.get(0).getId());
+  }
+
+  @Test
+  void shouldNotCreateDuplicatesWhenDataIsReplicatedOnMultipleNodes() {
+    Map<String, String> searchHashes = Map.of("tag", "value");
+
+    EncryptedDataRecord[] responseNode1 = {
+      EncryptedDataRecord.builder().id("same").tag("tag1").build()
+    };
+    EncryptedDataRecord[] responseNode2 = {
+      EncryptedDataRecord.builder().id("same").tag("tag1").build()
+    };
+
+    when(restTemplate.postForObject(
+            eq("http://ip-x1/api/fetch"), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenReturn(responseNode1);
+    when(restTemplate.postForObject(
+            eq("http://ip-x2/api/fetch"), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenReturn(responseNode2);
+
+    List<EncryptedDataRecord> results = broadcastService.fetchFromAllXiNodes(searchHashes);
+
+    assertEquals(1, results.size(), "Aggregation should remove duplicate records based on ID");
+  }
+
+  @Test
+  void shouldThrow500WhenNoXiNodesConfigured() {
+    when(dynamicXiProvider.getXiListUrls()).thenReturn(List.of());
+
+    ResponseStatusException exception =
+        assertThrows(
+            ResponseStatusException.class,
+            () -> {
+              broadcastService.fetchFromAllXiNodes(Map.of("tag", "test"));
+            });
+
+    assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exception.getStatusCode());
+  }
+
+  @Test
+  void shouldThrow504WhenAllXiNodesFail() {
+    Map<String, String> searchHashes = Map.of("tag", "test");
+
+    when(restTemplate.postForObject(
+            any(String.class), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenThrow(new RestClientException("Timeout réseau"));
+
+    ResponseStatusException exception =
+        assertThrows(
+            ResponseStatusException.class,
+            () -> {
+              broadcastService.fetchFromAllXiNodes(searchHashes);
+            });
+
+    assertEquals(HttpStatus.GATEWAY_TIMEOUT, exception.getStatusCode());
+  }
+
+  @Test
+  void shouldContinueProcessingWhenANodeReturnsMalformedJson() {
+    Map<String, String> searchHashes = Map.of("email", "hashed-email");
+
+    when(restTemplate.postForObject(
+            eq("http://ip-x1/api/fetch"), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenThrow(new RestClientException("Could not extract response: JSON parse error"));
+
+    EncryptedDataRecord[] responseNode2 = {
+      EncryptedDataRecord.builder().id("77").tag("tag-valid").build()
+    };
+    when(restTemplate.postForObject(
+            eq("http://ip-x2/api/fetch"), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenReturn(responseNode2);
+
+    List<EncryptedDataRecord> results = broadcastService.fetchFromAllXiNodes(searchHashes);
+
+    assertEquals(1, results.size(), "Must ignore the node that returned corrupted data");
+    assertEquals("77", results.get(0).getId());
   }
 }
