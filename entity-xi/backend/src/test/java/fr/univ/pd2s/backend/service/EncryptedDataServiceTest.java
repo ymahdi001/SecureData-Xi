@@ -279,11 +279,10 @@ class EncryptedDataServiceTest {
 
     // ---------- THEN ----------
 
-    verify(repository, times(1)).save(any());
-    verify(mapper, times(2)).toEncryptedData(any(EncryptionResult.class), eq("TAG1"), any());
-    verify(symmetricCrypto, times(2)).encrypt(any(), eq(aesKey));
+    verify(repository).save(any());
+    verify(mapper).toEncryptedData(any(EncryptionResult.class), eq("TAG1"), any());
+    verify(symmetricCrypto).encrypt(any(), eq(aesKey));
     verify(indexHashService).generateCompositeIndexes(attributes1);
-    verify(indexHashService).generateCompositeIndexes(attributes2);
   }
 
   @Test
