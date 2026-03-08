@@ -39,12 +39,12 @@ export const parseFile = async (file: File): Promise<ParsedFile> => {
                 const parsed = JSON.parse(line);
                 return convertValuesToStrings(parsed);
             }
-            catch (error) {
+            catch {
                 throw new Error();
             }
         });
     }
-    catch (error) {
+    catch {
         throw new Error("Failed to parse the file. Please ensure it is in the correct format.");
     }
 }
