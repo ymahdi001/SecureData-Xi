@@ -73,7 +73,8 @@ public class AuthenticationControllerE2ETest {
     // Act
     MvcResult result =
         mockMvc
-            .perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content(loginJson))
+            .perform(
+                post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(loginJson))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -100,7 +101,8 @@ public class AuthenticationControllerE2ETest {
 
     MvcResult loginResult =
         mockMvc
-            .perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content(loginJson))
+            .perform(
+                post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(loginJson))
             .andExpect(status().isOk())
             .andReturn();
 
@@ -115,7 +117,7 @@ public class AuthenticationControllerE2ETest {
 
     mockMvc
         .perform(
-            post("/register")
+            post("/api/register")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + realToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(registerJson))
@@ -142,7 +144,7 @@ public class AuthenticationControllerE2ETest {
     String loginJson = objectMapper.writeValueAsString(loginRequest);
 
     mockMvc
-        .perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content(loginJson))
+        .perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(loginJson))
         .andExpect(status().isUnauthorized());
   }
 
@@ -152,7 +154,7 @@ public class AuthenticationControllerE2ETest {
     String loginJson = objectMapper.writeValueAsString(loginRequest);
 
     mockMvc
-        .perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content(loginJson))
+        .perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(loginJson))
         .andExpect(status().isUnauthorized());
   }
 
@@ -162,7 +164,7 @@ public class AuthenticationControllerE2ETest {
     String json = objectMapper.writeValueAsString(request);
 
     mockMvc
-        .perform(post("/register").contentType(MediaType.APPLICATION_JSON).content(json))
+        .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(json))
         .andExpect(status().isUnauthorized());
   }
 
@@ -173,7 +175,7 @@ public class AuthenticationControllerE2ETest {
 
     mockMvc
         .perform(
-            post("/register")
+            post("/api/register")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer invalid-token")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))

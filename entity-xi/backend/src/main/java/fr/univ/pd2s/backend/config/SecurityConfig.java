@@ -18,11 +18,16 @@ public class SecurityConfig {
 
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    final String LOGIN_PATH = ApiEndoints.API_BASE + ApiEndoints.LOGIN;
+    final String FETCH_PATH = ApiEndoints.API_BASE + ApiEndoints.FETCH;
 
     http.csrf(csrf -> csrf.disable())
         .authorizeHttpRequests(
             auth ->
-                auth.requestMatchers("/auth/**", "/fetch").permitAll().anyRequest().authenticated())
+                auth.requestMatchers(LOGIN_PATH, FETCH_PATH)
+                    .permitAll()
+                    .anyRequest()
+                    .authenticated())
         .httpBasic(Customizer.withDefaults())
         .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
         .httpBasic(Customizer.withDefaults());
