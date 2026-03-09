@@ -6,11 +6,14 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -25,20 +28,45 @@ public class BroadcastService {
   public List<EncryptedDataRecord> fetchFromAllXiNodes(Map<String, String> indexHashes) {
     List<String> currentList = dynamicXiProvider.getXiListUrls();
 
+    if (currentList == null || currentList.isEmpty()) {
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Xi list is empty");
+    }
+
+    AtomicInteger failureCount = new AtomicInteger(0);
+
     List<CompletableFuture<List<EncryptedDataRecord>>> futures =
         currentList.stream()
-            .map(url -> CompletableFuture.supplyAsync(() -> fetchFromSingleNode(url, indexHashes)))
+            .map(
+                url ->
+                    CompletableFuture.supplyAsync(
+                        () -> fetchFromSingleNode(url, indexHashes, failureCount)))
             .collect(Collectors.toList());
 
-    return futures.stream()
-        .map(CompletableFuture::join)
-        .flatMap(List::stream)
-        .collect(Collectors.toList());
+    List<EncryptedDataRecord> allResults =
+        futures.stream()
+            .map(CompletableFuture::join)
+            .flatMap(List::stream)
+            .collect(Collectors.toList());
+
+    if (failureCount.get() == currentList.size()) {
+      throw new ResponseStatusException(
+          HttpStatus.GATEWAY_TIMEOUT, "All the Xi are unreachable (Timeout)");
+    }
+
+    // Remove duplicates (keep the first occurrence)
+    return new ArrayList<>(
+        allResults.stream()
+            .collect(
+                Collectors.toMap(
+                    EncryptedDataRecord::getId,
+                    record -> record,
+                    (existing, replacement) -> existing))
+            .values());
   }
 
   /** Single thread */
   private List<EncryptedDataRecord> fetchFromSingleNode(
-      String baseUrl, Map<String, String> indexHashes) {
+      String baseUrl, Map<String, String> indexHashes, AtomicInteger failureCount) {
     String fullUrl = baseUrl + FETCH_ENDPOINT;
 
     try {
@@ -50,6 +78,7 @@ public class BroadcastService {
       }
     } catch (RestClientException e) {
       // Client not reachable
+      failureCount.incrementAndGet();
     }
 
     return new ArrayList<>();

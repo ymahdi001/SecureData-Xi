@@ -4,32 +4,44 @@ import fr.univ.pd2s.backend.model.User;
 import fr.univ.pd2s.backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.util.StringUtils;
 
 @Configuration
 public class AdminInitializer {
 
-  @Value("${admin.username}")
+  @Value("${admin.username:}")
   private String adminUsername;
 
-  @Value("${admin.password}")
+  @Value("${admin.password:}")
   private String adminPassword;
 
   @Bean
-  CommandLineRunner createDefaultAdmin(
-      UserRepository userRepository, PasswordEncoder passwordEncoder) {
-    return args -> {
-      if (userRepository.findByUsername(adminUsername).isEmpty()) {
-        User admin =
-            User.builder()
-                .username(adminUsername)
-                .password(passwordEncoder.encode(adminPassword))
-                .build();
-        userRepository.save(admin);
-        System.out.println("✅ Default admin created: " + adminPassword);
-      }
-    };
+  CommandLineRunner initializeAdmin(
+      UserRepository userRepository, PasswordEncoder passwordEncoder, ApplicationContext context) {
+    return args -> createDefaultAdmin(userRepository, passwordEncoder, context);
+  }
+
+  void createDefaultAdmin(
+      UserRepository userRepository, PasswordEncoder passwordEncoder, ApplicationContext context) {
+    if (!StringUtils.hasText(adminUsername) || !StringUtils.hasText(adminPassword)) {
+      SpringApplication.exit(context, () -> 0);
+      System.out.println(
+          "❌ Admin username or password not set in application.properties. Application will stop.");
+      return;
+    }
+    if (userRepository.count() == 0) {
+      User admin =
+          User.builder()
+              .username(adminUsername)
+              .password(passwordEncoder.encode(adminPassword))
+              .build();
+      userRepository.save(admin);
+      System.out.println("✅ Default admin created: ");
+    }
   }
 }

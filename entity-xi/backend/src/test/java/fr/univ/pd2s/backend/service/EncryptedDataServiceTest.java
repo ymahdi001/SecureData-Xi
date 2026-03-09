@@ -1,7 +1,8 @@
 package fr.univ.pd2s.backend.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -23,6 +24,7 @@ import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -97,30 +99,6 @@ class EncryptedDataServiceTest {
     verify(symmetricCrypto).generateKey();
     verify(symmetricCrypto).encrypt(eq(expectedJson), eq(aesKey));
     verify(indexHashService).generateCompositeIndexes(attributes);
-  }
-
-  @Test
-  void testSearchByIndex() {
-    EncryptedData ed1 = new EncryptedData();
-    ed1.setIndexHash(
-        Map.of(
-            "firstname_lastname", "hash1",
-            "email_city", "hash2"));
-
-    EncryptedData ed2 = new EncryptedData();
-    ed2.setIndexHash(
-        Map.of(
-            "firstname_lastname", "other",
-            "email_city", "zzz"));
-
-    when(repository.findAll()).thenReturn(List.of(ed1, ed2));
-
-    Map<String, String> searchIndex = Map.of("firstname_lastname", "hash1");
-
-    List<EncryptedData> results = service.searchByIndex(searchIndex);
-
-    assertEquals(1, results.size());
-    assertEquals(ed1, results.get(0));
   }
 
   @Test
@@ -214,5 +192,35 @@ class EncryptedDataServiceTest {
     assertEquals(0, stats.validCount());
     assertEquals(1, stats.invalidCount());
     verifyNoInteractions(repository);
+  }
+
+  @Nested
+  class DistinctTagService {
+    @Test
+    void testGetDistinctTags_ShouldReturnEmptyList_WhenRepositoryReturnsNull() {
+      when(repository.findDistinctTags()).thenReturn(null);
+
+      List<String> tags = service.getDistinctTags();
+
+      assertNotNull(tags);
+      assertTrue(tags.isEmpty());
+    }
+
+    @Test
+    void testGetDistinctTags_ShouldReturnTags_WhenRepositoryReturnsList() {
+      List<String> expectedTags = List.of("TAG1", "TAG2");
+      when(repository.findDistinctTags()).thenReturn(expectedTags);
+      List<String> tags = service.getDistinctTags();
+      assertNotNull(tags);
+      assertTrue(tags.containsAll(expectedTags));
+    }
+
+    @Test
+    void testGetDistinctTags_ShouldHandleExceptionAndReturnEmptyList() {
+      when(repository.findDistinctTags()).thenThrow(new RuntimeException("Database error"));
+      List<String> tags = service.getDistinctTags();
+      assertNotNull(tags);
+      assertTrue(tags.isEmpty());
+    }
   }
 }

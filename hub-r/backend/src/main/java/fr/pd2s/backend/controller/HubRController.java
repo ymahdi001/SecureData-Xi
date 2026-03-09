@@ -10,10 +10,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Hub R REST controller.
@@ -23,7 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
  * retrieved payloads, and returns the decrypted JSON responses.
  */
 @RestController
-@RequestMapping("/hubr")
 @RequiredArgsConstructor
 public class HubRController {
 
@@ -52,6 +52,10 @@ public class HubRController {
   public List<DecryptedDataResponse> search(
       @RequestBody Map<String, String> queryAttributes, HttpServletRequest httpRequest)
       throws Exception {
+
+    if (queryAttributes == null || queryAttributes.isEmpty()) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The search query cannot be empty");
+    }
 
     // compute hashed indexes from plain-text attributes locally
     Map<String, String> indexHashes = indexHashService.generateCompositeIndexes(queryAttributes);

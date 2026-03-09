@@ -1,0 +1,85 @@
+package fr.pd2s.backend.config;
+
+import fr.pd2s.backend.model.User;
+import fr.pd2s.backend.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+import org.springframework.boot.SpringApplication;
+import org.springframework.context.ApplicationContext;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
+
+class AdminInitializerTest {
+
+  private static final String ADMIN_USERNAME = "admin";
+  private static final String ADMIN_PASSWORD = "password";
+  private static final String EMPTY_STRING = "";
+  private static final String ENCODED_PASSWORD = "encoded-password";
+  private static final long DATABASE_EMPTY = 0L;
+  private static final long DATABASE_NOT_EMPTY = 5L;
+
+  private ApplicationContext context;
+  private UserRepository userRepository;
+  private PasswordEncoder passwordEncoder;
+  private AdminInitializer initializer;
+
+  @BeforeEach
+  void setup() {
+    context = Mockito.mock(ApplicationContext.class);
+    userRepository = Mockito.mock(UserRepository.class);
+    passwordEncoder = Mockito.mock(PasswordEncoder.class);
+    initializer = new AdminInitializer();
+  }
+
+  // ------------------------------
+  // Negative test: Admin not created, missing credentials
+  // ------------------------------
+  @Test
+  void testAdminNotSet() {
+    ReflectionTestUtils.setField(initializer, "adminUsername", EMPTY_STRING);
+    ReflectionTestUtils.setField(initializer, "adminPassword", EMPTY_STRING);
+
+    Mockito.when(userRepository.count()).thenReturn(DATABASE_NOT_EMPTY);
+    Mockito.when(passwordEncoder.encode(Mockito.anyString())).thenReturn(ENCODED_PASSWORD);
+
+    try (MockedStatic<SpringApplication> mocked = Mockito.mockStatic(SpringApplication.class)) {
+      initializer.createDefaultAdmin(userRepository, passwordEncoder, context);
+
+      mocked.verify(() -> SpringApplication.exit(Mockito.eq(context), Mockito.any()));
+      Mockito.verify(userRepository, Mockito.never()).save(Mockito.any(User.class));
+    }
+  }
+
+  // ------------------------------
+  // Positive test: Admin created when database is empty
+  // ------------------------------
+  @Test
+  void testAdminCreatedWhenDatabaseEmpty() {
+    ReflectionTestUtils.setField(initializer, "adminUsername", ADMIN_USERNAME);
+    ReflectionTestUtils.setField(initializer, "adminPassword", ADMIN_PASSWORD);
+
+    Mockito.when(userRepository.count()).thenReturn(DATABASE_EMPTY);
+    Mockito.when(passwordEncoder.encode(Mockito.anyString())).thenReturn(ENCODED_PASSWORD);
+
+    initializer.createDefaultAdmin(userRepository, passwordEncoder, context);
+
+    Mockito.verify(userRepository, Mockito.times(1)).save(Mockito.any(User.class));
+  }
+
+  // ------------------------------
+  // Negative test: Admin not created if database already has users
+  // ------------------------------
+  @Test
+  void testAdminNotCreatedIfDatabaseNotEmpty() {
+    ReflectionTestUtils.setField(initializer, "adminUsername", ADMIN_USERNAME);
+    ReflectionTestUtils.setField(initializer, "adminPassword", ADMIN_PASSWORD);
+
+    Mockito.when(userRepository.count()).thenReturn(DATABASE_NOT_EMPTY);
+
+    initializer.createDefaultAdmin(userRepository, passwordEncoder, context);
+
+    Mockito.verify(userRepository, Mockito.never()).save(Mockito.any(User.class));
+  }
+}

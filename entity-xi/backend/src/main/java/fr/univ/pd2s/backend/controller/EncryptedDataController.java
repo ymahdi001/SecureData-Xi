@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/")
+@RequestMapping(ApiEndoints.API_BASE)
 @SuppressFBWarnings("EI_EXPOSE_REP2")
 public class EncryptedDataController {
 
@@ -104,7 +105,7 @@ public class EncryptedDataController {
    * @param indexHashes map of hashed indexes to search for
    * @return list of matching encrypted data records
    */
-  @PostMapping("/fetch")
+  @PostMapping(ApiEndoints.FETCH)
   public ResponseEntity<List<EncryptedData>> fetchByMultipleHashes(
       @RequestBody Map<String, String> indexHashes, HttpServletRequest httpRequest) {
     if (indexHashes == null || indexHashes.isEmpty()) {
