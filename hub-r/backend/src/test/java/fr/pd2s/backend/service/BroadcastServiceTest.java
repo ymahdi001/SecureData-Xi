@@ -286,10 +286,7 @@ class BroadcastServiceTest {
 
     double avgMs = (double) totalNanos / runs / 1_000_000.0;
 
-    System.out.printf(
-        "Average response time for 100 Xi over %d runs: %.2f ms%n",
-        runs,
-        avgMs);
+    System.out.printf("Average response time for 100 Xi over %d runs: %.2f ms%n", runs, avgMs);
 
     assertTrue(avgMs >= 0.0, "Average response time should be a non-negative value");
     assertTrue(avgMs < 2000.0, "Average response time should stay under 2 seconds");
