@@ -38,24 +38,26 @@ class AuditLoggerTest {
 
   @Test
   void logDeposit_shouldEmitOneInfoEvent() {
-    auditLogger.logDeposit("alice", "TAG_A", 5);
+    auditLogger.logDeposit("alice", "TAG_A", 5, 0, 100L);
     assertThat(listAppender.list).hasSize(1);
     assertThat(listAppender.list.get(0).getLevel()).isEqualTo(Level.INFO);
   }
 
   @Test
   void logDeposit_shouldContainAuditMarkerAndMetadata() {
-    auditLogger.logDeposit("alice", "TAG_A", 3);
+    auditLogger.logDeposit("alice", "TAG_A", 3, 1, 250L);
     String message = listAppender.list.get(0).getFormattedMessage();
     assertThat(message).contains("[AUDIT]");
     assertThat(message).contains("who=alice");
     assertThat(message).contains("tag=TAG_A");
-    assertThat(message).contains("records=3");
+    assertThat(message).contains("validRecords=3");
+    assertThat(message).contains("invalidRecords=1");
+    assertThat(message).contains("durationMs=250");
   }
 
   @Test
   void logDeposit_shouldNeverContainPlainTextPayload() {
-    auditLogger.logDeposit("alice", "TAG_A", 1);
+    auditLogger.logDeposit("alice", "TAG_A", 1, 0, 50L);
     String message = listAppender.list.get(0).getFormattedMessage();
     // Ensure no personal data leaks into the log line
     assertThat(message)
