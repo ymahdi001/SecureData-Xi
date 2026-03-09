@@ -51,13 +51,17 @@ public class EncryptedDataService {
    * <p>Workflow:
    *
    * <ol>
+   *   <li>Remove duplicated data in request.
    *   <li>Generate hashed indexes from clear attributes.
-   *   <li>Convert attributes to JSON.
+   *   <li>Convert payload back to JSON.
    *   <li>Generate a new AES key.
    *   <li>Encrypt the JSON payload using AES-GCM.
    *   <li>Encrypt the AES key using RSA public key of entity R.
    *   <li>Map results to {@link EncryptedData} entity and persist.
    * </ol>
+   *
+   * While duplicata are removed from the request, duplicated data may still end up in the database
+   * if two different requests with the same tag hold the same data.
    *
    * @param request batch of payloads to encrypt and store
    */
