@@ -8,6 +8,7 @@ import fr.univ.pd2s.backend.crypto.SymmetricCryptoService;
 import fr.univ.pd2s.backend.crypto.SymmetricKey;
 import fr.univ.pd2s.backend.mapper.EncryptionMapper;
 import fr.univ.pd2s.backend.model.EncryptedData;
+import fr.univ.pd2s.backend.model.EncryptedDataResponse;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.model.EncryptionResult;
 import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
@@ -126,10 +127,25 @@ public class EncryptedDataService {
    * @param indexHash map of hashed attribute names and values to search for
    * @return list of matching encrypted data records
    */
-  public List<EncryptedData> searchByIndex(Map<String, String> indexHash) {
-    return repository.findAll().stream()
-        .filter(ed -> ed.getIndexHash().entrySet().containsAll(indexHash.entrySet()))
-        .toList();
+  public List<EncryptedDataResponse> searchByIndex(Map<String, String> indexHash) {
+    List<EncryptedData> matches =
+        repository.findAll().stream()
+            .filter(ed -> ed.getIndexHash().entrySet().containsAll(indexHash.entrySet()))
+            .toList();
+
+    List<EncryptedDataResponse> response =
+        matches.stream()
+            .map(
+                e ->
+                    new EncryptedDataResponse(
+                        e.getId(),
+                        e.getEncryptedPayload(),
+                        e.getEncryptedKs(),
+                        e.getIv(),
+                        e.getTag()))
+            .toList();
+
+    return response;
   }
 
   /**

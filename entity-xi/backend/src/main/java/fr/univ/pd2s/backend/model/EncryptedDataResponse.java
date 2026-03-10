@@ -12,5 +12,9 @@ package fr.univ.pd2s.backend.model;
  *   <li>{@code tag} — authentication tag from AES-GCM for integrity verification.
  * </ul>
  */
+
+/* TODO: id field is added because HubR is currently using it to log errors during decryption,
+ * Check if logging the encrypted payload instead of the id is a good idea (id may be superfluous)
+ */
 public record EncryptedDataResponse(
-    String encryptedPayload, String encryptedKs, String iv, String tag) {}
+    String id, String encryptedPayload, String encryptedKs, String iv, String tag) {}

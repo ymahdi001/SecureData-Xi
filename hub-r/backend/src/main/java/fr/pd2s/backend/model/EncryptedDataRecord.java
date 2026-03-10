@@ -1,7 +1,5 @@
 package fr.pd2s.backend.model;
 
-import java.time.Instant;
-import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,9 +23,6 @@ public class EncryptedDataRecord {
   /** Tag from the batch used for grouping */
   private String tag;
 
-  /** Composite hash indexes for querying */
-  private Map<String, String> indexHash;
-
   /** AES-encrypted payload (Base64) */
   private String encryptedPayload;
 
@@ -36,7 +31,4 @@ public class EncryptedDataRecord {
 
   /** Initialization Vector for AES-GCM */
   private String iv;
-
-  /** Timestamp when the record was created */
-  private Instant createdAt;
 }

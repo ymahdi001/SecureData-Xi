@@ -17,6 +17,7 @@ import fr.univ.pd2s.backend.crypto.SymmetricKey;
 import fr.univ.pd2s.backend.exception.CryptoException;
 import fr.univ.pd2s.backend.mapper.EncryptionMapper;
 import fr.univ.pd2s.backend.model.EncryptedData;
+import fr.univ.pd2s.backend.model.EncryptedDataResponse;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.model.EncryptionResult;
 import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
@@ -97,13 +98,13 @@ class EncryptedDataServiceTest {
 
   @Test
   void testSearchByIndex() {
-    EncryptedData ed1 = new EncryptedData();
+    EncryptedData ed1 = EncryptedData.builder().encryptedPayload("payload1").build();
     ed1.setIndexHash(
         Map.of(
             "firstname_lastname", "hash1",
             "email_city", "hash2"));
 
-    EncryptedData ed2 = new EncryptedData();
+    EncryptedData ed2 = EncryptedData.builder().encryptedPayload("payload2").build();
     ed2.setIndexHash(
         Map.of(
             "firstname_lastname", "other",
@@ -113,10 +114,10 @@ class EncryptedDataServiceTest {
 
     Map<String, String> searchIndex = Map.of("firstname_lastname", "hash1");
 
-    List<EncryptedData> results = service.searchByIndex(searchIndex);
+    List<EncryptedDataResponse> results = service.searchByIndex(searchIndex);
 
     assertEquals(1, results.size());
-    assertEquals(ed1, results.get(0));
+    assertEquals("payload1", results.get(0).encryptedPayload());
   }
 
   @Test

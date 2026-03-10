@@ -9,7 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import fr.univ.pd2s.backend.model.EncryptedData;
+import fr.univ.pd2s.backend.model.EncryptedDataResponse;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.service.EncryptedDataService;
 import java.util.List;
@@ -180,12 +180,8 @@ class EncryptedDataControllerTest {
             "firstname", "hashed-firstname-123",
             "lastname", "hashed-lastname-456");
 
-    EncryptedData mockRecord =
-        EncryptedData.builder()
-            .id("1")
-            .tag("tag1")
-            .encryptedPayload("encrypted-payload-xyz")
-            .build();
+    EncryptedDataResponse mockRecord =
+        new EncryptedDataResponse("id1", "encrypted-payload-xyz", "ks", "iv", "tag1");
 
     when(encryptionService.searchByIndex(indexHashes)).thenReturn(List.of(mockRecord));
 
@@ -196,7 +192,7 @@ class EncryptedDataControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$").isArray())
         .andExpect(jsonPath("$.length()").value(1))
-        .andExpect(jsonPath("$[0].id").value("1"))
+        .andExpect(jsonPath("$[0].id").value("id1"))
         .andExpect(jsonPath("$[0].tag").value("tag1"));
 
     verify(encryptionService).searchByIndex(indexHashes);
