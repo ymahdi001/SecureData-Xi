@@ -97,30 +97,6 @@ class EncryptedDataServiceTest {
   }
 
   @Test
-  void testSearchByIndex() {
-    EncryptedData ed1 = EncryptedData.builder().encryptedPayload("payload1").build();
-    ed1.setIndexHash(
-        Map.of(
-            "firstname_lastname", "hash1",
-            "email_city", "hash2"));
-
-    EncryptedData ed2 = EncryptedData.builder().encryptedPayload("payload2").build();
-    ed2.setIndexHash(
-        Map.of(
-            "firstname_lastname", "other",
-            "email_city", "zzz"));
-
-    when(repository.findAll()).thenReturn(List.of(ed1, ed2));
-
-    Map<String, String> searchIndex = Map.of("firstname_lastname", "hash1");
-
-    List<EncryptedDataResponse> results = service.searchByIndex(searchIndex);
-
-    assertEquals(1, results.size());
-    assertEquals("payload1", results.get(0).encryptedPayload());
-  }
-
-  @Test
   void testEncryptAndStoreBatch_ShouldSaveAllData_WhenSuccessful() throws Exception {
     Map<String, String> attributes1 =
         Map.of(
@@ -202,5 +178,122 @@ class EncryptedDataServiceTest {
         .thenThrow(new CryptoException("Encryption failed"));
     assertThrows(RuntimeException.class, () -> service.encryptAndStoreBatch(request));
     verifyNoInteractions(repository);
+  }
+
+  @Test
+  void testSearchByIndex_shouldReturnOneMatch() {
+    EncryptedData ed1 = EncryptedData.builder().encryptedPayload("payload1").build();
+    ed1.setIndexHash(
+        Map.of(
+            "firstname_lastname", "hash1",
+            "email_city", "hash2"));
+
+    EncryptedData ed2 = EncryptedData.builder().encryptedPayload("payload2").build();
+    ed2.setIndexHash(
+        Map.of(
+            "firstname_lastname", "other",
+            "email_city", "zzz"));
+
+    when(repository.findAll()).thenReturn(List.of(ed1, ed2));
+
+    Map<String, String> searchIndex = Map.of("firstname_lastname", "hash1");
+
+    List<EncryptedDataResponse> results = service.searchByIndex(searchIndex);
+
+    assertEquals(1, results.size());
+    assertEquals("payload1", results.get(0).encryptedPayload());
+  }
+
+  @Test
+  void testSearchByIndex_shouldReturnMultipleMatchesSameTags() {
+    EncryptedData ed1 = EncryptedData.builder().encryptedPayload("payload1").tag("tag1").build();
+    ed1.setIndexHash(
+        Map.of(
+            "firstname_lastname", "hash1",
+            "email_city", "hash2"));
+
+    EncryptedData ed2 = EncryptedData.builder().encryptedPayload("payload2").tag("tag1").build();
+    ed2.setIndexHash(
+        Map.of(
+            "firstname_lastname", "hash1",
+            "email_city", "hash3"));
+
+    when(repository.findAll()).thenReturn(List.of(ed1, ed2));
+
+    Map<String, String> searchIndex = Map.of("firstname_lastname", "hash1");
+
+    List<EncryptedDataResponse> results = service.searchByIndex(searchIndex);
+
+    assertEquals(2, results.size());
+  }
+
+  @Test
+  void testSearchByIndex_shouldReturnMultipleMatchesDifferentTags() {
+    EncryptedData ed1 = EncryptedData.builder().encryptedPayload("payload1").tag("tag1").build();
+    ed1.setIndexHash(
+        Map.of(
+            "firstname_lastname", "hash1",
+            "email_city", "hash2"));
+
+    EncryptedData ed2 = EncryptedData.builder().encryptedPayload("payload2").tag("tag2").build();
+    ed2.setIndexHash(
+        Map.of(
+            "firstname_lastname", "hash1",
+            "email_city", "hash3"));
+
+    when(repository.findAll()).thenReturn(List.of(ed1, ed2));
+
+    Map<String, String> searchIndex = Map.of("firstname_lastname", "hash1");
+
+    List<EncryptedDataResponse> results = service.searchByIndex(searchIndex);
+
+    assertEquals(2, results.size());
+  }
+
+  // For instance, we want to retrieve everyone born in January (stored as 1 in original data),
+  // we may retrieve every other unrelated data equal to 1 due to the hash being the same
+  @Test
+  void testSearchByIndex_shouldReturnMatchesOnlyOnRequestedIndexType() {
+    EncryptedData ed1 = EncryptedData.builder().encryptedPayload("payload1").build();
+    ed1.setIndexHash(
+        Map.of(
+            "month_of_birth", "hash(1)",
+            "age", "hash(32)"));
+
+    EncryptedData ed2 = EncryptedData.builder().encryptedPayload("payload2").build();
+    ed2.setIndexHash(
+        Map.of(
+            "month_of_birth", "hash(10)",
+            "age", "hash(1)"));
+
+    when(repository.findAll()).thenReturn(List.of(ed1, ed2));
+
+    Map<String, String> searchIndex = Map.of("month_of_birth", "hash(1)");
+
+    List<EncryptedDataResponse> results = service.searchByIndex(searchIndex);
+    assertEquals(1, results.size());
+    assertEquals("payload1", results.get(0).encryptedPayload());
+  }
+
+  @Test
+  void testSearchByIndex_shouldReturnEmptyListIfNoData() {
+    EncryptedData ed1 = EncryptedData.builder().encryptedPayload("payload1").build();
+    ed1.setIndexHash(
+        Map.of(
+            "firstname_lastname", "noMatchHash1",
+            "email_city", "noMatchHash2"));
+
+    EncryptedData ed2 = EncryptedData.builder().encryptedPayload("payload2").build();
+    ed2.setIndexHash(
+        Map.of(
+            "firstname_lastname", "noMatchHash3",
+            "email_city", "noMatchHash4"));
+
+    when(repository.findAll()).thenReturn(List.of(ed1, ed2));
+
+    Map<String, String> searchIndex = Map.of("firstname_lastname", "hash");
+
+    List<EncryptedDataResponse> results = service.searchByIndex(searchIndex);
+    assertEquals(0, results.size());
   }
 }
