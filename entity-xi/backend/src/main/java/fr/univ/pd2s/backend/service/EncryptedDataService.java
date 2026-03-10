@@ -10,9 +10,6 @@ import fr.univ.pd2s.backend.model.EncryptionResult;
 import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Set;
-import java.util.TreeSet;
 import lombok.RequiredArgsConstructor;
 import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.slf4j.Logger;
@@ -66,20 +63,8 @@ public class EncryptedDataService {
    * @param request batch of payloads to encrypt and store
    */
   public void encryptAndStoreBatch(EncryptionBatchRequest request) {
-    Set<Map<String, String>> nonEncryptedDataSet =
-        new TreeSet<>(
-            (Map<String, String> e1, Map<String, String> e2) -> {
-              if (e1.size() != e2.size()) return e1.size() - e2.size();
-              for (Entry<String, String> entryE1 : e1.entrySet()) {
-                if (!e2.containsKey(entryE1.getKey())) return -1;
-                int tmp = entryE1.getValue().compareTo(e2.get(entryE1.getKey()));
-                if (tmp != 0) return tmp;
-              }
-              return 0;
-            });
-    nonEncryptedDataSet.addAll(request.listNonEncryptedData());
-
-    for (Map<String, String> attributes : nonEncryptedDataSet) {
+    for (Map<String, String> attributes :
+        request.listNonEncryptedData().stream().distinct().toList()) {
       try {
         Map<String, String> indexHash = indexHashService.generateCompositeIndexes(attributes);
         if (indexHash.isEmpty()) continue;
