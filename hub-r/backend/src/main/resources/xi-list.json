@@ -1,4 +1,5 @@
 [
   "http://localhost:8081",
-  "http://192.168.1.50:8081"
+  "http://xi-1:8081",
+  "http://host.docker.internal:8081"
 ]

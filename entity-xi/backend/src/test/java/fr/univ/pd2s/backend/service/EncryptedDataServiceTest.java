@@ -1,8 +1,8 @@
 package fr.univ.pd2s.backend.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -24,6 +24,7 @@ import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -447,5 +448,35 @@ class EncryptedDataServiceTest {
         .thenThrow(new CryptoException("Encryption failed"));
     assertThrows(RuntimeException.class, () -> service.encryptAndStoreBatch(request));
     verifyNoInteractions(repository);
+  }
+
+  @Nested
+  class DistinctTagService {
+    @Test
+    void testGetDistinctTags_ShouldReturnEmptyList_WhenRepositoryReturnsNull() {
+      when(repository.findDistinctTags()).thenReturn(null);
+
+      List<String> tags = service.getDistinctTags();
+
+      assertNotNull(tags);
+      assertTrue(tags.isEmpty());
+    }
+
+    @Test
+    void testGetDistinctTags_ShouldReturnTags_WhenRepositoryReturnsList() {
+      List<String> expectedTags = List.of("TAG1", "TAG2");
+      when(repository.findDistinctTags()).thenReturn(expectedTags);
+      List<String> tags = service.getDistinctTags();
+      assertNotNull(tags);
+      assertTrue(tags.containsAll(expectedTags));
+    }
+
+    @Test
+    void testGetDistinctTags_ShouldHandleExceptionAndReturnEmptyList() {
+      when(repository.findDistinctTags()).thenThrow(new RuntimeException("Database error"));
+      List<String> tags = service.getDistinctTags();
+      assertNotNull(tags);
+      assertTrue(tags.isEmpty());
+    }
   }
 }

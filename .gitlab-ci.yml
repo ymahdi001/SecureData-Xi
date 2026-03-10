@@ -15,13 +15,17 @@ cache:
 
 stages:
   - shared
-  - build
+  - quality
   - test
   - test-frontend
-  - quality
+  - release
 
 build_shared_hashing:
   stage: shared
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
+    - if: $CI_COMMIT_TAG
   script:
     - mvn -B install -f shared-hashing/pom.xml
   artifacts:
@@ -31,6 +35,10 @@ build_shared_hashing:
 
 build_shared_authentication:
   stage: shared
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
+    - if: $CI_COMMIT_TAG
   script:
     - mvn -B install -f shared-authentication/pom.xml
   artifacts:
@@ -38,25 +46,12 @@ build_shared_authentication:
       - .m2/repository/fr/univ/pd2s/common-auth/
     expire_in: 1 hour
 
-build_entity_xi:
-  stage: build
-  needs: [build_shared_hashing, build_shared_authentication]
-  script:
-    - cd entity-xi/backend
-    - chmod +x mvnw
-    - ./mvnw -B -DskipTests clean package
-
-build_hub_r:
-  stage: build
-  needs: [build_shared_hashing]
-  script:
-    - cd hub-r/backend
-    - chmod +x mvnw
-    - ./mvnw -B -DskipTests clean package
-
 test_entity_xi:
   stage: test
   needs: [build_shared_hashing, build_shared_authentication]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   services:
     - name: mongo:latest
       alias: mongodb
@@ -70,7 +65,16 @@ test_entity_xi:
 
 test_hub_r:
   stage: test
-  needs: [build_shared_hashing]
+  needs: [build_shared_hashing, build_shared_authentication]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
+  services:
+    - name: mongo:latest
+      alias: mongodb
+  variables:
+    SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/hubr-test
+    TESTCONTAINERS_ENABLED: "false"
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -78,7 +82,10 @@ test_hub_r:
 
 checkstyle_entity_xi:
   stage: quality
-  needs: [build_shared_hashing, build_shared_authentication, build_entity_xi]
+  needs: [build_shared_hashing, build_shared_authentication]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -86,7 +93,10 @@ checkstyle_entity_xi:
 
 spotbugs_entity_xi:
   stage: quality
-  needs: [build_shared_hashing, build_shared_authentication, build_entity_xi]
+  needs: [build_shared_hashing, build_shared_authentication]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -94,7 +104,10 @@ spotbugs_entity_xi:
 
 spotless_entity_xi:
   stage: quality
-  needs: [build_shared_hashing, build_shared_authentication, build_entity_xi]
+  needs: [build_shared_hashing, build_shared_authentication]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   script:
     - cd entity-xi/backend
     - chmod +x mvnw
@@ -102,7 +115,10 @@ spotless_entity_xi:
 
 checkstyle_hub_r:
   stage: quality
-  needs: [build_shared_hashing, build_hub_r]
+  needs: [build_shared_hashing, build_shared_authentication]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -110,7 +126,10 @@ checkstyle_hub_r:
 
 spotbugs_hub_r:
   stage: quality
-  needs: [build_shared_hashing, build_hub_r]
+  needs: [build_shared_hashing, build_shared_authentication]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -118,7 +137,10 @@ spotbugs_hub_r:
 
 spotless_hub_r:
   stage: quality
-  needs: [build_shared_hashing, build_hub_r]
+  needs: [build_shared_hashing, build_shared_authentication]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   script:
     - cd hub-r/backend
     - chmod +x mvnw
@@ -127,6 +149,9 @@ spotless_hub_r:
 test_frontend_hub_r:
   stage: test-frontend
   image: node:20
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   cache:
     key: "$CI_PROJECT_PATH_SLUG-frontend-hub-r"
     paths:
@@ -140,12 +165,164 @@ test_frontend_hub_r:
 lint_frontend_hub_r:
   stage: quality
   image: node:20
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
   cache:
     key: "$CI_PROJECT_PATH_SLUG-frontend-hub-r"
     paths:
       - hub-r/frontend/node_modules/
   before_script:
     - cd hub-r/frontend
+    - npm ci
+  script:
+    - npm run lint
+
+build_frontend_entity_xi_release:
+  stage: release
+  image: node:20
+  rules:
+    - if: $CI_COMMIT_TAG
+  cache:
+    key: "$CI_PROJECT_PATH_SLUG-frontend-entity-xi"
+    paths:
+      - entity-xi/frontend/node_modules/
+  script:
+    - cd entity-xi/frontend
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - entity-xi/frontend/dist/
+    expire_in: 1 hour
+
+build_frontend_hub_r_release:
+  stage: release
+  image: node:20
+  rules:
+    - if: $CI_COMMIT_TAG
+  cache:
+    key: "$CI_PROJECT_PATH_SLUG-frontend-hub-r"
+    paths:
+      - hub-r/frontend/node_modules/
+  script:
+    - cd hub-r/frontend
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - hub-r/frontend/dist/
+    expire_in: 1 hour
+
+release_entity_xi:
+  stage: release
+  image: maven:3.9.6-eclipse-temurin-21
+  needs: [build_shared_hashing, build_shared_authentication, build_frontend_entity_xi_release]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    # Copy frontend build to backend static resources
+    - mkdir -p entity-xi/backend/src/main/resources/static
+    - cp -r entity-xi/frontend/dist/* entity-xi/backend/src/main/resources/static/
+    # Build backend
+    - cd entity-xi/backend
+    - chmod +x mvnw
+    - ./mvnw -B clean package -DskipTests
+    # Create release package
+    - mkdir -p ../../release/entity-xi
+    - cp target/*.jar ../../release/entity-xi/
+    - cp src/main/resources/application.yml ../../release/entity-xi/
+    - cp src/main/resources/hash-index-config.properties ../../release/entity-xi/
+    - cd ../../release
+    - tar -czf entity-xi-${CI_COMMIT_TAG}.tar.gz entity-xi/
+  artifacts:
+    paths:
+      - release/entity-xi-${CI_COMMIT_TAG}.tar.gz
+    name: "entity-xi-${CI_COMMIT_TAG}"
+    expire_in: never
+
+release_hub_r:
+  stage: release
+  image: maven:3.9.6-eclipse-temurin-21
+  needs: [build_shared_hashing, build_shared_authentication, build_frontend_hub_r_release]
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    # Copy frontend build to backend static resources
+    - mkdir -p hub-r/backend/src/main/resources/static
+    - cp -r hub-r/frontend/dist/* hub-r/backend/src/main/resources/static/
+    # Build backend
+    - cd hub-r/backend
+    - chmod +x mvnw
+    - ./mvnw -B clean package -DskipTests
+    # Create release package
+    - mkdir -p ../../release/hub-r
+    - cp target/*.jar ../../release/hub-r/
+    - cp src/main/resources/application.yml ../../release/hub-r/
+    - cp src/main/resources/hash-index-config.properties ../../release/hub-r/
+    - cp src/main/resources/xi-list.json ../../release/hub-r/
+    - cd ../../release
+    - tar -czf hub-r-${CI_COMMIT_TAG}.tar.gz hub-r/
+  artifacts:
+    paths:
+      - release/hub-r-${CI_COMMIT_TAG}.tar.gz
+    name: "hub-r-${CI_COMMIT_TAG}"
+    expire_in: never
+
+create_gitlab_release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  needs: 
+    - job: release_entity_xi
+      artifacts: true
+    - job: release_hub_r
+      artifacts: true
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - echo "Creating GitLab Release for $CI_COMMIT_TAG"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: 'Release $CI_COMMIT_TAG'
+    description: |
+      Release of Entity XI and Hub R for tag $CI_COMMIT_TAG.
+    assets:
+      links:
+        - name: "entity-xi-${CI_COMMIT_TAG}.tar.gz"
+          url: "${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/release/entity-xi-${CI_COMMIT_TAG}.tar.gz?job=release_entity_xi"
+          link_type: 'package'
+        - name: "hub-r-${CI_COMMIT_TAG}.tar.gz"
+          url: "${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_TAG}/raw/release/hub-r-${CI_COMMIT_TAG}.tar.gz?job=release_hub_r"
+          link_type: 'package'
+
+test_frontend_entity_xi:
+  stage: test-frontend
+  image: node:20
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
+  cache:
+    key: "$CI_PROJECT_PATH_SLUG-frontend-entity-xi"
+    paths:
+      - entity-xi/frontend/node_modules/
+  before_script:
+    - cd entity-xi/frontend
+    - npm ci
+  script:
+    - npm run test
+
+lint_frontend_entity_xi:
+  stage: quality
+  image: node:20
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
+  cache:
+    key: "$CI_PROJECT_PATH_SLUG-frontend-entity-xi"
+    paths:
+      - entity-xi/frontend/node_modules/
+  before_script:
+    - cd entity-xi/frontend
     - npm ci
   script:
     - npm run lint

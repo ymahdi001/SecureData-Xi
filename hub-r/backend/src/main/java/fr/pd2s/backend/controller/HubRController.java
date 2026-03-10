@@ -1,5 +1,6 @@
 package fr.pd2s.backend.controller;
 
+import fr.pd2s.backend.config.ApiEndpoints;
 import fr.pd2s.backend.hashing.IndexHashService;
 import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
@@ -8,10 +9,11 @@ import fr.pd2s.backend.service.DecryptionService;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Hub R REST controller.
@@ -21,7 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
  * retrieved payloads, and returns the decrypted JSON responses.
  */
 @RestController
-@RequestMapping("/hubr")
 @RequiredArgsConstructor
 public class HubRController {
 
@@ -44,11 +45,20 @@ public class HubRController {
    * @param queryAttributes map of field name to clear-text search value
    * @return list of decrypted payloads matching the query
    */
-  @PostMapping("/search")
+  @PostMapping(ApiEndpoints.SEARCH)
   public List<DecryptedDataResponse> search(@RequestBody Map<String, String> queryAttributes) {
+
+    if (queryAttributes == null || queryAttributes.isEmpty()) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The search query cannot be empty");
+    }
 
     // compute hashed indexes from plain-text attributes locally
     Map<String, String> indexHashes = indexHashService.generateCompositeIndexes(queryAttributes);
+
+    if (indexHashes == null || indexHashes.isEmpty()) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Invalid or unsupported query attributes");
+    }
 
     List<EncryptedDataRecord> allEncryptedRecords =
         broadcastService.fetchFromAllXiNodes(indexHashes);
