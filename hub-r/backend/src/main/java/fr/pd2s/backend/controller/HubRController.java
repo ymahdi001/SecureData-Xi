@@ -1,6 +1,7 @@
 package fr.pd2s.backend.controller;
 
 import fr.pd2s.backend.audit.AuditLogger;
+import fr.pd2s.backend.config.ApiEndpoints;
 import fr.pd2s.backend.hashing.IndexHashService;
 import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
@@ -36,6 +37,7 @@ public class HubRController {
   /** Service to broadcast to all xi */
   private final BroadcastService broadcastService;
 
+  /** Service to log search and deposit operations for auditing purposes */
   private final AuditLogger auditLogger;
 
   /**
@@ -48,7 +50,7 @@ public class HubRController {
    * @param queryAttributes map of field name to clear-text search value
    * @return list of decrypted payloads matching the query
    */
-  @PostMapping("/search")
+  @PostMapping(ApiEndpoints.SEARCH)
   public List<DecryptedDataResponse> search(
       @RequestBody Map<String, String> queryAttributes, HttpServletRequest httpRequest)
       throws Exception {
@@ -59,6 +61,11 @@ public class HubRController {
 
     // compute hashed indexes from plain-text attributes locally
     Map<String, String> indexHashes = indexHashService.generateCompositeIndexes(queryAttributes);
+
+    if (indexHashes == null || indexHashes.isEmpty()) {
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Invalid or unsupported query attributes");
+    }
 
     // log the search request with metadata
     auditLogger.logSearchRequest(
