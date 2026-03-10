@@ -2,10 +2,9 @@ package fr.univ.pd2s.backend.config;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import fr.univ.pd2s.backend.exception.ConfigurationException;
 import java.security.PublicKey;
 import java.util.Base64;
-
-import fr.univ.pd2s.backend.exception.ConfigurationException;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -54,7 +53,10 @@ class RsaConfigTest {
     ReflectionTestUtils.setField(config, "PUBLIC_KEY_BASE64", "");
 
     // Expect ConfigurationException if the key is blank
-    assertThrows(ConfigurationException.class, config::rsaPublicKey, "Empty key should throw ConfigurationException");
+    assertThrows(
+        ConfigurationException.class,
+        config::rsaPublicKey,
+        "Empty key should throw ConfigurationException");
   }
 
   @Test
