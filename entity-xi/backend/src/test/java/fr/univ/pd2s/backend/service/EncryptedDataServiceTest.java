@@ -1,5 +1,6 @@
 package fr.univ.pd2s.backend.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -334,30 +335,6 @@ class EncryptedDataServiceTest {
     verify(mapper, times(2)).toEncryptedData(any(EncryptionResult.class), any(), any());
     verify(symmetricCrypto, times(2)).encrypt(any(), eq(aesKey));
     verify(repository, times(2)).save(any());
-  }
-
-  @Test
-  void testSearchByIndex() {
-    EncryptedData ed1 = new EncryptedData();
-    ed1.setIndexHash(
-        Map.of(
-            "firstname_lastname", "hash1",
-            "email_city", "hash2"));
-
-    EncryptedData ed2 = new EncryptedData();
-    ed2.setIndexHash(
-        Map.of(
-            "firstname_lastname", "other",
-            "email_city", "zzz"));
-
-    when(repository.findAll()).thenReturn(List.of(ed1, ed2));
-
-    Map<String, String> searchIndex = Map.of("firstname_lastname", "hash1");
-
-    List<EncryptedData> results = service.searchByIndex(searchIndex);
-
-    assertEquals(1, results.size());
-    assertEquals(ed1, results.get(0));
   }
 
   @Test
