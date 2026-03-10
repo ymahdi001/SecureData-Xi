@@ -4,7 +4,6 @@ import fr.univ.pd2s.backend.model.User;
 import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.index.Index;
@@ -12,7 +11,6 @@ import org.springframework.data.mongodb.core.index.IndexOperations;
 import org.springframework.stereotype.Component;
 
 @Component
-
 @SuppressFBWarnings("EI_EXPOSE_REP2")
 public class UserIndexInitializer implements ApplicationRunner {
 

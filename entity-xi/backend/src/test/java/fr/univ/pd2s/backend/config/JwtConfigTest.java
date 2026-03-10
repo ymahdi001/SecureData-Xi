@@ -95,6 +95,7 @@ class JwtConfigTest {
     ConfigurationException ex = assertThrows(ConfigurationException.class, config::jwtService);
     assertEquals(ERR_EXPIRATION_INVALID, ex.getMessage());
   }
+
   @Test
   void shouldCreateJwtService_whenSecretIsValid256bit() {
     JwtConfig config = new JwtConfig();
@@ -106,5 +107,4 @@ class JwtConfigTest {
 
     assertNotNull(jwtService);
   }
-
 }

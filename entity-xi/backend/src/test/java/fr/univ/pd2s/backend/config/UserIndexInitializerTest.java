@@ -39,58 +39,66 @@ class UserIndexInitializerTest {
 
     assertFalse(hasFakeIndex, "A non-existent index should not be found");
   }
+
   @Test
   void usernameIndexShouldBeUnique() {
     List<IndexInfo> indexes = mongoTemplate.indexOps(User.class).getIndexInfo();
 
-    IndexInfo usernameIndex = indexes.stream()
+    IndexInfo usernameIndex =
+        indexes.stream()
             .filter(idx -> UserIndexInitializer.USERNAME_INDEX_NAME.equals(idx.getName()))
             .findFirst()
             .orElseThrow();
 
     assertTrue(usernameIndex.isUnique(), "Username index should be unique");
   }
+
   @Test
   void usernameIndexShouldBeOnUsernameField() {
     List<IndexInfo> indexes = mongoTemplate.indexOps(User.class).getIndexInfo();
 
-    IndexInfo usernameIndex = indexes.stream()
+    IndexInfo usernameIndex =
+        indexes.stream()
             .filter(idx -> UserIndexInitializer.USERNAME_INDEX_NAME.equals(idx.getName()))
             .findFirst()
             .orElseThrow();
 
     boolean containsUsernameField =
-            usernameIndex.getIndexFields().stream()
-                    .anyMatch(field -> User.FIELD_USERNAME.equals(field.getKey()));
+        usernameIndex.getIndexFields().stream()
+            .anyMatch(field -> User.FIELD_USERNAME.equals(field.getKey()));
 
     assertTrue(containsUsernameField, "Index should be created on username field");
   }
+
   @Test
   void usernameIndexShouldBeAscending() {
     List<IndexInfo> indexes = mongoTemplate.indexOps(User.class).getIndexInfo();
 
-    IndexInfo usernameIndex = indexes.stream()
+    IndexInfo usernameIndex =
+        indexes.stream()
             .filter(idx -> UserIndexInitializer.USERNAME_INDEX_NAME.equals(idx.getName()))
             .findFirst()
             .orElseThrow();
 
     boolean ascending =
-            usernameIndex.getIndexFields().stream()
-                    .anyMatch(field -> field.getDirection().isAscending());
+        usernameIndex.getIndexFields().stream()
+            .anyMatch(field -> field.getDirection().isAscending());
 
     assertTrue(ascending, "Username index should be ascending");
   }
+
   @Test
   void usernameIndexShouldExistOnlyOnce() {
     List<IndexInfo> indexes = mongoTemplate.indexOps(User.class).getIndexInfo();
 
     long count =
-            indexes.stream()
-                    .filter(idx -> UserIndexInitializer.USERNAME_INDEX_NAME.equals(idx.getName()))
-                    .count();
+        indexes.stream()
+            .filter(idx -> UserIndexInitializer.USERNAME_INDEX_NAME.equals(idx.getName()))
+            .count();
 
     assertTrue(count == 1, "Username index should exist only once");
   }
+
   @Test
   void userCollectionShouldHaveIndexes() {
     List<IndexInfo> indexes = mongoTemplate.indexOps(User.class).getIndexInfo();

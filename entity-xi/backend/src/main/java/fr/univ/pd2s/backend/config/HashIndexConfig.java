@@ -30,12 +30,12 @@ public class HashIndexConfig implements fr.pd2s.shared.hashing.HashIndexProvider
   }
 
   public List<List<String>> getHashIndexes() {
-      if (hashIndexes == null) return List.of();
-      List<List<String>> copy = new ArrayList<>();
-      for (List<String> sublist : hashIndexes) {
-          copy.add(List.copyOf(sublist));
-      }
-      return Collections.unmodifiableList(copy);
+    if (hashIndexes == null) return List.of();
+    List<List<String>> copy = new ArrayList<>();
+    for (List<String> sublist : hashIndexes) {
+      copy.add(List.copyOf(sublist));
+    }
+    return Collections.unmodifiableList(copy);
   }
 
   public void setHashIndexes(List<List<String>> hashIndexes) {
