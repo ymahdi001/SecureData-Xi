@@ -18,6 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -51,7 +52,7 @@ public class EncryptedDataController {
    * @param request the batch of payloads to encrypt
    * @return HTTP 202 Accepted if the batch is successfully received for processing
    */
-  @PostMapping("/deposit")
+  @PostMapping(ApiEndoints.DEPOSIT)
   public ResponseEntity<Void> encryptBatch(
       @Valid @RequestBody EncryptionBatchRequest request, Authentication auth) {
     DepositStatistics stats = encryptionService.encryptAndStoreBatch(request);
@@ -71,7 +72,7 @@ public class EncryptedDataController {
    * @param tag Le tag identifiant le groupe de données à supprimer
    * @return Réponse de confirmation de suppression
    */
-  @DeleteMapping("/data/{tag}")
+  @DeleteMapping(ApiEndoints.DELETE_BY_TAG)
   public ResponseEntity<DeletionResponse> deleteDataByTag(
       @PathVariable @NotBlank String tag, Authentication auth) {
     long deletedCount = encryptionService.deleteByTag(tag);
@@ -115,6 +116,18 @@ public class EncryptedDataController {
     auditLogger.logFetch(httpRequest.getRemoteAddr(), httpRequest.getRequestURI(), indexHashes);
     List<EncryptedData> foundRecords = encryptionService.searchByIndex(indexHashes);
     return ResponseEntity.ok(foundRecords);
+  }
+
+  /**
+   * GET /tags - Fetches distinct tags from the stored encrypted data. Endpoint for retrieving all
+   * unique tags stored.
+   *
+   * @return List of distinct tags or a message if no tags are found
+   */
+  @GetMapping(ApiEndoints.GET_TAGS)
+  public ResponseEntity<List<String>> getDistinctTags() {
+    List<String> tags = encryptionService.getDistinctTags();
+    return ResponseEntity.ok(tags);
   }
 
   private static String resolveUsername(Authentication auth) {
