@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.pd2s.backend.audit.AuditLogger;
+import fr.pd2s.backend.config.ApiEndpoints;
 import fr.pd2s.backend.hashing.IndexHashService;
 import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
