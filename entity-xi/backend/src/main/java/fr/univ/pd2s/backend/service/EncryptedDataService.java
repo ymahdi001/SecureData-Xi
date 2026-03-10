@@ -28,11 +28,9 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Provides methods to:
  *
  * <ul>
- *   <li>Encrypt batches of JSON payloads using AES-GCM.
- *   <li>Encrypt AES keys with R's RSA public key.
- *   <li>Generate hashed indexes for secure searching.
- *   <li>Store encrypted data in distributed nodes (Xi).
+ *   <li>Encrypt tagged batches of JSON data using AES-GCM, storing them using hashed indexes for retrieval.
  *   <li>Search stored data by hashed indexes without revealing the underlying content.
+ *   <li>Delete a batch of encrypted data using the tag that was used when depositing them.
  * </ul>
  */
 @Service
@@ -124,7 +122,7 @@ public class EncryptedDataService {
    * <p>Returns all records whose indexHash contains all entries from the provided map. This allows
    * secure search without revealing underlying data.
    *
-   * @param indexHash map of hashed attribute names and values to search for
+   * @param indexHash map of hashed attribute names and values to search for, the keys of the map must also be hashed
    * @return list of matching encrypted data records
    */
   public List<EncryptedDataResponse> searchByIndex(Map<String, String> indexHash) {

@@ -9,7 +9,7 @@ package fr.univ.pd2s.backend.model;
  *   <li>{@code encryptedPayload} — AES-encrypted JSON data.
  *   <li>{@code encryptedKs} — AES key encrypted with R's RSA public key.
  *   <li>{@code iv} — initialization vector used for AES-GCM encryption.
- *   <li>{@code tag} — authentication tag from AES-GCM for integrity verification.
+ *   <li>{@code tag} — data tag from the deposit request.
  * </ul>
  */
 
