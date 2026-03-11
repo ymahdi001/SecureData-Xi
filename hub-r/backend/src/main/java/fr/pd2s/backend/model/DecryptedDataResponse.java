@@ -10,5 +10,8 @@ public record DecryptedDataResponse(
     /** Tag from the original batch */
     String tag,
 
+    /** The domain name or IP of the Xi the data is from */
+    String origin,
+
     /** Decrypted JSON payload */
     String payloadJson) {}

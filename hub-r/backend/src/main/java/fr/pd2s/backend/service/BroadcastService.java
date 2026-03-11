@@ -46,6 +46,9 @@ public class BroadcastService {
           restTemplate.postForObject(fullUrl, indexHashes, EncryptedDataRecord[].class);
 
       if (records != null && records.length > 0) {
+        for (EncryptedDataRecord record : records) {
+          record.setOrigin(baseUrl);
+        }
         return Arrays.asList(records);
       }
     } catch (RestClientException e) {

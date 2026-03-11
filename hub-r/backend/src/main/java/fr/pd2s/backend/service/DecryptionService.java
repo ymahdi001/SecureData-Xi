@@ -49,7 +49,7 @@ public class DecryptionService {
 
       String decryptedJson = aesService.decrypt(record.getEncryptedPayload(), aesKey, ivBytes);
 
-      return new DecryptedDataResponse(record.getTag(), decryptedJson);
+      return new DecryptedDataResponse(record.getTag(), record.getOrigin(), decryptedJson);
 
     } catch (Exception e) {
       System.err.println("Failed to decrypt record " + record.getId() + " : " + e.getMessage());

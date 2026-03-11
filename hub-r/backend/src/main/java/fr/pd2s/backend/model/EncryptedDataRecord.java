@@ -23,6 +23,9 @@ public class EncryptedDataRecord {
   /** Tag from the batch used for grouping */
   private String tag;
 
+  /** The domain name or IP of the Xi the data is from */
+  private String origin;
+
   /** AES-encrypted payload (Base64) */
   private String encryptedPayload;
 
