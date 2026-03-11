@@ -72,7 +72,8 @@ public class DecryptionService {
 
         log.debug("Checksum validation successful for record {}", record.getId());
       } else {
-        log.warn("Record {} does not have a checksum - skipping integrity verification", record.getId());
+        log.warn(
+            "Record {} does not have a checksum - skipping integrity verification", record.getId());
       }
 
       // Step 2: Decrypt the AES key using RSA
