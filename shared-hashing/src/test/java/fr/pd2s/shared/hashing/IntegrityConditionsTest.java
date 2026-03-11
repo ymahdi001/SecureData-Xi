@@ -49,7 +49,7 @@ class IntegrityConditionsTest {
     // Les checksums sont identiques car les données sont identiques
     assertEquals(xiCalculatedChecksum, rCalculatedChecksum);
 
-    System.out.println("✅ CONDITION 1 RESPECTÉE: Xi et R peuvent tous les deux calculer des checksums");
+    System.out.println("CONDITION 1 RESPECTÉE: Xi et R peuvent tous les deux calculer des checksums");
     System.out.println("   - Xi checksum: " + xiCalculatedChecksum);
     System.out.println("   - R checksum:  " + rCalculatedChecksum);
   }
@@ -75,7 +75,7 @@ class IntegrityConditionsTest {
     boolean isDataIntact = rChecksumService.verifyChecksum(tamperedEncryptedPayload, xiChecksum);
     assertFalse(isDataIntact, "R should detect that data has been tampered with");
 
-    System.out.println("✅ CONDITION 2 RESPECTÉE: R détecte les données altérées");
+    System.out.println("CONDITION 2 RESPECTÉE: R détecte les données altérées");
     System.out.println("   - Xi checksum (original):  " + xiChecksum);
     System.out.println("   - R checksum (tampered):   " + rCalculatedChecksum);
     System.out.println("   - Vérification: " + (isDataIntact ? "PASS" : "FAIL (attendu)"));
@@ -106,7 +106,7 @@ class IntegrityConditionsTest {
     String rChecksum = rChecksumService.calculateChecksum(receivedPayload);
     assertEquals(xiChecksum, rChecksum);
 
-    System.out.println("✅ CONDITION 3 RESPECTÉE: Checksums identiques = données authentiques");
+    System.out.println("CONDITION 3 RESPECTÉE: Checksums identiques = données authentiques");
     System.out.println("   - Xi checksum: " + xiChecksum);
     System.out.println("   - R checksum:  " + rChecksum);
     System.out.println("   - Match: " + (xiChecksum.equals(rChecksum) ? "OUI" : "NON"));
@@ -146,7 +146,7 @@ class IntegrityConditionsTest {
     assertTrue(isValid, "Data integrity must be verified");
 
     // ÉTAPE 6: Si valide, R déchiffre
-    System.out.println("\n6. ✅ Intégrité confirmée - R peut déchiffrer en toute sécurité");
+    System.out.println("\n6.Intégrité confirmée - R peut déchiffrer en toute sécurité");
 
     // TEST D'ALTÉRATION
     System.out.println("\n=== TEST D'ALTÉRATION ===\n");
@@ -154,7 +154,7 @@ class IntegrityConditionsTest {
     boolean tamperedValid = rChecksumService.verifyChecksum(tamperedPayload, receivedChecksum);
     System.out.println("7. Données altérées détectées: " + !tamperedValid);
     assertFalse(tamperedValid, "Tampered data should be rejected");
-    System.out.println("   ❌ Données rejetées par R\n");
+    System.out.println("Données rejetées par R\n");
   }
 
   @Test
@@ -180,6 +180,6 @@ class IntegrityConditionsTest {
     System.out.println("  SHA-256: " + checksum1);
     System.out.println("\n  Data 2: " + data2);
     System.out.println("  SHA-256: " + checksum2);
-    System.out.println("\n✅ Impossible de falsifier les données sans être détecté");
+    System.out.println("\nImpossible de falsifier les données sans être détecté");
   }
 }
