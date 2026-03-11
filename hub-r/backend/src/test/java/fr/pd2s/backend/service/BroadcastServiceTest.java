@@ -146,4 +146,50 @@ class BroadcastServiceTest {
     assertEquals("ID-0", results.get(0).getId());
     assertEquals("ID-9999", results.get(9999).getId());
   }
+
+  @Test
+  void shouldSaveOriginOfMultipleXi() {
+    Map<String, String> searchHashes = Map.of("firstname", "hashed-john");
+
+    EncryptedDataRecord[] responseNode1 = {
+      EncryptedDataRecord.builder().id("1").tag("tag1").build()
+    };
+    EncryptedDataRecord[] responseNode2 = {
+      EncryptedDataRecord.builder().id("1").tag("tag1").build(),
+      EncryptedDataRecord.builder().id("1").tag("tag2").build()
+    };
+    EncryptedDataRecord[] responseNode3 = {};
+    EncryptedDataRecord[] responseNode4 = {
+      EncryptedDataRecord.builder().id("1").tag("tag5").build(),
+      EncryptedDataRecord.builder().id("1").tag("tag2").build()
+    };
+
+    when(dynamicXiProvider.getXiListUrls())
+        .thenReturn(List.of("http://ip-x1", "http://ip-x2", "http://ip-x3", "http://ip-x4"));
+
+    when(restTemplate.postForObject(
+            eq("http://ip-x1/api/fetch"), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenReturn(responseNode1);
+
+    when(restTemplate.postForObject(
+            eq("http://ip-x2/api/fetch"), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenReturn(responseNode2);
+
+    when(restTemplate.postForObject(
+            eq("http://ip-x3/api/fetch"), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenReturn(responseNode3);
+
+    when(restTemplate.postForObject(
+            eq("http://ip-x4/api/fetch"), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenReturn(responseNode4);
+
+    List<EncryptedDataRecord> results = broadcastService.fetchFromAllXiNodes(searchHashes);
+
+    assertEquals(5, results.size(), "Should combine records from all responsive nodes");
+    assertEquals("http://ip-x1", results.get(0).getOrigin());
+    assertEquals("http://ip-x2", results.get(1).getOrigin());
+    assertEquals("http://ip-x2", results.get(2).getOrigin());
+    assertEquals("http://ip-x4", results.get(3).getOrigin());
+    assertEquals("http://ip-x4", results.get(4).getOrigin());
+  }
 }
