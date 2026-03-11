@@ -2,6 +2,7 @@ package fr.pd2s.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -62,7 +63,7 @@ class DecryptionServiceChecksumTest {
     // Given
     when(checksumService.verifyChecksum("encryptedData", "validChecksum123")).thenReturn(true);
     when(rsaService.decryptKey("encryptedKey")).thenReturn(aesKey);
-    when(aesService.decrypt(anyString(), anyString().getBytes(), anyString().getBytes()))
+    when(aesService.decrypt(anyString(), any(byte[].class), any(byte[].class)))
         .thenReturn("{\"data\":\"test\"}");
 
     // When
@@ -103,7 +104,7 @@ class DecryptionServiceChecksumTest {
             .build();
 
     when(rsaService.decryptKey("encryptedKey")).thenReturn(aesKey);
-    when(aesService.decrypt(anyString(), anyString().getBytes(), anyString().getBytes()))
+    when(aesService.decrypt(anyString(), any(byte[].class), any(byte[].class)))
         .thenReturn("{\"data\":\"test\"}");
 
     // When
@@ -130,7 +131,7 @@ class DecryptionServiceChecksumTest {
             .build();
 
     when(rsaService.decryptKey("encryptedKey")).thenReturn(aesKey);
-    when(aesService.decrypt(anyString(), anyString().getBytes(), anyString().getBytes()))
+    when(aesService.decrypt(anyString(), any(byte[].class), any(byte[].class)))
         .thenReturn("{\"data\":\"test\"}");
 
     // When
