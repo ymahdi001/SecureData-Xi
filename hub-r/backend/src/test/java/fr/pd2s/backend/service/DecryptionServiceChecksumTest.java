@@ -2,7 +2,6 @@ package fr.pd2s.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -11,7 +10,6 @@ import static org.mockito.Mockito.when;
 import fr.pd2s.backend.decryption.AsymmetricDecryptService;
 import fr.pd2s.backend.decryption.SymmetricDecryptService;
 import fr.pd2s.backend.hashing.DataChecksumService;
-import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
 import java.util.Base64;
 import java.util.Map;
