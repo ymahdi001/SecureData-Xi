@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
  * Represents an encrypted data record stored in Xi nodes.
  *
  * <p>This object is received by Hub R to perform decryption. Contains AES-encrypted payload,
- * RSA-encrypted AES key, IV, tag, and index hash.
+ * RSA-encrypted AES key, IV, tag, data origin, and index hash.
  */
 @Data
 @Builder
