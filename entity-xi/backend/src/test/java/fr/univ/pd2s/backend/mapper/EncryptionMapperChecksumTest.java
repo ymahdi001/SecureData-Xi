@@ -38,8 +38,7 @@ class EncryptionMapperChecksumTest {
 
   @BeforeEach
   void setUp() {
-    encryptionResult =
-        new EncryptionResult("encryptedPayload123", "encryptedKey123", "iv123");
+    encryptionResult = new EncryptionResult("encryptedPayload123", "encryptedKey123", "iv123");
   }
 
   @Test
