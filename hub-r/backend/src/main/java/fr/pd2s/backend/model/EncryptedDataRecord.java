@@ -37,6 +37,9 @@ public class EncryptedDataRecord {
   /** Initialization Vector for AES-GCM */
   private String iv;
 
+  /** SHA-256 checksum of the encrypted payload for data integrity verification */
+  private String checksum;
+
   /** Timestamp when the record was created */
   private Instant createdAt;
 }

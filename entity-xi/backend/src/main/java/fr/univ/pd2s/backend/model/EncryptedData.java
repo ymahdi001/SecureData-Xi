@@ -30,6 +30,8 @@ public class EncryptedData {
 
   private String iv;
 
+  private String checksum;
+
   private Instant createdAt = Instant.now();
 
   /** Constructeur utilisé par le Builder et pour la logique défensive. */
@@ -41,6 +43,7 @@ public class EncryptedData {
       String encryptedPayload,
       String encryptedKs,
       String iv,
+      String checksum,
       Instant createdAt) {
     this.id = id;
     this.tag = tag;
@@ -48,6 +51,7 @@ public class EncryptedData {
     this.encryptedPayload = encryptedPayload;
     this.encryptedKs = encryptedKs;
     this.iv = iv;
+    this.checksum = checksum;
     this.createdAt = (createdAt == null) ? Instant.now() : createdAt;
   }
 
