@@ -8,9 +8,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.context.MessageSource;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.server.ResponseStatusException;
 
 class GlobalExceptionHandlerTest {
@@ -24,6 +29,14 @@ class GlobalExceptionHandlerTest {
     request = Mockito.mock(HttpServletRequest.class);
     Mockito.when(request.getMethod()).thenReturn("GET");
     Mockito.when(request.getRequestURI()).thenReturn("/test");
+
+    // Create a mock of MessageSource
+    MessageSource mockMessageSource = Mockito.mock(MessageSource.class);
+    Mockito.when(mockMessageSource.getMessage(Mockito.any(), Mockito.any()))
+        .thenReturn("must not be null");
+
+    // Inject the mock into the private field
+    ReflectionTestUtils.setField(handler, "messageSource", mockMessageSource);
   }
 
   @Test
@@ -100,5 +113,51 @@ class GlobalExceptionHandlerTest {
 
     assertEquals(ErrorCode.UNEXPECTED_ERROR.getStatus().value(), response.status());
     assertEquals(ErrorCode.UNEXPECTED_ERROR, ErrorCode.valueOf(response.error()));
+  }
+
+  @Test
+  void testHandleValidationException() {
+    MethodArgumentNotValidException ex = Mockito.mock(MethodArgumentNotValidException.class);
+    Mockito.when(ex.getBindingResult())
+        .thenReturn(
+            new org.springframework.validation.BeanPropertyBindingResult(new Object(), "object") {
+              {
+                addError(
+                    new org.springframework.validation.FieldError(
+                        "object", "field1", "must not be null"));
+              }
+            });
+
+    ApiError response = handler.handleValidationException(ex, request).getBody();
+
+    assertEquals(ErrorCode.VALIDATION_ERROR.getStatus().value(), response.status());
+    assertEquals(ErrorCode.VALIDATION_ERROR.name(), response.error());
+    assert (response.message().contains("field1"));
+    assertEquals("/test", response.path());
+  }
+
+  @Test
+  void testHandleJsonParseException() {
+    HttpMessageNotReadableException ex = Mockito.mock(HttpMessageNotReadableException.class);
+    Mockito.when(ex.getMostSpecificCause()).thenReturn(new RuntimeException("JSON parse error"));
+
+    ApiError response = handler.handleJsonParseException(ex, request).getBody();
+
+    assertEquals(ErrorCode.MALFORMED_JSON.getStatus().value(), response.status());
+    assertEquals(ErrorCode.MALFORMED_JSON.name(), response.error());
+    assertEquals("/test", response.path());
+  }
+
+  @Test
+  void testHandleHandlerMethodValidationException() {
+    HandlerMethodValidationException ex = Mockito.mock(HandlerMethodValidationException.class);
+    Mockito.when(ex.getReason()).thenReturn("Invalid parameter");
+
+    ApiError response = handler.handleHandlerMethodValidationException(ex, request).getBody();
+
+    assertEquals(ErrorCode.VALIDATION_ERROR.getStatus().value(), response.status());
+    assertEquals(ErrorCode.VALIDATION_ERROR.name(), response.error());
+    assert (response.message().contains("Invalid parameter"));
+    assertEquals("/test", response.path());
   }
 }
