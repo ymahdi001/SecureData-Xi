@@ -123,3 +123,13 @@ mvn checkstyle:check
 mvn spotbugs:check
 
 ```
+
+Pour lancer l’outil de couverture de tests:
+```bash
+mvn clean test 
+```
+
+pour voir le résultat, consultez:
+```bash
+target/site/index.html 
+```

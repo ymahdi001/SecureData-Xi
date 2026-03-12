@@ -11,6 +11,17 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.util.StringUtils;
 
+/**
+ * AdminInitializer is responsible for creating a default admin user when the application starts.
+ *
+ * <p>It reads the admin username and password from application properties: - admin.username -
+ * admin.password
+ *
+ * <p>If the properties are missing, the application will exit. If the UserRepository is empty, a
+ * default admin user will be created with the provided credentials.
+ *
+ * <p>This class is used mainly for initial setup in a fresh deployment.
+ */
 @Configuration
 public class AdminInitializer {
 

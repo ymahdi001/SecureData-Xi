@@ -1,7 +1,11 @@
 package fr.univ.pd2s.backend.config;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import fr.univ.pd2s.backend.model.User;
 import fr.univ.pd2s.backend.repository.UserRepository;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -81,5 +85,67 @@ class AdminInitializerTest {
     initializer.createDefaultAdmin(userRepository, passwordEncoder, context);
 
     Mockito.verify(userRepository, Mockito.never()).save(Mockito.any(User.class));
+  }
+
+  @Test
+  void testInitializeAdminBeanExecutesCreateDefaultAdmin() throws Exception {
+    ReflectionTestUtils.setField(initializer, "adminUsername", ADMIN_USERNAME);
+    ReflectionTestUtils.setField(initializer, "adminPassword", ADMIN_PASSWORD);
+
+    Mockito.when(userRepository.count()).thenReturn(DATABASE_EMPTY);
+    Mockito.when(passwordEncoder.encode(Mockito.anyString())).thenReturn(ENCODED_PASSWORD);
+
+    // Appel du CommandLineRunner
+    initializer.initializeAdmin(userRepository, passwordEncoder, context).run();
+
+    Mockito.verify(userRepository, Mockito.times(1)).save(Mockito.any(User.class));
+  }
+
+  @Test
+  void testAdminNotSetPrintsMessage() {
+    ReflectionTestUtils.setField(initializer, "adminUsername", EMPTY_STRING);
+    ReflectionTestUtils.setField(initializer, "adminPassword", EMPTY_STRING);
+
+    Mockito.when(userRepository.count()).thenReturn(DATABASE_NOT_EMPTY);
+
+    PrintStream originalOut = System.out;
+    ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+    System.setOut(new PrintStream(outContent));
+
+    try (MockedStatic<SpringApplication> mocked = Mockito.mockStatic(SpringApplication.class)) {
+      initializer.createDefaultAdmin(userRepository, passwordEncoder, context);
+      String output = outContent.toString();
+      assertTrue(output.contains("❌ Admin username or password not set"));
+    } finally {
+      System.setOut(originalOut);
+    }
+  }
+
+  @Test
+  void testAdminUsernameSetPasswordEmpty() {
+    ReflectionTestUtils.setField(initializer, "adminUsername", ADMIN_USERNAME);
+    ReflectionTestUtils.setField(initializer, "adminPassword", EMPTY_STRING);
+
+    Mockito.when(userRepository.count()).thenReturn(DATABASE_EMPTY);
+
+    try (MockedStatic<SpringApplication> mocked = Mockito.mockStatic(SpringApplication.class)) {
+      initializer.createDefaultAdmin(userRepository, passwordEncoder, context);
+      mocked.verify(() -> SpringApplication.exit(Mockito.eq(context), Mockito.any()));
+      Mockito.verify(userRepository, Mockito.never()).save(Mockito.any(User.class));
+    }
+  }
+
+  @Test
+  void testAdminUsernameEmptyPasswordSet() {
+    ReflectionTestUtils.setField(initializer, "adminUsername", EMPTY_STRING);
+    ReflectionTestUtils.setField(initializer, "adminPassword", ADMIN_PASSWORD);
+
+    Mockito.when(userRepository.count()).thenReturn(DATABASE_EMPTY);
+
+    try (MockedStatic<SpringApplication> mocked = Mockito.mockStatic(SpringApplication.class)) {
+      initializer.createDefaultAdmin(userRepository, passwordEncoder, context);
+      mocked.verify(() -> SpringApplication.exit(Mockito.eq(context), Mockito.any()));
+      Mockito.verify(userRepository, Mockito.never()).save(Mockito.any(User.class));
+    }
   }
 }

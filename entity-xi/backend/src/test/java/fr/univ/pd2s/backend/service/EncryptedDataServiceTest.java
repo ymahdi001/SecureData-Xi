@@ -411,6 +411,7 @@ class EncryptedDataServiceTest {
     assertEquals(0, stats.invalidCount());
   }
 
+  //  Test negative
   @Test
   void testEncrypt_ShouldThrowsException_WhenEncryptionFails() throws Exception {
     Map<String, String> attributes =
