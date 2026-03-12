@@ -114,4 +114,34 @@ class HashIndexConfigTest {
     // canEqual
     assertTrue(config.canEqual(config));
   }
+
+  @Test
+  void shouldTestEqualsDifferentValues() {
+
+    HashIndexConfig c1 = new HashIndexConfig();
+    HashIndexConfig c2 = new HashIndexConfig();
+
+    c1.setFields(List.of("a"));
+    c2.setFields(List.of("b"));
+
+    assertNotEquals(c1, c2);
+
+    c2.setFields(List.of("a"));
+    c1.setHashIndexes(List.of(List.of("x")));
+    c2.setHashIndexes(List.of(List.of("y")));
+
+    assertNotEquals(c1, c2);
+  }
+
+  @Test
+  void shouldTestHashCodeWithNulls() {
+
+    HashIndexConfig c1 = new HashIndexConfig();
+    HashIndexConfig c2 = new HashIndexConfig();
+
+    assertEquals(c1.hashCode(), c2.hashCode());
+
+    c1.setFields(List.of("a"));
+    assertNotEquals(c1.hashCode(), c2.hashCode());
+  }
 }
