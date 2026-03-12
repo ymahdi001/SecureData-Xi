@@ -185,6 +185,7 @@ class EncryptedDataServiceTest {
     verify(indexHashService).generateCompositeIndexes(attributes2);
   }
 
+  //  Test negative
   @Test
   void testEncrypt_ShouldThrowsException_WhenEncryptionFails() throws Exception {
     Map<String, String> attributes =
@@ -201,5 +202,132 @@ class EncryptedDataServiceTest {
         .thenThrow(new CryptoException("Encryption failed"));
     assertThrows(RuntimeException.class, () -> service.encryptAndStoreBatch(request));
     verifyNoInteractions(repository);
+  }
+
+  @Test
+  void testEncrypt_ShouldThrowsException_WhenKeyGenerationFails() throws Exception {
+    Map<String, String> attributes =
+        Map.of(
+            "firstname", "Alice",
+            "lastname", "Smith",
+            "email", "alice@example.com");
+
+    EncryptionBatchRequest request = new EncryptionBatchRequest(List.of(attributes), "TAG1");
+
+    // Simulate a key generation failure
+    when(symmetricCrypto.generateKey()).thenThrow(new CryptoException("Key generation failed"));
+
+    RuntimeException ex =
+        assertThrows(RuntimeException.class, () -> service.encryptAndStoreBatch(request));
+
+    assertEquals("Failed to encrypt payload", ex.getMessage());
+    verifyNoInteractions(repository); // Nothing is recorded
+  }
+
+  @Test
+  void testEncrypt_ShouldThrowsException_WhenMappingFails() throws Exception {
+    Map<String, String> attributes =
+        Map.of(
+            "firstname", "Alice",
+            "lastname", "Smith",
+            "email", "alice@example.com");
+
+    EncryptionBatchRequest request = new EncryptionBatchRequest(List.of(attributes), "TAG1");
+
+    when(mapper.toJson(attributes)).thenReturn("{\"firstname\":\"Alice\"}");
+    SymmetricKey aesKey = mock(SymmetricKey.class);
+    when(symmetricCrypto.generateKey()).thenReturn(aesKey);
+    when(symmetricCrypto.encrypt(any(), eq(aesKey)))
+        .thenReturn(new EncryptionResult("cipher", "ks", "iv"));
+
+    // Simulate an exception during mapping
+    when(mapper.toEncryptedData(any(), eq("TAG1"), any()))
+        .thenThrow(new RuntimeException("Mapping failed"));
+
+    RuntimeException ex =
+        assertThrows(RuntimeException.class, () -> service.encryptAndStoreBatch(request));
+
+    assertEquals("Failed to encrypt payload", ex.getMessage());
+    verifyNoInteractions(repository);
+  }
+
+  @Test
+  void encryptAndStoreBatch_ShouldHandleDuplicateDataProperly() throws Exception {
+    Map<String, String> attributes =
+        Map.of(
+            "firstname", "Alice",
+            "lastname", "Smith",
+            "email", "alice@example.com");
+
+    EncryptionBatchRequest request =
+        new EncryptionBatchRequest(List.of(attributes, attributes), "TAG1");
+
+    SymmetricKey aesKey = mock(SymmetricKey.class);
+    when(symmetricCrypto.generateKey()).thenReturn(aesKey);
+    when(symmetricCrypto.encrypt(any(), eq(aesKey)))
+        .thenReturn(new EncryptionResult("cipher1", "ks1", "iv1"))
+        .thenReturn(new EncryptionResult("cipher2", "ks2", "iv2")); // deuxième payload unique
+
+    Map<String, String> indexHash = Map.of("firstname_lastname", "hash1");
+    when(indexHashService.generateCompositeIndexes(attributes)).thenReturn(indexHash);
+    when(mapper.toJson(attributes)).thenReturn("{\"firstname\":\"Alice\"}");
+    when(mapper.toEncryptedData(any(), eq("TAG1"), eq(indexHash)))
+        .thenReturn(new EncryptedData())
+        .thenReturn(new EncryptedData());
+
+    service.encryptAndStoreBatch(request);
+
+    // Vérifier que save() est appelé deux fois
+    verify(repository, times(2)).save(any(EncryptedData.class));
+  }
+
+  @Test
+  void encryptAndStoreBatch_ShouldSaveEvenWhenNoIndexGenerated() throws Exception {
+    Map<String, String> attributes = Map.of("firstname", "Alice", "lastname", "Smith");
+    EncryptionBatchRequest request = new EncryptionBatchRequest(List.of(attributes), "TAG1");
+
+    SymmetricKey aesKey = mock(SymmetricKey.class);
+    when(symmetricCrypto.generateKey()).thenReturn(aesKey);
+    when(symmetricCrypto.encrypt(any(), eq(aesKey)))
+        .thenReturn(new EncryptionResult("cipher", "ks", "iv"));
+
+    // No index generated
+    when(indexHashService.generateCompositeIndexes(attributes)).thenReturn(Map.of());
+    when(mapper.toJson(attributes)).thenReturn("{\"firstname\":\"Alice\"}");
+    when(mapper.toEncryptedData(any(), eq("TAG1"), any())).thenReturn(new EncryptedData());
+
+    service.encryptAndStoreBatch(request);
+
+    // Verify that the data is still saved
+    verify(repository).save(any(EncryptedData.class));
+  }
+
+  @Test
+  void searchByIndex_ShouldReturnEmptyList_WhenNoMatchingIndex() {
+    // ---------- GIVEN ----------
+    EncryptedData ed1 = new EncryptedData();
+    ed1.setIndexHash(
+        Map.of(
+            "firstname_lastname", "hash1",
+            "email_city", "hash2"));
+
+    EncryptedData ed2 = new EncryptedData();
+    ed2.setIndexHash(
+        Map.of(
+            "firstname_lastname", "other",
+            "email_city", "zzz"));
+
+    // Mock repository to return these objects
+    when(repository.findAll()).thenReturn(List.of(ed1, ed2));
+
+    // Search with an index that doesn't exist in any object
+    Map<String, String> searchIndex = Map.of("firstname_lastname", "nonexistent");
+
+    // ---------- WHEN ----------
+    List<EncryptedData> results = service.searchByIndex(searchIndex);
+
+    // ---------- THEN ----------
+    // Expect an empty list because no object matches
+    assertEquals(0, results.size());
   }
 }
