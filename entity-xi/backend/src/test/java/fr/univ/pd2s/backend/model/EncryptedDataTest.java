@@ -35,7 +35,7 @@ class EncryptedDataTest {
     assertEquals(now, data.getCreatedAt());
     assertEquals(indexMap, data.getIndexHash());
 
-    // Vérifier que la Map retournée est immuable
+    // Verify that the returned Map is immutable
     assertThrows(
         UnsupportedOperationException.class, () -> data.getIndexHash().put("key2", "value2"));
   }
@@ -69,12 +69,46 @@ class EncryptedDataTest {
   void testNullIndexHashAndCreatedAt() {
     EncryptedData data = EncryptedData.builder().indexHash(null).createdAt(null).build();
 
-    // indexHash doit être vide, non null
+    // indexHash must be empty, not null
     assertNotNull(data.getIndexHash());
     assertTrue(data.getIndexHash().isEmpty());
 
-    // createdAt doit être initialisé à un instant proche de maintenant
+    // createdAt must be initialized at a time close to now
     assertNotNull(data.getCreatedAt());
     assertTrue(Instant.now().minusSeconds(5).isBefore(data.getCreatedAt()));
+  }
+
+  @Test
+  void testSetIndexHashNull() {
+    EncryptedData data = new EncryptedData();
+
+    data.setIndexHash(null);
+
+    assertNotNull(data.getIndexHash());
+    assertTrue(data.getIndexHash().isEmpty());
+  }
+
+  @Test
+  void testGetIndexHashWhenInternalNull() {
+    EncryptedData data = new EncryptedData();
+
+    data.setIndexHash(null);
+
+    Map<String, String> map = data.getIndexHash();
+
+    assertNotNull(map);
+    assertTrue(map.isEmpty());
+  }
+
+  @Test
+  void testSetIndexHashWithNull() {
+    EncryptedData data = new EncryptedData();
+
+    data.setIndexHash(null);
+
+    Map<String, String> result = data.getIndexHash();
+
+    assertNotNull(result);
+    assertTrue(result.isEmpty());
   }
 }
