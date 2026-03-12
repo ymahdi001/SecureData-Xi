@@ -4,11 +4,15 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import fr.univ.pd2s.backend.model.ApiError;
+import fr.univ.pd2s.common_auth.exception.InvalidTokenException;
+import fr.univ.pd2s.common_auth.exception.TokenExpiredException;
+import fr.univ.pd2s.common_auth.exception.UsernameAlreadyExistsException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 /**
  * Unit tests for GlobalExceptionHandler using Java records. Tests CryptoException, generic
@@ -79,6 +83,74 @@ class GlobalExceptionHandlerTest {
 
     assertEquals(CONFIG_ERROR_CODE, body.error());
     assertEquals("Configuration invalid", body.message());
+    assertEquals("/api/test", body.path());
+    assertNotNull(body.traceId());
+  }
+
+  @Test
+  void testHandleUsernameAlreadyExists() {
+    UsernameAlreadyExistsException ex =
+        new UsernameAlreadyExistsException("Username already exists");
+
+    ResponseEntity<ApiError> response =
+        exceptionHandler.handleUsernameAlreadyExists(ex, mockRequest);
+
+    assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+    ApiError body = response.getBody();
+    assertNotNull(body);
+
+    assertEquals("USERNAME_DUPLICATE", body.error());
+    assertEquals(ex.getMessage(), body.message());
+    assertEquals("/api/test", body.path());
+    assertNotNull(body.traceId());
+  }
+
+  @Test
+  void testHandleUserNotFound() {
+    UsernameNotFoundException ex = new UsernameNotFoundException("User not found");
+
+    ResponseEntity<ApiError> response = exceptionHandler.handleUserNotFound(ex, mockRequest);
+
+    assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+    ApiError body = response.getBody();
+    assertNotNull(body);
+
+    assertEquals("AUTH_ERROR", body.error());
+    assertEquals("Invalid username or password", body.message());
+    assertEquals("/api/test", body.path());
+    assertNotNull(body.traceId());
+  }
+
+  @Test
+  void testHandleInvalidTokenException() {
+    InvalidTokenException ex = new InvalidTokenException("Invalid token");
+
+    ResponseEntity<ApiError> response =
+        exceptionHandler.handleInvalidTokenException(ex, mockRequest);
+
+    assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+    ApiError body = response.getBody();
+    assertNotNull(body);
+
+    assertEquals("INVALID_TOKEN", body.error());
+    assertEquals("Token is invalid", body.message());
+    assertEquals("/api/test", body.path());
+    assertNotNull(body.traceId());
+  }
+
+  @Test
+  void testHandleTokenExpiredException() {
+    TokenExpiredException ex = new TokenExpiredException("Token expired");
+
+    ResponseEntity<ApiError> response =
+        exceptionHandler.handleTokenExpiredException(ex, mockRequest);
+
+    assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+    ApiError body = response.getBody();
+    assertNotNull(body);
+
+    assertEquals("EXPIRED_TOKEN", body.error());
+    assertEquals("Token has expired", body.message());
     assertEquals("/api/test", body.path());
     assertNotNull(body.traceId());
   }
