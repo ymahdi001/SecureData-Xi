@@ -25,8 +25,8 @@ import org.springframework.test.web.servlet.MockMvc;
 class SecurityConfigIntegrationTest {
 
   // -------------------- CONSTANTS --------------------
-  private static final String URL_LOGIN = "/auth/login";
-  private static final String URL_FETCH = "/fetch";
+  private static final String URL_LOGIN = ApiEndoints.LOGIN;
+  private static final String URL_FETCH = ApiEndoints.FETCH;
   private static final String URL_PRIVATE = "/private/resource";
 
   private static final String TEST_USERNAME = "test";
@@ -72,14 +72,26 @@ class SecurityConfigIntegrationTest {
 
   @Test
   void publicPostUrlsShouldBeAccessibleWithoutAuthentication() throws Exception {
-    // /auth/login
+    // JSON correspondant exactement à AuthenticationRequest
+    String loginJson = """
+        {"username":"test","password":"123456"}
+        """;
+
+    // Mock du service pour toujours renvoyer un JWT
+    Mockito.when(authenticationService.authenticate(Mockito.any()))
+        .thenReturn(new AuthenticationResponse("fake-jwt-token"));
+
+    // Test POST /api/auth/login
     mockMvc
-        .perform(post(URL_LOGIN).contentType("application/json").content(JSON_LOGIN_PAYLOAD))
+        .perform(post("/api/auth/login").contentType("application/json").content(loginJson))
         .andExpect(status().isOk());
 
-    // /fetch
+    // Test POST /fetch
     mockMvc
-        .perform(post(URL_FETCH).contentType("application/json").content(JSON_FETCH_PAYLOAD))
+        .perform(
+            post("/api/fetch")
+                .contentType("application/json")
+                .content("{\"hash1\":\"value1\",\"hash2\":\"value2\"}"))
         .andExpect(status().isOk());
   }
 
