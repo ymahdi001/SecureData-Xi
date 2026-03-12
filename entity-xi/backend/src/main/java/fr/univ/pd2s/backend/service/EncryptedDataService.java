@@ -4,6 +4,7 @@ import fr.univ.pd2s.backend.common.IndexHashService;
 import fr.univ.pd2s.backend.crypto.SymmetricCryptoService;
 import fr.univ.pd2s.backend.crypto.SymmetricKey;
 import fr.univ.pd2s.backend.mapper.EncryptionMapper;
+import fr.univ.pd2s.backend.model.DepositStatistics;
 import fr.univ.pd2s.backend.model.EncryptedData;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.model.EncryptionResult;
@@ -61,8 +62,13 @@ public class EncryptedDataService {
    * if two different requests with the same tag hold the same data.
    *
    * @param request batch of payloads to encrypt and store
+   * @return deposit statistics (valid count, invalid count, duration)
    */
-  public void encryptAndStoreBatch(EncryptionBatchRequest request) {
+  public DepositStatistics encryptAndStoreBatch(EncryptionBatchRequest request) {
+    long startTime = System.currentTimeMillis();
+    int validCount = 0;
+    int invalidCount = 0;
+
     for (Map<String, String> attributes :
         request.listNonEncryptedData().stream().distinct().toList()) {
       try {
@@ -76,11 +82,16 @@ public class EncryptedDataService {
             encryptionMapper.toEncryptedData(aesResult, request.tag(), indexHash);
 
         repository.save(encryptedData);
+        validCount++;
 
       } catch (Exception e) {
-        throw new RuntimeException("Failed to encrypt payload", e);
+        log.warn("Failed to encrypt/store payload: {}", e.getMessage());
+        invalidCount++;
       }
     }
+
+    long durationMs = System.currentTimeMillis() - startTime;
+    return new DepositStatistics(validCount, invalidCount, durationMs);
   }
 
   /**
