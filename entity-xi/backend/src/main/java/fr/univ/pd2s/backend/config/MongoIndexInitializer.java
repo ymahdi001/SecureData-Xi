@@ -24,6 +24,8 @@ public class MongoIndexInitializer implements ApplicationRunner {
   private final MongoTemplate mongoTemplate;
   private final List<List<String>> hashIndexes;
   private final HashFunction hashFunction;
+  public static final String FIELD_TAG = "tag";
+  public static final String FIELD_INDEX_HASH = "indexHash";
 
   public MongoIndexInitializer(
       MongoTemplate mongoTemplate, HashIndexConfig hashIndexConfig, HashFunction hashFunction) {
@@ -35,7 +37,7 @@ public class MongoIndexInitializer implements ApplicationRunner {
   @Override
   public void run(ApplicationArguments args) {
     IndexOperations indexOps = mongoTemplate.indexOps(EncryptedData.class);
-    indexOps.createIndex(new Index().on("tag", Sort.Direction.ASC));
+    indexOps.createIndex(new Index().on(FIELD_TAG, Sort.Direction.ASC));
 
     // Dynamic indexes on indexHash for each composite index defined in the config file.
     // Both the field name (key) and its value are hashed for anonymity; the MongoDB index
@@ -45,7 +47,9 @@ public class MongoIndexInitializer implements ApplicationRunner {
       String hashedKey = hashFunction.hash(plainKey);
 
       Index index =
-          new Index().on("indexHash." + hashedKey, Sort.Direction.ASC).named("idx_" + hashedKey);
+          new Index()
+              .on(FIELD_INDEX_HASH + "." + hashedKey, Sort.Direction.ASC)
+              .named("idx_" + hashedKey);
 
       indexOps.createIndex(index);
     }

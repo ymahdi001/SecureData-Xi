@@ -1,17 +1,14 @@
 package fr.univ.pd2s.backend.service;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import fr.univ.pd2s.backend.common.IndexHashService;
 import fr.univ.pd2s.backend.crypto.SymmetricCryptoService;
 import fr.univ.pd2s.backend.crypto.SymmetricKey;
 import fr.univ.pd2s.backend.mapper.EncryptionMapper;
+import fr.univ.pd2s.backend.model.DepositStatistics;
 import fr.univ.pd2s.backend.model.EncryptedData;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.model.EncryptionResult;
 import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -52,20 +49,31 @@ public class EncryptedDataService {
    * <p>Workflow:
    *
    * <ol>
+   *   <li>Remove duplicated data in request.
    *   <li>Generate hashed indexes from clear attributes.
-   *   <li>Convert attributes to JSON.
+   *   <li>Convert payload back to JSON.
    *   <li>Generate a new AES key.
    *   <li>Encrypt the JSON payload using AES-GCM.
    *   <li>Encrypt the AES key using RSA public key of entity R.
    *   <li>Map results to {@link EncryptedData} entity and persist.
    * </ol>
    *
+   * While duplicata are removed from the request, duplicated data may still end up in the database
+   * if two different requests with the same tag hold the same data.
+   *
    * @param request batch of payloads to encrypt and store
+   * @return deposit statistics (valid count, invalid count, duration)
    */
-  public void encryptAndStoreBatch(EncryptionBatchRequest request) {
-    for (Map<String, String> attributes : request.listNonEncryptedData()) {
+  public DepositStatistics encryptAndStoreBatch(EncryptionBatchRequest request) {
+    long startTime = System.currentTimeMillis();
+    int validCount = 0;
+    int invalidCount = 0;
+
+    for (Map<String, String> attributes :
+        request.listNonEncryptedData().stream().distinct().toList()) {
       try {
         Map<String, String> indexHash = indexHashService.generateCompositeIndexes(attributes);
+        if (indexHash.isEmpty()) continue;
         String payloadJson = encryptionMapper.toJson(attributes);
         SymmetricKey aesKey = symmetricCryptoService.generateKey();
         EncryptionResult aesResult = symmetricCryptoService.encrypt(payloadJson, aesKey);
@@ -74,47 +82,16 @@ public class EncryptedDataService {
             encryptionMapper.toEncryptedData(aesResult, request.tag(), indexHash);
 
         repository.save(encryptedData);
+        validCount++;
 
       } catch (Exception e) {
-        throw new RuntimeException("Failed to encrypt payload", e);
-      }
-    }
-  }
-
-  /**
-   * Reads a String of a JSON to extract all matching fields from a list of indexes. An index can be
-   * composed of multiple sub-indexes, in which case all corresponding fields are agregated in the
-   * result. If any sub-index doesn't have a corresponding field in the7 JSON entry file, the result
-   * will be null.
-   *
-   * @param jsonString The JSON string to parse for indexes
-   * @param indexes A collection of main indexes. Each main index is a collection of subindexes.
-   * @return A collection of String Key/Value pairs. The key is the original index, the value is the
-   *     matching field.
-   */
-  public Map<String, String> getIndexValuesFromJSON(
-      String jsonString, Iterable<? extends Iterable<String>> indexes) {
-    Map<String, String> indexesMap = new HashMap<>();
-
-    JsonObject jsonObject = JsonParser.parseString(jsonString).getAsJsonObject();
-
-    for (Iterable<String> mainIndex : indexes) {
-      for (String subIndex : mainIndex) {
-        JsonElement matchInJson = jsonObject.get(subIndex);
-
-        if (indexesMap.containsKey(subIndex)) continue;
-
-        if (matchInJson != null) {
-          if (matchInJson.isJsonPrimitive() && matchInJson.getAsJsonPrimitive().isString()) {
-            indexesMap.put(subIndex, matchInJson.getAsJsonPrimitive().getAsString());
-          } else {
-            indexesMap.put(subIndex, matchInJson.toString());
-          }
-        }
+        log.warn("Failed to encrypt/store payload: {}", e.getMessage());
+        invalidCount++;
       }
     }
 
-    return indexesMap;
+    long durationMs = System.currentTimeMillis() - startTime;
+    return new DepositStatistics(validCount, invalidCount, durationMs);
   }
 
   /**
@@ -127,9 +104,7 @@ public class EncryptedDataService {
    * @return list of matching encrypted data records
    */
   public List<EncryptedData> searchByIndex(Map<String, String> indexHash) {
-    return repository.findAll().stream()
-        .filter(ed -> ed.getIndexHash().entrySet().containsAll(indexHash.entrySet()))
-        .toList();
+    return repository.searchByHashedIndexes(indexHash);
   }
 
   /**
@@ -149,5 +124,22 @@ public class EncryptedDataService {
 
     log.info("Successfully deleted {} document(s) with tag: {}", deletedCount, tag);
     return deletedCount;
+  }
+
+  /**
+   * Retrieves a list of all unique tags currently stored in the database. This can be useful for
+   * administrative purposes, allowing users to see which tags are in use and manage them
+   * accordingly.
+   *
+   * @return a list of unique tags
+   */
+  public List<String> getDistinctTags() {
+    try {
+      List<String> tags = repository.findDistinctTags();
+      return tags != null ? tags : List.of();
+    } catch (Exception e) {
+      log.error("Failed to fetch distinct tags from database. Reason: {}", e.getMessage());
+      return List.of();
+    }
   }
 }

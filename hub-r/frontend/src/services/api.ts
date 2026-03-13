@@ -50,7 +50,7 @@ export const api = () => {
      * @returns A promise that resolves to the parsed JSON data from the response.
      */
     const post = async <T>(endpoint: string, body: unknown): Promise<T> => {
-        const response = await fetch(`/hubr${endpoint}`, {
+        const response = await fetch(`${API_URL}${endpoint}`, {
             method: 'POST',
             headers,
             body: JSON.stringify(body),

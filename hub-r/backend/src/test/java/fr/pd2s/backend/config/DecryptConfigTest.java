@@ -4,13 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import fr.pd2s.backend.exception.ConfigurationException;
 import java.security.PrivateKey;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.util.ReflectionTestUtils;
 
-@SpringBootTest
+@SpringBootTest(classes = DecryptConfig.class)
 class DecryptConfigTest {
 
   @Autowired private PrivateKey privateKey;
@@ -39,7 +40,7 @@ class DecryptConfigTest {
     ReflectionTestUtils.setField(config, "privateKeyBase64", null);
     assertNotNull(
         assertThrows(
-            NullPointerException.class,
+            ConfigurationException.class,
             () -> {
               config.privateKey();
             }));

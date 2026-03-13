@@ -275,6 +275,30 @@ public class GlobalExceptionHandler {
                 traceId));
   }
 
+  @ExceptionHandler(ConfigurationException.class)
+  public ResponseEntity<ApiError> handleConfigurationException(
+      ConfigurationException ex, HttpServletRequest request) {
+
+    String traceId = generateTraceId();
+
+    log.error(
+        "CONFIG_ERROR [{} {}] traceId={}: {}",
+        request.getMethod(),
+        request.getRequestURI(),
+        traceId,
+        ex.getMessage(),
+        ex);
+
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .body(
+            buildApiError(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "CONFIG_ERROR",
+                ex.getMessage(),
+                request.getRequestURI(),
+                traceId));
+  }
+
   // Helper: Build uniform API error response
   private ApiError buildApiError(
       HttpStatus status, String code, String message, String path, String traceId) {

@@ -73,4 +73,22 @@ class DynamicXiProviderTest {
 
     assertTrue(urls.isEmpty());
   }
+
+  @Test
+  void shouldKeepPreviousCacheWhenFileBecomesCorruptedDuringUpdate() throws Exception {
+    Files.writeString(tempFile.toPath(), "[\"http://ip-x1\", \"http://ip-x2\"]");
+
+    List<String> initialUrls = dynamicXiProvider.getXiListUrls();
+    assertEquals(2, initialUrls.size(), "Must load both existing xi");
+
+    Thread.sleep(10);
+    Files.writeString(tempFile.toPath(), "[\"http://ip-x1\", \"http://ip-x2\", missing-quotes]");
+    tempFile.setLastModified(System.currentTimeMillis() + 2000);
+
+    List<String> urlsAfterBadUpdate = dynamicXiProvider.getXiListUrls();
+
+    assertEquals(2, urlsAfterBadUpdate.size(), "The service must retain the previous valid cache.");
+    assertTrue(urlsAfterBadUpdate.contains("http://ip-x1"));
+    assertTrue(urlsAfterBadUpdate.contains("http://ip-x2"));
+  }
 }

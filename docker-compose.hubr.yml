@@ -1,0 +1,59 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: pd2s-hubr-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    command: mongod --quiet --logpath /dev/null
+    environment:
+      - LOGGING_LEVEL_ORG_MONGODB_DRIVER=WARN
+    volumes:
+      - mongo-data-hubr:/data/db
+    healthcheck:
+      test: echo "ping" | mongosh localhost:27017/test --quiet
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  hub-r:
+    image: maven:3.9.9-eclipse-temurin-21
+    container_name: pd2s-hubr-backend-standalone
+    working_dir: /workspace
+    command: >
+      sh -c "mvn -f /shared-authentication/pom.xml install -DskipTests -Dspotbugs.skip=true -Dcheckstyle.skip=true && 
+             mvn -f /shared-hashing/pom.xml install -DskipTests -Dspotbugs.skip=true -Dcheckstyle.skip=true && 
+             mvn -Dmaven.test.skip=true -Dproject.build.directory=target-hubr spring-boot:run"
+    environment:
+      SERVER_PORT: 8080
+      XI_NODES_CONFIG_FILE: /workspace/src/main/resources/xi-list.json
+      SPRING_MONGODB_URI: mongodb://mongo:27017/pd2s_hubr
+    volumes:
+      - ./hub-r/backend:/workspace
+      - ./shared-hashing:/shared-hashing
+      - ./shared-authentication:/shared-authentication
+      - maven-cache-hubr:/root/.m2
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  hub-r-front:
+    image: node:20-alpine
+    container_name: pd2s-hubr-front-standalone
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host --port 5173"
+    environment:
+      - BACKEND_URL=http://hub-r:8080
+    volumes:
+      - ./hub-r/frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - hub-r
+
+volumes:
+  mongo-data-hubr:
+  maven-cache-hubr:

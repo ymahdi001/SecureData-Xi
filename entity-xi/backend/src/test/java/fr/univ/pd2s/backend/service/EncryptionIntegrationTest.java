@@ -28,15 +28,21 @@ public class EncryptionIntegrationTest {
   @Test
   void test_shouldEncryptAndStoreData() {
     String sensitiveData = "This is a sensitive Data";
-    Map<String, String> attributes =
+    Map<String, String> attributes1 =
         Map.of(
             "firstname", "test",
             "lastname", "tester",
             "email", "test@example.com",
             "rib", sensitiveData);
+    Map<String, String> attributes2 =
+        Map.of(
+            "firstname", "test2",
+            "lastname", "tester2",
+            "email", "test@example.com",
+            "rib", sensitiveData);
 
     encryptedDataService.encryptAndStoreBatch(
-        new EncryptionBatchRequest(List.of(attributes, attributes), "TAG1"));
+        new EncryptionBatchRequest(List.of(attributes1, attributes2), "TAG1"));
 
     ArgumentCaptor<EncryptedData> encryptedDataCaptor =
         ArgumentCaptor.forClass(EncryptedData.class);

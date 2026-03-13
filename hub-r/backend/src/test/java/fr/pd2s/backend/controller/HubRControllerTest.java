@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.pd2s.backend.audit.AuditLogger;
+import fr.pd2s.backend.config.ApiEndpoints;
 import fr.pd2s.backend.hashing.IndexHashService;
 import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
@@ -25,10 +27,12 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ExtendWith(MockitoExtension.class)
+@ActiveProfiles("test")
 class HubRControllerTest {
 
   private MockMvc mockMvc;
@@ -37,6 +41,7 @@ class HubRControllerTest {
   @Mock private IndexHashService indexHashService;
   @Mock private BroadcastService broadcastService;
   @Mock private DecryptionService decryptionService;
+  @Mock private AuditLogger auditLogger;
 
   @InjectMocks private HubRController hubRController;
 
@@ -66,7 +71,7 @@ class HubRControllerTest {
 
     mockMvc
         .perform(
-            post("/hubr/search")
+            post(ApiEndpoints.SEARCH)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(clearTextQuery)))
         .andExpect(status().isOk())
@@ -90,7 +95,7 @@ class HubRControllerTest {
 
     mockMvc
         .perform(
-            post("/hubr/search")
+            post(ApiEndpoints.SEARCH)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(clearTextQuery)))
         .andExpect(status().isOk())
@@ -101,10 +106,44 @@ class HubRControllerTest {
   @Test
   void shouldReturnBadRequestWhenRequestBodyIsMissing() throws Exception {
     mockMvc
-        .perform(post("/hubr/search").contentType(MediaType.APPLICATION_JSON))
+        .perform(post(ApiEndpoints.SEARCH).contentType(MediaType.APPLICATION_JSON))
         .andExpect(status().isBadRequest());
 
     then(indexHashService).should(never()).generateCompositeIndexes(any());
+    then(broadcastService).should(never()).fetchFromAllXiNodes(any());
+    then(decryptionService).should(never()).decrypt(any());
+  }
+
+  @Test
+  void shouldReturnBadRequestWhenSearchQueryIsEmpty() throws Exception {
+    Map<String, String> emptyQuery = Collections.emptyMap();
+    mockMvc
+        .perform(
+            post(ApiEndpoints.SEARCH)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(emptyQuery)))
+        .andExpect(status().isBadRequest());
+
+    then(indexHashService).should(never()).generateCompositeIndexes(any());
+    then(broadcastService).should(never()).fetchFromAllXiNodes(any());
+    then(decryptionService).should(never()).decrypt(any());
+  }
+
+  @Test
+  void shouldReturnBadRequestWhenHashedIndexesAreEmpty() throws Exception {
+    Map<String, String> queryAttributes = Map.of("unknown", "value");
+
+    given(indexHashService.generateCompositeIndexes(queryAttributes))
+        .willReturn(java.util.Collections.emptyMap());
+
+    mockMvc
+        .perform(
+            post(ApiEndpoints.SEARCH)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(queryAttributes)))
+        .andExpect(status().isBadRequest())
+        .andExpect(status().reason("Invalid or unsupported query attributes"));
+
     then(broadcastService).should(never()).fetchFromAllXiNodes(any());
     then(decryptionService).should(never()).decrypt(any());
   }
