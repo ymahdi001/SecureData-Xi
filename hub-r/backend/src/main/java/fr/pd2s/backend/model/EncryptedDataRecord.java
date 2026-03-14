@@ -1,7 +1,5 @@
 package fr.pd2s.backend.model;
 
-import java.time.Instant;
-import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,7 +9,7 @@ import lombok.NoArgsConstructor;
  * Represents an encrypted data record stored in Xi nodes.
  *
  * <p>This object is received by Hub R to perform decryption. Contains AES-encrypted payload,
- * RSA-encrypted AES key, IV, tag, and index hash.
+ * RSA-encrypted AES key, IV, tag, data origin, and index hash.
  */
 @Data
 @Builder
@@ -25,8 +23,8 @@ public class EncryptedDataRecord {
   /** Tag from the batch used for grouping */
   private String tag;
 
-  /** Composite hash indexes for querying */
-  private Map<String, String> indexHash;
+  /** The domain name or IP of the Xi the data is from */
+  private String origin;
 
   /** AES-encrypted payload (Base64) */
   private String encryptedPayload;
@@ -39,7 +37,4 @@ public class EncryptedDataRecord {
 
   /** SHA-256 checksum of the encrypted payload for data integrity verification */
   private String checksum;
-
-  /** Timestamp when the record was created */
-  private Instant createdAt;
 }
