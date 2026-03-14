@@ -23,7 +23,6 @@ public class JwtUserAdapter implements fr.univ.pd2s.common_auth.model.JwtUser {
 
   @Override
   public String[] getRoles() {
-    // user has no roles, so we return an empty array.
-    return new String[0];
+    return user.getRole() != null ? new String[] {user.getRole().name()} : new String[0];
   }
 }
