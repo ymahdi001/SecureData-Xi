@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import fr.univ.pd2s.backend.model.DepositStatistics;
 import fr.univ.pd2s.backend.model.EncryptedData;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
@@ -53,6 +54,9 @@ class EncryptedDataControllerTest {
                     "email", "test.tester@example.com")),
             "TAG1");
 
+    when(encryptionService.encryptAndStoreBatch(any(EncryptionBatchRequest.class)))
+        .thenReturn(new DepositStatistics(1, 0, 100L));
+
     mockMvc
         .perform(
             post(DEPOSIT_URL)
@@ -73,6 +77,9 @@ class EncryptedDataControllerTest {
             "TAG1");
 
     String requestJson = objectMapper.writeValueAsString(request);
+
+    when(encryptionService.encryptAndStoreBatch(any(EncryptionBatchRequest.class)))
+        .thenReturn(new DepositStatistics(1, 0, 150L));
 
     mockMvc
         .perform(post(DEPOSIT_URL).contentType(CONTENT_TYPE_JSON).content(requestJson))

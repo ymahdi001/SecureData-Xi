@@ -32,6 +32,7 @@ public class User implements UserDetails {
 
   private String username;
   private String password;
+  public static final String FIELD_USERNAME = "username";
 
   @Transient private String plainPassword;
 

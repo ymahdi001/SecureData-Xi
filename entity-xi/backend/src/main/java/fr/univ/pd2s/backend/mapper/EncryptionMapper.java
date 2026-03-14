@@ -1,5 +1,6 @@
 package fr.univ.pd2s.backend.mapper;
 
+import fr.univ.pd2s.backend.common.DataChecksumService;
 import fr.univ.pd2s.backend.model.EncryptedData;
 import fr.univ.pd2s.backend.model.EncryptionResult;
 import java.time.Instant;
@@ -19,6 +20,7 @@ import tools.jackson.databind.ObjectMapper;
 // Safe here since Spring injects a singleton and it is not modified.
 public class EncryptionMapper {
   private final ObjectMapper objectMapper;
+  private final DataChecksumService checksumService;
 
   /**
    * Convert a list of attribute maps to list of json string
@@ -54,6 +56,9 @@ public class EncryptionMapper {
   public EncryptedData toEncryptedData(
       EncryptionResult result, String tag, Map<String, String> indexHash) {
 
+    // Calculate checksum of the encrypted payload for data integrity verification
+    String checksum = checksumService.calculateChecksum(result.encryptedPayload());
+
     return EncryptedData.builder()
         .indexHash(indexHash)
         .tag(tag)
@@ -61,6 +66,7 @@ public class EncryptionMapper {
         .encryptedKs(result.encryptedKs())
         .encryptedPayload(result.encryptedPayload())
         .iv(result.iv())
+        .checksum(checksum)
         .build();
   }
 }

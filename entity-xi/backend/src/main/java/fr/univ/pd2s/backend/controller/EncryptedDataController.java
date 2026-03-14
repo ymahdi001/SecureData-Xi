@@ -1,10 +1,13 @@
 package fr.univ.pd2s.backend.controller;
 
+import fr.univ.pd2s.backend.audit.AuditLogger;
 import fr.univ.pd2s.backend.config.ApiEndoints;
 import fr.univ.pd2s.backend.model.DeletionResponse;
+import fr.univ.pd2s.backend.model.DepositStatistics;
 import fr.univ.pd2s.backend.model.EncryptedData;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.service.EncryptedDataService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
@@ -13,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.logging.log4j.internal.annotation.SuppressFBWarnings;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,6 +40,8 @@ public class EncryptedDataController {
   /** Service responsible for encrypting and storing data. */
   private final EncryptedDataService encryptionService;
 
+  private final AuditLogger auditLogger;
+
   /**
    * Encrypts a batch of payloads and stores them securely.
    *
@@ -47,8 +53,15 @@ public class EncryptedDataController {
    * @return HTTP 202 Accepted if the batch is successfully received for processing
    */
   @PostMapping(ApiEndoints.DEPOSIT)
-  public ResponseEntity<Void> encryptBatch(@Valid @RequestBody EncryptionBatchRequest request) {
-    encryptionService.encryptAndStoreBatch(request);
+  public ResponseEntity<Void> encryptBatch(
+      @Valid @RequestBody EncryptionBatchRequest request, Authentication auth) {
+    DepositStatistics stats = encryptionService.encryptAndStoreBatch(request);
+    auditLogger.logDeposit(
+        resolveUsername(auth),
+        request.tag(),
+        stats.validCount(),
+        stats.invalidCount(),
+        stats.durationMs());
     return ResponseEntity.status(HttpStatus.ACCEPTED).build();
   }
 
@@ -60,8 +73,10 @@ public class EncryptedDataController {
    * @return Réponse de confirmation de suppression
    */
   @DeleteMapping(ApiEndoints.DELETE_BY_TAG)
-  public ResponseEntity<DeletionResponse> deleteDataByTag(@PathVariable @NotBlank String tag) {
+  public ResponseEntity<DeletionResponse> deleteDataByTag(
+      @PathVariable @NotBlank String tag, Authentication auth) {
     long deletedCount = encryptionService.deleteByTag(tag);
+    auditLogger.logDeletion(resolveUsername(auth), tag, deletedCount);
 
     if (deletedCount > 0) {
       DeletionResponse response =
@@ -93,11 +108,12 @@ public class EncryptedDataController {
    */
   @PostMapping(ApiEndoints.FETCH)
   public ResponseEntity<List<EncryptedData>> fetchByMultipleHashes(
-      @RequestBody Map<String, String> indexHashes) {
+      @RequestBody Map<String, String> indexHashes, HttpServletRequest httpRequest) {
     if (indexHashes == null || indexHashes.isEmpty()) {
       return ResponseEntity.badRequest().build();
     }
 
+    auditLogger.logFetch(httpRequest.getRemoteAddr(), httpRequest.getRequestURI(), indexHashes);
     List<EncryptedData> foundRecords = encryptionService.searchByIndex(indexHashes);
     return ResponseEntity.ok(foundRecords);
   }
@@ -112,5 +128,9 @@ public class EncryptedDataController {
   public ResponseEntity<List<String>> getDistinctTags() {
     List<String> tags = encryptionService.getDistinctTags();
     return ResponseEntity.ok(tags);
+  }
+
+  private static String resolveUsername(Authentication auth) {
+    return (auth != null && auth.isAuthenticated()) ? auth.getName() : "anonymous";
   }
 }

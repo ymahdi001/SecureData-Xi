@@ -1,11 +1,13 @@
 package fr.pd2s.backend.controller;
 
+import fr.pd2s.backend.audit.AuditLogger;
 import fr.pd2s.backend.config.ApiEndpoints;
 import fr.pd2s.backend.hashing.IndexHashService;
 import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
 import fr.pd2s.backend.service.BroadcastService;
 import fr.pd2s.backend.service.DecryptionService;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +37,9 @@ public class HubRController {
   /** Service to broadcast to all xi */
   private final BroadcastService broadcastService;
 
+  /** Service to log search and deposit operations for auditing purposes */
+  private final AuditLogger auditLogger;
+
   /**
    * Searches encrypted data stored on Xi nodes.
    *
@@ -46,7 +51,9 @@ public class HubRController {
    * @return list of decrypted payloads matching the query
    */
   @PostMapping(ApiEndpoints.SEARCH)
-  public List<DecryptedDataResponse> search(@RequestBody Map<String, String> queryAttributes) {
+  public List<DecryptedDataResponse> search(
+      @RequestBody Map<String, String> queryAttributes, HttpServletRequest httpRequest)
+      throws Exception {
 
     if (queryAttributes == null || queryAttributes.isEmpty()) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The search query cannot be empty");
@@ -59,6 +66,10 @@ public class HubRController {
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Invalid or unsupported query attributes");
     }
+
+    // log the search request with metadata
+    auditLogger.logSearchRequest(
+        httpRequest.getRemoteAddr(), httpRequest.getRequestURI(), indexHashes);
 
     List<EncryptedDataRecord> allEncryptedRecords =
         broadcastService.fetchFromAllXiNodes(indexHashes);

@@ -22,7 +22,7 @@ public class HashIndexConfig implements fr.pd2s.shared.hashing.HashIndexProvider
 
   // Override getter/setter to avoid EI_EXPOSE_REP
   public List<String> getFields() {
-    return List.copyOf(fields);
+    return fields == null ? List.of() : List.copyOf(fields);
   }
 
   public void setFields(List<String> fields) {
@@ -30,6 +30,7 @@ public class HashIndexConfig implements fr.pd2s.shared.hashing.HashIndexProvider
   }
 
   public List<List<String>> getHashIndexes() {
+    if (hashIndexes == null) return List.of();
     List<List<String>> copy = new ArrayList<>();
     for (List<String> sublist : hashIndexes) {
       copy.add(List.copyOf(sublist));

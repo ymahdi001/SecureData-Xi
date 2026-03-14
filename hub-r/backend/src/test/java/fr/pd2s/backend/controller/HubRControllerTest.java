@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.pd2s.backend.audit.AuditLogger;
 import fr.pd2s.backend.config.ApiEndpoints;
 import fr.pd2s.backend.hashing.IndexHashService;
 import fr.pd2s.backend.model.DecryptedDataResponse;
@@ -40,6 +41,7 @@ class HubRControllerTest {
   @Mock private IndexHashService indexHashService;
   @Mock private BroadcastService broadcastService;
   @Mock private DecryptionService decryptionService;
+  @Mock private AuditLogger auditLogger;
 
   @InjectMocks private HubRController hubRController;
 

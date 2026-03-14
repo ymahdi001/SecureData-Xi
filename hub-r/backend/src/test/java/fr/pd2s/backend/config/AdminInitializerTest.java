@@ -101,4 +101,19 @@ class AdminInitializerTest {
 
     Mockito.verify(userRepository, Mockito.never()).save(Mockito.any(User.class));
   }
+
+  @Test
+  void testInitializeAdminBeanExecution() throws Exception {
+    // This test covers the CommandLineRunner lambda
+    ReflectionTestUtils.setField(initializer, "adminUsername", ADMIN_USERNAME);
+    ReflectionTestUtils.setField(initializer, "adminPassword", ADMIN_PASSWORD);
+
+    Mockito.when(userRepository.count()).thenReturn(DATABASE_EMPTY);
+    Mockito.when(passwordEncoder.encode(Mockito.anyString())).thenReturn(ENCODED_PASSWORD);
+
+    // Execute the lambda returned by initializeAdmin()
+    initializer.initializeAdmin(userRepository, passwordEncoder, context).run();
+
+    Mockito.verify(userRepository, Mockito.times(1)).save(Mockito.any(User.class));
+  }
 }

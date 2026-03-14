@@ -1,7 +1,7 @@
 package fr.univ.pd2s.backend.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -17,6 +17,7 @@ import fr.univ.pd2s.backend.crypto.SymmetricCryptoService;
 import fr.univ.pd2s.backend.crypto.SymmetricKey;
 import fr.univ.pd2s.backend.exception.CryptoException;
 import fr.univ.pd2s.backend.mapper.EncryptionMapper;
+import fr.univ.pd2s.backend.model.DepositStatistics;
 import fr.univ.pd2s.backend.model.EncryptedData;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.model.EncryptionResult;
@@ -83,7 +84,7 @@ class EncryptedDataServiceTest {
     when(mapper.toEncryptedData(any(), eq("TAG1"), eq(indexHash))).thenReturn(encryptedData);
 
     // ---------- WHEN ----------
-    service.encryptAndStoreBatch(request);
+    DepositStatistics stats = service.encryptAndStoreBatch(request);
 
     // ---------- THEN ----------
     ArgumentCaptor<EncryptedData> captor = ArgumentCaptor.forClass(EncryptedData.class);
@@ -91,6 +92,10 @@ class EncryptedDataServiceTest {
     verify(repository).save(captor.capture());
 
     assertNotNull(captor.getValue());
+    assertNotNull(stats);
+    assertEquals(1, stats.validCount());
+    assertEquals(0, stats.invalidCount());
+    assertNotNull(stats.durationMs());
 
     verify(symmetricCrypto).generateKey();
     verify(symmetricCrypto).encrypt(eq(expectedJson), eq(aesKey));
@@ -390,7 +395,7 @@ class EncryptedDataServiceTest {
     when(mapper.toEncryptedData(any(), eq("TAG1"), eq(indexHash2))).thenReturn(encryptedData2);
 
     // ---------- WHEN ----------
-    service.encryptAndStoreBatch(request);
+    DepositStatistics stats = service.encryptAndStoreBatch(request);
 
     // ---------- THEN ----------
 
@@ -400,8 +405,13 @@ class EncryptedDataServiceTest {
     verify(symmetricCrypto, times(2)).encrypt(any(), eq(aesKey));
     verify(indexHashService).generateCompositeIndexes(attributes1);
     verify(indexHashService).generateCompositeIndexes(attributes2);
+
+    assertNotNull(stats);
+    assertEquals(2, stats.validCount());
+    assertEquals(0, stats.invalidCount());
   }
 
+  //  Test negative
   @Test
   void testEncrypt_ShouldThrowsException_WhenEncryptionFails() throws Exception {
     Map<String, String> attributes =
@@ -422,7 +432,12 @@ class EncryptedDataServiceTest {
     when(symmetricCrypto.generateKey()).thenReturn(mock(SymmetricKey.class));
     when(symmetricCrypto.encrypt(any(), any(SymmetricKey.class)))
         .thenThrow(new CryptoException("Encryption failed"));
-    assertThrows(RuntimeException.class, () -> service.encryptAndStoreBatch(request));
+
+    DepositStatistics stats = service.encryptAndStoreBatch(request);
+
+    // Should have 1 invalid record (exception was caught)
+    assertEquals(0, stats.validCount());
+    assertEquals(1, stats.invalidCount());
     verifyNoInteractions(repository);
   }
 
