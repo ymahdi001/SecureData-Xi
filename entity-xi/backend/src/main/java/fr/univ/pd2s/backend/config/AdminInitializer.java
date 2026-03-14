@@ -2,6 +2,7 @@ package fr.univ.pd2s.backend.config;
 
 import fr.univ.pd2s.backend.model.User;
 import fr.univ.pd2s.backend.repository.UserRepository;
+import fr.univ.pd2s.backend.utils.Role;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -39,9 +40,9 @@ public class AdminInitializer {
           User.builder()
               .username(adminUsername)
               .password(passwordEncoder.encode(adminPassword))
+              .role(Role.ADMIN)
               .build();
       userRepository.save(admin);
-      System.out.println("✅ Default admin created: ");
     }
   }
 }
