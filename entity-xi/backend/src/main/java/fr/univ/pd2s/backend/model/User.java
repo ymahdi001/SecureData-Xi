@@ -1,5 +1,6 @@
 package fr.univ.pd2s.backend.model;
 
+import fr.univ.pd2s.backend.utils.Role;
 import java.util.Collection;
 import java.util.Collections;
 import lombok.AllArgsConstructor;
@@ -16,8 +17,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 /**
  * Represents a user in the system.
  *
- * <p>This class implements {@link UserDetails} to integrate with Spring Security. No roles are
- * used; all users are treated equally. Passwords are stored hashed.
+ * <p>This class implements {@link UserDetails} to integrate with Spring Security. Passwords are
+ * stored hashed.
  */
 @Setter
 @Getter
@@ -34,16 +35,16 @@ public class User implements UserDetails {
 
   @Transient private String plainPassword;
 
+  @Builder.Default private Role role = Role.USER;
+
   /**
    * Returns the authorities granted to the user.
    *
-   * <p>Since no roles are used in this project, this returns an empty collection.
-   *
-   * @return empty collection of authorities
+   * @return a collection of granted authorities
    */
   @Override
   public Collection<? extends GrantedAuthority> getAuthorities() {
-    return Collections.emptyList();
+    return Collections.singletonList(() -> "ROLE_" + role.name());
   }
 
   @Override
