@@ -262,13 +262,13 @@ class BroadcastServiceTest {
       EncryptedDataRecord.builder().id("1").tag("tag1").build()
     };
     EncryptedDataRecord[] responseNode2 = {
-      EncryptedDataRecord.builder().id("1").tag("tag1").build(),
-      EncryptedDataRecord.builder().id("1").tag("tag2").build()
+      EncryptedDataRecord.builder().id("2").tag("tag1").build(),
+      EncryptedDataRecord.builder().id("3").tag("tag2").build()
     };
     EncryptedDataRecord[] responseNode3 = {};
     EncryptedDataRecord[] responseNode4 = {
-      EncryptedDataRecord.builder().id("1").tag("tag5").build(),
-      EncryptedDataRecord.builder().id("1").tag("tag2").build()
+      EncryptedDataRecord.builder().id("5").tag("tag5").build(),
+      EncryptedDataRecord.builder().id("6").tag("tag2").build()
     };
 
     when(dynamicXiProvider.getXiListUrls())

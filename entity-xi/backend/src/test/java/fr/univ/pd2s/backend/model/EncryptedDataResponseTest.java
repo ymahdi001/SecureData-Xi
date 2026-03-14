@@ -8,12 +8,13 @@ class EncryptedDataResponseTest {
 
   @Test
   void testConstructorAndGetters() {
+    String id = "id1";
     String payload = "encryptedPayload";
     String ks = "encryptedKs";
     String iv = "iv123";
     String tag = "tag123";
 
-    EncryptedDataResponse response = new EncryptedDataResponse(payload, ks, iv, tag);
+    EncryptedDataResponse response = new EncryptedDataResponse(id, payload, ks, iv, tag);
 
     assertEquals(payload, response.encryptedPayload());
     assertEquals(ks, response.encryptedKs());
