@@ -2,6 +2,7 @@ package fr.univ.pd2s.backend.config;
 
 import fr.univ.pd2s.backend.model.User;
 import fr.univ.pd2s.backend.repository.UserRepository;
+import fr.univ.pd2s.backend.utils.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -65,7 +66,13 @@ class AdminInitializerTest {
 
     initializer.createDefaultAdmin(userRepository, passwordEncoder, context);
 
-    Mockito.verify(userRepository, Mockito.times(1)).save(Mockito.any(User.class));
+    Mockito.verify(userRepository, Mockito.times(1))
+        .save(
+            Mockito.argThat(
+                user ->
+                    user.getUsername().equals(ADMIN_USERNAME)
+                        && user.getPassword().equals(ENCODED_PASSWORD)
+                        && user.getRole() == Role.ADMIN));
   }
 
   // ------------------------------
@@ -77,6 +84,18 @@ class AdminInitializerTest {
     ReflectionTestUtils.setField(initializer, "adminPassword", ADMIN_PASSWORD);
 
     Mockito.when(userRepository.count()).thenReturn(DATABASE_NOT_EMPTY);
+
+    initializer.createDefaultAdmin(userRepository, passwordEncoder, context);
+
+    Mockito.verify(userRepository, Mockito.never()).save(Mockito.any(User.class));
+  }
+
+  @Test
+  void testAdminNotCreatedwithNullCredentials() {
+    ReflectionTestUtils.setField(initializer, "adminUsername", null);
+    ReflectionTestUtils.setField(initializer, "adminPassword", null);
+
+    Mockito.when(userRepository.count()).thenReturn(DATABASE_EMPTY);
 
     initializer.createDefaultAdmin(userRepository, passwordEncoder, context);
 
