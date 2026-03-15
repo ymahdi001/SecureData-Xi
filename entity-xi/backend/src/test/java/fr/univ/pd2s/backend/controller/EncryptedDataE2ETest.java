@@ -168,6 +168,9 @@ public class EncryptedDataE2ETest {
   }
 
   @Test
+  @WithMockUser(
+      username = "user",
+      roles = {"USER"})
   void test_Fetch_ShouldNotReturnPlaintextSensitiveContent() throws Exception {
     String sensitiveData = "RIB-SECRET-123456789";
     Map<String, String> attributes =
@@ -181,7 +184,7 @@ public class EncryptedDataE2ETest {
 
     mockMvc
         .perform(
-            post("/deposit")
+            post("/api/deposit")
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(request)))
         .andExpect(status().isAccepted());
@@ -194,7 +197,7 @@ public class EncryptedDataE2ETest {
     MvcResult fetchResult =
         mockMvc
             .perform(
-                post("/fetch")
+                post("/api/fetch")
                     .contentType("application/json")
                     .content(objectMapper.writeValueAsString(hashedIndexes)))
             .andExpect(status().isOk())
