@@ -1,5 +1,6 @@
 package fr.univ.pd2s.backend.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -26,6 +27,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
@@ -253,6 +255,41 @@ class EncryptedDataControllerTest {
     verify(encryptionService, never()).searchByIndex(any());
   }
 
+  @Test
+  void testFetchByMultipleHashes_ShouldNotExposePlaintextContent() throws Exception {
+    String sensitivePlainValue = "RIB-SECRET-123456789";
+    Map<String, String> indexHashes = Map.of("rib", "hashed-rib-123");
+
+    EncryptedData mockRecord =
+        EncryptedData.builder()
+            .id("1")
+            .tag("tag1")
+            .indexHash(indexHashes)
+            .encryptedPayload("ciphertext-payload")
+            .encryptedKs("ciphertext-key")
+            .iv("iv-value")
+            .build();
+
+    when(encryptionService.searchByIndex(indexHashes)).thenReturn(List.of(mockRecord));
+
+    MvcResult result =
+        mockMvc
+            .perform(
+                post("/api/fetch")
+                    .contentType("application/json")
+                    .content(objectMapper.writeValueAsString(indexHashes)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].encryptedPayload").value("ciphertext-payload"))
+            .andExpect(jsonPath("$[0].encryptedKs").value("ciphertext-key"))
+            .andExpect(jsonPath("$[0].iv").value("iv-value"))
+            .andExpect(jsonPath("$[0].rib").doesNotExist())
+            .andReturn();
+
+    String responseBody = result.getResponse().getContentAsString();
+    assertThat(responseBody).doesNotContain(sensitivePlainValue);
+  }
+
   @Nested
   @AutoConfigureMockMvc(addFilters = true)
   class TestDistinctTags {
@@ -288,3 +325,4 @@ class EncryptedDataControllerTest {
     }
   }
 }
+

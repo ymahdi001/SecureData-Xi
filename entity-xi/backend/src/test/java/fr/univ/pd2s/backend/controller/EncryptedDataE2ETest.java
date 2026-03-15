@@ -25,6 +25,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
@@ -164,6 +165,45 @@ public class EncryptedDataE2ETest {
     List<EncryptedData> remainingData = repository.findAll();
     assertThat(remainingData).hasSize(1);
     assertThat(remainingData.get(0).getTag()).isEqualTo(otherTag);
+  }
+
+  @Test
+  void test_Fetch_ShouldNotReturnPlaintextSensitiveContent() throws Exception {
+    String sensitiveData = "RIB-SECRET-123456789";
+    Map<String, String> attributes =
+        Map.of(
+            "firstname", "alice",
+            "lastname", "doe",
+            "email", "alice@example.com",
+            "rib", sensitiveData);
+
+    EncryptionBatchRequest request = new EncryptionBatchRequest(List.of(attributes), "TAG-FETCH");
+
+    mockMvc
+        .perform(
+            post("/deposit")
+                .contentType("application/json")
+                .content(objectMapper.writeValueAsString(request)))
+        .andExpect(status().isAccepted());
+
+    List<EncryptedData> storedData = repository.findAll();
+    assertThat(storedData).hasSize(1);
+
+    Map<String, String> hashedIndexes = storedData.get(0).getIndexHash();
+
+    MvcResult fetchResult =
+        mockMvc
+            .perform(
+                post("/fetch")
+                    .contentType("application/json")
+                    .content(objectMapper.writeValueAsString(hashedIndexes)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$").isArray())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andReturn();
+
+    String responseJson = fetchResult.getResponse().getContentAsString();
+    assertThat(responseJson).doesNotContain(sensitiveData);
   }
 
   @Test
