@@ -17,4 +17,4 @@ package fr.univ.pd2s.backend.model;
  * Check if logging the encrypted payload instead of the id is a good idea (id may be superfluous)
  */
 public record EncryptedDataResponse(
-    String id, String encryptedPayload, String encryptedKs, String iv, String tag) {}
+    String id, String encryptedPayload, String encryptedKs, String iv, String tag, String checksum) {}

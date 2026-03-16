@@ -119,7 +119,8 @@ public class EncryptedDataService {
                         e.getEncryptedPayload(),
                         e.getEncryptedKs(),
                         e.getIv(),
-                        e.getTag()))
+                        e.getTag(),
+                        e.getChecksum()))
             .toList();
 
     return response;

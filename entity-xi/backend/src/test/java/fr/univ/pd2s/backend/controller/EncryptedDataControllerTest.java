@@ -194,7 +194,7 @@ class EncryptedDataControllerTest {
             "lastname", "hashed-lastname-456");
 
     EncryptedDataResponse mockRecord =
-        new EncryptedDataResponse("id1", "encrypted-payload-xyz", "ks", "iv", "tag1");
+        new EncryptedDataResponse("id1", "encrypted-payload-xyz", "ks", "iv", "tag1", "checksum1");
 
     when(encryptionService.searchByIndex(indexHashes)).thenReturn(List.of(mockRecord));
 
