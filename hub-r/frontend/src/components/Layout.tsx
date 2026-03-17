@@ -53,14 +53,14 @@ const Layout = () => {
     return (
         <>
             <div className="header">
-                <h1>Data NoCenter</h1>
+                <h1>Hub-R</h1>
                 <div className="right-header">
                     <Link to="/">
                         <button>Search</button>
                     </Link>
                     {isAdmin && (
                         <Link to="/register">
-                            <button>Register</button>
+                            <button>Create Account</button>
                         </Link>
                     )}
                     <button onClick={handleLogout}>Logout</button>
