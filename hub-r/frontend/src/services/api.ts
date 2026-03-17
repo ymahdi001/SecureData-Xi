@@ -9,10 +9,10 @@ const API_URL = '/api';
  */
 export const api = () => {
     /**
-     * Gets the current authorization headers with the token from localStorage.
+     * Gets the current authorization headers with the token from sessionStorage.
      */
     const getHeaders = () => {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         const headers = {
             'Content-Type': 'application/json',
             ...(token ? { 'Authorization': `Bearer ${token}` } : {}),

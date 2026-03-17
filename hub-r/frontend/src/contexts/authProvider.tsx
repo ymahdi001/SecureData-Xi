@@ -14,17 +14,20 @@ interface AuthContextProps {
 
 const AuthContext = createContext<AuthContextProps | undefined>(undefined);
 
-/** The AuthProvider component wraps the application and provides the authentication context to its children. It manages the authentication state, including the token and functions for logging in, registering, and logging out users. The token is stored in localStorage to maintain the user's authenticated state across page reloads.
+/** The AuthProvider component wraps the application and provides the authentication context to its children. 
+ * It manages the authentication state, including the token and functions for logging in, registering, and logging out users. 
+ * The token is stored in sessionStorage to maintain the user's authenticated state across page reloads.
+ * 
  * @param children - The child components that will have access to the authentication context.
  * @returns The AuthContext.Provider component that wraps the children and provides the authentication context.
  */
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-    const [token, setToken] = useState<token>(localStorage.getItem('token'));
+    const [token, setToken] = useState<token>(sessionStorage.getItem('token'));
 
     const login = async (credentials: AuthRequest) => {
         const response = await authApi.login(credentials);
         setToken(response.token);
-        localStorage.setItem('token', response.token);
+        sessionStorage.setItem('token', response.token);
     };
 
     const register = async (credentials: AuthRequest) => {
@@ -33,7 +36,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const logout = () => {
         setToken(null);
-        localStorage.removeItem('token');
+        sessionStorage.removeItem('token');
     };
 
     return (
@@ -44,7 +47,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 };
 
 /**
- * The useAuth hook provides an easy way for components to access the authentication context. It ensures that the hook is used within an AuthProvider and throws an error if it is not. This allows components to call authentication functions like login, register, and logout, as well as access the current authentication token.
+ * The useAuth hook provides an easy way for components to access the authentication context. It ensures that the hook is used within an AuthProvider and throws an error if it is not. 
+ * This allows components to call authentication functions like login, register, and logout, as well as access the current authentication token.
  * @returns The authentication context, including the current token and authentication functions.
  */
 export const useAuth = () => {
