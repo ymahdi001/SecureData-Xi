@@ -5,6 +5,7 @@ import type { AuthRequest } from "../types/auth";
 interface AuthFormProps {
     title: string;
     buttonText: string;
+    isRegister?: boolean;
     onSubmit: (credentials: AuthRequest) => Promise<void>;
 }
 
@@ -12,11 +13,13 @@ interface AuthFormProps {
  * The AuthForm component renders a form for user authentication (login or register).
  * @param title - The title of the form (e.g., "Login" or "Register").
  * @param buttonText - The text to display on the submit button (e.g., "Login" or "Register").
+ * @param isRegister - Indicates if the form is used for registration to conditionally show the confirm password field.
  * @param onSubmit - The function to call when the form is submitted, which takes the user's credentials as an argument.
  * @returns A JSX element representing the authentication form, including input fields for username and password, and a submit button. The form also handles errors and displays an error message if the authentication process fails.
  */
-const AuthForm = ({ title, buttonText, onSubmit }: AuthFormProps) => {
+const AuthForm = ({ title, buttonText, isRegister = false, onSubmit }: AuthFormProps) => {
     const [credentials, setCredentials] = useState<AuthRequest>({ username: "", password: "" });
+    const [confirmPassword, setConfirmPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [message, setMessage] = useState<string | null>(null);
 
@@ -24,12 +27,19 @@ const AuthForm = ({ title, buttonText, onSubmit }: AuthFormProps) => {
         e.preventDefault();
         setMessage(null);
         setError(null);
+        
+        if (isRegister && credentials.password !== confirmPassword) {
+            setError("Passwords do not match");
+            return;
+        }
+
         try {
             await onSubmit(credentials);
             setMessage("Authentication successful!");
             setError(null);
             credentials.username = "";
             credentials.password = "";
+            setConfirmPassword("");
         } catch (err: unknown) {
             setError(err instanceof Error ? err.message : "An unknown error occurred");
             setMessage(null);
@@ -55,6 +65,15 @@ const AuthForm = ({ title, buttonText, onSubmit }: AuthFormProps) => {
                     onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
                     required
                 />
+                {isRegister && (
+                    <input
+                        type="password"
+                        placeholder="Confirm Password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        required
+                    />
+                )}
                 <button type="submit">{buttonText}</button>
             </form>
             {message && <div className="success">{message}</div>}

@@ -9,7 +9,7 @@ import AuthForm from "../components/AuthForm";
 const Register = () => { 
     const { register } = useAuth();
 
-    return <AuthForm title="Register" buttonText="Register" onSubmit={register} />;
+    return <AuthForm title="Register" buttonText="Register" isRegister onSubmit={register} />;
 };
 
 export default Register;
