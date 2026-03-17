@@ -11,6 +11,7 @@ import fr.pd2s.backend.model.AuthenticationResponse;
 import fr.pd2s.backend.model.User;
 import fr.pd2s.backend.model.UserRequest;
 import fr.pd2s.backend.repository.UserRepository;
+import fr.pd2s.backend.utils.Role;
 import fr.univ.pd2s.common_auth.service.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -94,6 +95,7 @@ public class AuthenticationControllerE2ETest {
         User.builder()
             .username(ADMIN_USERNAME)
             .password(passwordEncoder.encode(ADMIN_PASSWORD))
+            .role(Role.ADMIN)
             .build();
     userRepository.save(admin);
 

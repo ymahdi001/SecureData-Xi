@@ -20,12 +20,15 @@ public class SecurityConfig {
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     final String LOGIN_PATH = ApiEndoints.API_BASE + ApiEndoints.LOGIN;
     final String FETCH_PATH = ApiEndoints.API_BASE + ApiEndoints.FETCH;
+    final String REGISTER_PATH = ApiEndoints.API_BASE + ApiEndoints.REGISTER;
 
     http.csrf(csrf -> csrf.disable())
         .authorizeHttpRequests(
             auth ->
                 auth.requestMatchers(LOGIN_PATH, FETCH_PATH)
                     .permitAll()
+                    .requestMatchers(REGISTER_PATH)
+                    .hasRole("ADMIN")
                     .anyRequest()
                     .authenticated())
         .httpBasic(Customizer.withDefaults())

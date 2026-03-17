@@ -20,12 +20,20 @@ public class SecurityConfig {
     "/api/auth/**", "/api/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"
   };
 
+  private static final String[] ADMIN_WHITELIST = {ApiEndpoints.REGISTER};
+
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
     http.csrf(csrf -> csrf.disable())
         .authorizeHttpRequests(
-            auth -> auth.requestMatchers(AUTH_WHITELIST).permitAll().anyRequest().authenticated())
+            auth ->
+                auth.requestMatchers(AUTH_WHITELIST)
+                    .permitAll()
+                    .requestMatchers(ADMIN_WHITELIST)
+                    .hasRole("ADMIN")
+                    .anyRequest()
+                    .authenticated())
         .httpBasic(Customizer.withDefaults())
         .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
         .httpBasic(Customizer.withDefaults());
