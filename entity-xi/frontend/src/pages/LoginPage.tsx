@@ -22,7 +22,7 @@ export const LoginPage = () => {
     setError(null);
 
     if (!username.trim() || !password.trim()) {
-      setError('Veuillez saisir votre nom d utilisateur et votre mot de passe.');
+      setError('Please enter your username and password.');
       return;
     }
 
@@ -32,7 +32,7 @@ export const LoginPage = () => {
       const target = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/';
       navigate(target, { replace: true });
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'Echec de connexion');
+      setError(e instanceof Error ? e.message : 'Login failed.');
     } finally {
       setIsSubmitting(false);
     }
@@ -41,11 +41,12 @@ export const LoginPage = () => {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={onSubmit}>
-        <h1>Connexion Xi</h1>
+        <h1>Xi Login</h1>
+        <p className="login-subtitle">Sign in to access Xi data management features.</p>
 
         {error && <p className="login-error">{error}</p>}
 
-        <label htmlFor="username">Nom d'utilisateur</label>
+        <label htmlFor="username">Username</label>
         <input
           id="username"
           type="text"
@@ -55,7 +56,7 @@ export const LoginPage = () => {
           disabled={isSubmitting}
         />
 
-        <label htmlFor="password">Mot de passe</label>
+        <label htmlFor="password">Password</label>
         <input
           id="password"
           type="password"
@@ -66,7 +67,7 @@ export const LoginPage = () => {
         />
 
         <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Connexion...' : 'Se connecter'}
+          {isSubmitting ? 'Signing in...' : 'Sign in'}
         </button>
       </form>
     </div>

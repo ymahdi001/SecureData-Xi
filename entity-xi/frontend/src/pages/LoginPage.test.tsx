@@ -31,13 +31,13 @@ describe('LoginPage', () => {
       </AuthProvider>,
     );
 
-    fireEvent.change(screen.getByLabelText(/Nom d'utilisateur/i), {
+    fireEvent.change(screen.getByLabelText(/Username/i), {
       target: { value: 'john' },
     });
-    fireEvent.change(screen.getByLabelText(/Mot de passe/i), {
+    fireEvent.change(screen.getByLabelText(/Password/i), {
       target: { value: 'secret123' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Se connecter/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Sign in/i }));
 
     await waitFor(() => {
       expect(authApi.login).toHaveBeenCalledWith({ username: 'john', password: 'secret123' });
@@ -58,11 +58,9 @@ describe('LoginPage', () => {
       </AuthProvider>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Se connecter/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Sign in/i }));
 
-    expect(
-      await screen.findByText('Veuillez saisir votre nom d utilisateur et votre mot de passe.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Please enter your username and password.')).toBeInTheDocument();
     expect(authApi.login).not.toHaveBeenCalled();
   });
 
@@ -79,13 +77,13 @@ describe('LoginPage', () => {
       </AuthProvider>,
     );
 
-    fireEvent.change(screen.getByLabelText(/Nom d'utilisateur/i), {
+    fireEvent.change(screen.getByLabelText(/Username/i), {
       target: { value: 'john' },
     });
-    fireEvent.change(screen.getByLabelText(/Mot de passe/i), {
+    fireEvent.change(screen.getByLabelText(/Password/i), {
       target: { value: 'badpass' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Se connecter/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Sign in/i }));
 
     expect(await screen.findByText('Invalid username or password')).toBeInTheDocument();
   });

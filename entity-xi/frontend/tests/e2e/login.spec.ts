@@ -9,7 +9,7 @@ test.describe('Xi login flow', () => {
   test('redirects unauthenticated user to /login', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/login$/);
-    await expect(page.getByRole('heading', { name: 'Connexion Xi' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Xi Login' })).toBeVisible();
   });
 
   test('shows error when credentials are invalid', async ({ page }) => {
@@ -22,9 +22,9 @@ test.describe('Xi login flow', () => {
     });
 
     await page.goto('/login');
-    await page.getByLabel("Nom d'utilisateur").fill('john');
-    await page.getByLabel('Mot de passe').fill('wrong-password');
-    await page.getByRole('button', { name: 'Se connecter' }).click();
+  await page.getByLabel('Username').fill('john');
+  await page.getByLabel('Password').fill('wrong-password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
 
     await expect(page.getByText('Invalid username or password')).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
@@ -40,9 +40,9 @@ test.describe('Xi login flow', () => {
     });
 
     await page.goto('/login');
-    await page.getByLabel("Nom d'utilisateur").fill('john');
-    await page.getByLabel('Mot de passe').fill('secret123');
-    await page.getByRole('button', { name: 'Se connecter' }).click();
+  await page.getByLabel('Username').fill('john');
+  await page.getByLabel('Password').fill('secret123');
+  await page.getByRole('button', { name: 'Sign in' }).click();
 
     await expect(page).toHaveURL('http://127.0.0.1:4173/');
 
