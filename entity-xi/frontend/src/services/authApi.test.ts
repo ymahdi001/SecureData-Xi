@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { authApi } from './authApi';
 
-describe('authApi.login', () => {
+describe('authApi', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
@@ -42,5 +42,24 @@ describe('authApi.login', () => {
     await expect(authApi.login({ username: 'john', password: 'wrong' })).rejects.toThrow(
       'Invalid username or password',
     );
+  });
+
+  it('registers a user with authenticated request', async () => {
+    localStorage.setItem('token', 'admin-token');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: vi.fn(),
+    } as unknown as Response);
+
+    await authApi.register({ username: 'new-user', password: 'secret123', role: 'USER' });
+
+    expect(fetchSpy).toHaveBeenCalledWith('/api/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer admin-token',
+      },
+      body: JSON.stringify({ username: 'new-user', password: 'secret123', role: 'USER' }),
+    });
   });
 });
