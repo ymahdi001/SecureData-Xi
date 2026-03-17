@@ -6,3 +6,8 @@ export interface LoginRequest {
 export interface LoginResponse {
     token: string;
 }
+
+export interface CreateUserRequest {
+    username: string;
+    password: string;
+}
