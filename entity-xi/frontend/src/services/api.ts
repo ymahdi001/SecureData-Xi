@@ -2,6 +2,11 @@ import type { ApiError } from "../types/types";
 
 const API_URL = '/api';
 
+const dispatchUnauthorized = () => {
+  localStorage.removeItem('token');
+  window.dispatchEvent(new Event('auth:unauthorized'));
+};
+
 /**
  * This service provides functions to interact with the backend API for making GET and POST requests, including handling authentication tokens.
  * 
@@ -25,6 +30,9 @@ export const api = () => {
     const handleResponse = async <T>(response: Response, responseJson: boolean = true): Promise<T> => {
         if (!response.ok) {
             const errorData: ApiError = await response.json();
+            if (response.status === 401) {
+                dispatchUnauthorized();
+            }
             throw new Error(errorData.message || 'API request failed');
         }
 
