@@ -1,112 +1,46 @@
 @startuml
 ' ==========================
-' Interfaces
+' Packages
 ' ==========================
-interface SymmetricKey {
-    +getBytes(): byte[]
+package "Controller" {
+    class EncryptedDataController
 }
 
-interface SymmetricCryptoService {
-    +generateKey(): SymmetricKey
-    +encrypt(String, SymmetricKey): EncryptionResult
+package "Service" {
+    class EncryptedDataService
+    interface SymmetricCryptoService
+    interface RsaCryptoService
+    interface IndexHashService
 }
 
-interface RsaCryptoService {
-    +encryptKey(SymmetricKey): String
+package "Adapters" {
+    class AesKeyAdapter
+    class AesGcmCryptoAdapter
+    class RsaCryptoAdapter
 }
 
-interface HashFunction {
-    +hash(String): String
+package "Interfaces" {
+    interface SymmetricKey
 }
 
-interface IndexHashService {
-    +generateCompositeIndexes(Map<String,String>): Map<String,String>
-}
-
-' ==========================
-' Implementations / Adapters
-' ==========================
-class AesKeyAdapter {
-    -secretKey: SecretKey
-    +getBytes(): byte[]
-    +getSecretKey(): SecretKey
-}
-
-class AesGcmCryptoAdapter
-
-class RsaCryptoAdapter {
-    -rsaPublicKey: PublicKey
-}
-
-class HashFunctionSha256Adapter
-
-' Implementations relationships
-AesKeyAdapter --|> SymmetricKey
-AesGcmCryptoAdapter --|> SymmetricCryptoService
-RsaCryptoAdapter --|> RsaCryptoService
-HashFunctionSha256Adapter --|> HashFunction
-
-' ==========================
-' Models / DTOs
-' ==========================
-class EncryptionResult {
-    encryptedPayload: String
-    encryptedKs: String
-    iv: String
-}
-
-class EncryptedDataResponse {
-    encryptedPayload: String
-    encryptedKs: String
-    iv: String
-    tag: String
-}
-
-class EncryptionBatchRequest {
-    listNonEncryptedData: List<Map<String,String>>
-    tag: String
-}
-
-class EncryptedData {
-    id: String
-    tag: String
-    indexHash: Map<String,String>
-    encryptedPayload: String
-    encryptedKs: String
-    iv: String
-    createdAt: Instant
+package "Models" {
+    class EncryptionResult
+    class EncryptedData
 }
 
 ' ==========================
-' Services
+' Relations
 ' ==========================
-class EncryptedDataService {
-    -symmetricCryptoService: SymmetricCryptoService
-    -rsaCryptoService: RsaCryptoService
-    -indexHashService: IndexHashService
-    -encryptionMapper: EncryptionMapper
-    -repository: EncryptedDataRepository
-    +encryptAndStoreBatch(EncryptionBatchRequest)
-    +searchByIndex(Map<String,String>): List<EncryptedData>
-}
+EncryptedDataController --> EncryptedDataService : uses
 
-class EncryptedDataController {
-    -encryptionService: EncryptedDataService
-    +encryptBatch(EncryptionBatchRequest): ResponseEntity<Void>
-}
+EncryptedDataService --> SymmetricCryptoService : uses
+EncryptedDataService --> RsaCryptoService : uses
+EncryptedDataService --> IndexHashService : uses
+EncryptedDataService --> EncryptedData
+EncryptedDataService --> EncryptionResult
 
-' ==========================
-' Relationships
-' ==========================
-EncryptedDataService ..> SymmetricCryptoService : uses
-EncryptedDataService ..> RsaCryptoService : uses
-EncryptedDataService ..> IndexHashService : uses
-EncryptedDataService ..> EncryptionMapper : uses
-EncryptedDataService ..> EncryptedDataRepository : uses
-EncryptedDataService ..> EncryptedData : produces
-EncryptedDataService ..> EncryptionResult : produces
-EncryptedDataService ..> EncryptionBatchRequest : consumes
-
-EncryptedDataController ..> EncryptedDataService : uses
-
+' Héritage / Implémentations
+AesKeyAdapter ..|> SymmetricKey
+AesGcmCryptoAdapter ..|> SymmetricCryptoService
+RsaCryptoAdapter ..|> RsaCryptoService
 @enduml
