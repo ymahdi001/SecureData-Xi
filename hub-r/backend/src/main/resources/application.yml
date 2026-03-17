@@ -24,5 +24,12 @@ rsa:
 springdoc:
     api-docs:
         path: /api/v3/api-docs
-    swagger-ui:
-        path: /swagger-ui.html
+
+openapi:
+    info:
+        title: "Tasks API"
+        description: "Springdoc integration with custom configuration"
+        version: "@project.version@"
+        license:
+            name: MIT
+            url: "https://opensource.org/licenses/MIT"

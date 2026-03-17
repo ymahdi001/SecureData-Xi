@@ -23,3 +23,16 @@ application:
     jwt:
       secret-key: ${JWT_SECRET_KEY:1fGueh53kT1kT4zUvAn4m5+vZl9D2Z+UcZ7gEdcCqUM=}
       expiration: ${JWT_EXPIRATION:7200000}
+
+springdoc:
+  api-docs:
+    path: /api/v3/api-docs
+
+openapi:
+  info:
+    title: "Tasks API"
+    description: "Springdoc integration with custom configuration"
+    version: "@project.version@"
+    license:
+      name: MIT
+      url: "https://opensource.org/licenses/MIT"
