@@ -18,7 +18,7 @@ const Login = () => {
     return (
         <>
             <div className="header">
-                <h1>Data NoCenter</h1>
+                <h1>Hub-R</h1>
             </div>
             <AuthForm title="Login" buttonText="Login" onSubmit={handleLogin} />
         </>
