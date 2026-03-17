@@ -10,4 +10,5 @@ export interface LoginResponse {
 export interface CreateUserRequest {
     username: string;
     password: string;
+    role: 'USER' | 'ADMIN';
 }
