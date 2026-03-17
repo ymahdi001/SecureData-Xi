@@ -8,7 +8,13 @@ describe('ProtectedRoute', () => {
   it('redirects unauthenticated users to login page', () => {
     render(
       <AuthContext.Provider
-        value={{ token: null, isAuthenticated: false, login: async () => {}, logout: () => {} }}
+        value={{
+          token: null,
+          isAuthenticated: false,
+          isAdmin: false,
+          login: async () => {},
+          logout: () => {},
+        }}
       >
         <MemoryRouter initialEntries={['/private']}>
           <Routes>
@@ -33,7 +39,13 @@ describe('ProtectedRoute', () => {
   it('renders protected content when user is authenticated', () => {
     render(
       <AuthContext.Provider
-        value={{ token: 'token', isAuthenticated: true, login: async () => {}, logout: () => {} }}
+        value={{
+          token: 'token',
+          isAuthenticated: true,
+          isAdmin: false,
+          login: async () => {},
+          logout: () => {},
+        }}
       >
         <MemoryRouter initialEntries={['/private']}>
           <Routes>
