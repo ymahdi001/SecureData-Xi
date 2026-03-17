@@ -41,7 +41,7 @@ function App() {
           {((!isDeleteMode && isUploadMode) || (!isDeleteMode && !isUploadMode)) && (
             <button onClick={() => setDeleteMode(true)}>Delete Data</button>
           )}
-          <button onClick={handleLogout}>Se deconnecter</button>
+          <button onClick={handleLogout}>Logout</button>
         </div>
       </div>
       {isDeleteMode && <DeleteData />}
