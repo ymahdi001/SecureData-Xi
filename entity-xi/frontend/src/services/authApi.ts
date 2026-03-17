@@ -1,6 +1,5 @@
 import type { CreateUserRequest, LoginResponse, LoginRequest } from '../types/auth';
 import type { ApiError } from '../types/types';
-import { api } from './api';
 
 const API_URL = '/api';
 
