@@ -3,6 +3,7 @@ import { createContext } from 'react';
 export interface AuthContextValue {
   token: string | null;
   isAuthenticated: boolean;
+  isAdmin: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;
 }

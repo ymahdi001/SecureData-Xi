@@ -6,6 +6,32 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
+const decodeBase64Url = (value: string) => {
+  const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
+  const padding = '='.repeat((4 - (normalized.length % 4)) % 4);
+  return atob(normalized + padding);
+};
+
+const extractRolesFromToken = (token: string | null): string[] => {
+  if (!token) {
+    return [];
+  }
+
+  try {
+    const [, payload] = token.split('.');
+    if (!payload) {
+      return [];
+    }
+
+    const parsedPayload = JSON.parse(decodeBase64Url(payload)) as { roles?: unknown };
+    return Array.isArray(parsedPayload.roles)
+      ? parsedPayload.roles.filter((role): role is string => typeof role === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+};
+
 export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
 
@@ -30,6 +56,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     () => ({
       token,
       isAuthenticated: Boolean(token),
+      isAdmin: extractRolesFromToken(token).includes('ADMIN'),
       login,
       logout,
     }),
