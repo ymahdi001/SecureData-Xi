@@ -1,4 +1,4 @@
-import { useAuth } from "../contexts/authProvider";
+import { useAuth } from "../contexts/useAuth";
 import AuthForm from "../components/AuthForm";
 
 

@@ -12,7 +12,7 @@ interface AuthContextProps {
     logout: () => void;
 }
 
-const AuthContext = createContext<AuthContextProps | undefined>(undefined);
+export const AuthContext = createContext<AuthContextProps | undefined>(undefined);
 
 /** The AuthProvider component wraps the application and provides the authentication context to its children. 
  * It manages the authentication state, including the token and functions for logging in, registering, and logging out users. 
@@ -46,15 +46,3 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     );
 };
 
-/**
- * The useAuth hook provides an easy way for components to access the authentication context. It ensures that the hook is used within an AuthProvider and throws an error if it is not. 
- * This allows components to call authentication functions like login, register, and logout, as well as access the current authentication token.
- * @returns The authentication context, including the current token and authentication functions.
- */
-export const useAuth = () => {
-    const context = useContext(AuthContext);
-    if (!context) {
-        throw new Error("useAuth must be used within an AuthProvider");
-    }
-    return context;
-}

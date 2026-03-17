@@ -1,5 +1,5 @@
 import { Link, Outlet, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/authProvider';
+import { useAuth } from '../contexts/useAuth';
 
 /**
  * Extracts roles from a JWT token.

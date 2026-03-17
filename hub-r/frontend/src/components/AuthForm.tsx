@@ -37,8 +37,7 @@ const AuthForm = ({ title, buttonText, isRegister = false, onSubmit }: AuthFormP
             await onSubmit(credentials);
             setMessage("Authentication successful!");
             setError(null);
-            credentials.username = "";
-            credentials.password = "";
+            setCredentials({ username: "", password: "" });
             setConfirmPassword("");
         } catch (err: unknown) {
             setError(err instanceof Error ? err.message : "An unknown error occurred");
