@@ -17,7 +17,7 @@ export const DataDeposit = () => {
 
     useEffect(() => {
         fetchDistinctTags();
-    }, []);
+    }, [fetchDistinctTags]);
 
     /**
      * Handles the change event for the file input.
