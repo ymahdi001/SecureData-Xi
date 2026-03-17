@@ -1,0 +1,138 @@
+---
+openapi: 3.1.0
+info:
+  title: Hub R API
+  version: 1.0.0
+  description: |
+    API exposed by Hub R for clients or internal services to perform searches over encrypted data.
+servers:
+  - url: http://localhost:8082
+    description: Local development server
+tags:
+  - name: Authentication
+    description: Endpoints related to user authentication
+  - name: Index Management
+    description: Endpoints for retrieving and managing hashed indexes
+  - name: Hub R Decryption
+    description: Endpoints for searching encrypted data via Hub R and returning decrypted
+      responses
+paths:
+  "/api/search":
+    post:
+      tags:
+        - Hub R Decryption
+      operationId: search
+      security:
+        - BearerAuth: [ ]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: string
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/DecryptedDataResponse"
+  "/api/register":
+    post:
+      tags:
+        - Authentication
+      operationId: createUser
+      security:
+        - BearerAuth: [ ]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/UserRequest"
+        required: true
+      responses:
+        '200':
+          description: OK
+  "/api/auth/login":
+    post:
+      tags:
+        - Authentication
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/AuthenticationRequest"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/AuthenticationResponse"
+  "/api/hash-indexes":
+    get:
+      tags:
+        - Index Management
+      operationId: getHashIndexes
+      security:
+        - BearerAuth: [ ]
+      responses:
+        '200':
+          description: OK
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  type: string
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    DecryptedDataResponse:
+      type: object
+      properties:
+        tag:
+          type: string
+        payloadJson:
+          type: string
+    UserRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          maxLength: 2147483647
+          minLength: 6
+      required:
+        - password
+        - username
+    AuthenticationRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          maxLength: 2147483647
+          minLength: 6
+      required:
+        - password
+        - username
+    AuthenticationResponse:
+      type: object
+      properties:
+        token:
+          type: string
