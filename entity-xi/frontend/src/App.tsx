@@ -1,28 +1,20 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AdminUserCreation } from './components/AdminUserCreation';
 import { DataDeposit } from './components/DataDeposit';
 import { DeleteData } from './components/DeleteData';
 import { useAuth } from './hooks/useAuth';
 import './styles/common.css';
 
+type ActiveView = 'upload' | 'delete' | 'create-user' | null;
+
 function App() {
-  const [isDeleteMode, setIsDeleteMode] = useState(false);
-  const [isUploadMode, setIsUploadMode] = useState(false);
-  const { logout } = useAuth();
+  const [activeView, setActiveView] = useState<ActiveView>(null);
+  const { isAdmin, logout } = useAuth();
   const navigate = useNavigate();
 
-  const setUploadMode = (value: boolean) => {
-    setIsUploadMode(value);
-    if (value) {
-      setIsDeleteMode(false);
-    }
-  };
-
-  const setDeleteMode = (value: boolean) => {
-    setIsDeleteMode(value);
-    if (value) {
-      setIsUploadMode(false);
-    }
+  const toggleView = (view: Exclude<ActiveView, null>) => {
+    setActiveView((currentView) => (currentView === view ? null : view));
   };
 
   const handleLogout = () => {
@@ -35,17 +27,21 @@ function App() {
       <div className="header">
         <h1>Data NoCenter</h1>
         <div className="right-header">
-          {((isDeleteMode && !isUploadMode) || (!isDeleteMode && !isUploadMode)) && (
-            <button onClick={() => setUploadMode(true)}>Upload Data</button>
+          {(activeView === 'delete' || activeView === null || activeView === 'create-user') && (
+            <button onClick={() => toggleView('upload')}>Upload Data</button>
           )}
-          {((!isDeleteMode && isUploadMode) || (!isDeleteMode && !isUploadMode)) && (
-            <button onClick={() => setDeleteMode(true)}>Delete Data</button>
+          {(activeView === 'upload' || activeView === null || activeView === 'create-user') && (
+            <button onClick={() => toggleView('delete')}>Delete Data</button>
+          )}
+          {isAdmin && activeView !== 'create-user' && (
+            <button onClick={() => toggleView('create-user')}>Create User</button>
           )}
           <button onClick={handleLogout}>Logout</button>
         </div>
       </div>
-      {isDeleteMode && <DeleteData />}
-      {isUploadMode && <DataDeposit />}
+      {activeView === 'delete' && <DeleteData />}
+      {activeView === 'upload' && <DataDeposit />}
+      {activeView === 'create-user' && isAdmin && <AdminUserCreation />}
     </>
   );
 }
