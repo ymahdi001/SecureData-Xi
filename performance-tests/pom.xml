@@ -15,6 +15,7 @@
     <maven.compiler.target>21</maven.compiler.target>
     <gatling.version>3.13.5</gatling.version>
     <gatling.plugin.version>4.11.0</gatling.plugin.version>
+    <spotless.plugin.version>2.43.0</spotless.plugin.version>
   </properties>
 
   <dependencies>
@@ -50,6 +51,20 @@
         <groupId>io.gatling</groupId>
         <artifactId>gatling-maven-plugin</artifactId>
         <version>${gatling.plugin.version}</version>
+      </plugin>
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>${spotless.plugin.version}</version>
+        <configuration>
+          <java>
+            <includes>
+              <include>src/test/java/**/*.java</include>
+            </includes>
+            <googleJavaFormat />
+            <removeUnusedImports />
+          </java>
+        </configuration>
       </plugin>
     </plugins>
   </build>
