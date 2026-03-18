@@ -1,54 +1,31 @@
-import type { CreateUserRequest, LoginResponse, LoginRequest } from '../types/auth';
-import type { ApiError } from '../types/types';
+import type { CreateUserRequest, LoginResponse } from "../types/auth";
+import { api } from "./api";
 
-const API_URL = '/api';
-
+/**
+ * This service provides functions to interact with the backend API for user authentication.
+ * 
+ * @returns An object containing the login and register function for making API requests related to user authentication.
+ */
 export const authApi = {
-  login: async (payload: LoginRequest): Promise<LoginResponse> => {
-    const response = await fetch(`${API_URL}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
+    /**
+     * Logs in a user by sending their credentials to the backend API.
+     * @param username - The username of the user.
+     * @param password - The password of the user.
+     * @returns A promise that resolves to the authentication token if login is successful.
+     */
+    login: async (credentials: CreateUserRequest): Promise<LoginResponse> => {
+        const response = await api().post<LoginResponse>('/auth/login', credentials);
+        return response;
+    },
 
-    if (!response.ok) {
-      let message = 'Invalid username or password';
-      try {
-        const errorData = (await response.json()) as ApiError;
-        message = errorData.message || message;
-      } catch {
-        // Keep default message when backend does not return JSON.
-      }
-      throw new Error(message);
+    /**
+     * Registers a new user by sending their credentials to the backend API.
+     * @param username - The username of the new user.
+     * @param password - The password of the new user.
+     * @returns A promise that resolves to a success message if registration is successful.
+     */
+    register: async (credentials: CreateUserRequest): Promise<void> => {
+        const response = await api().post<void>('/register', credentials, false);
+        return response;
     }
-
-    return response.json() as Promise<LoginResponse>;
-  },
-
-    register: async (payload: CreateUserRequest): Promise<void> => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      throw new Error('Unauthorized');
-    }
-
-    const response = await fetch(`${API_URL}/register`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!response.ok) {
-      let message = 'Failed to register user';
-      try {
-        const errorData = (await response.json()) as ApiError;
-        message = errorData.message || message;
-      } catch {
-        // Keep default message when backend does not return JSON.
-      }
-      throw new Error(message);
-    }
-  },
-};
+}
