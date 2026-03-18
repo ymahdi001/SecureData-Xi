@@ -2,13 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import AuthForm from './AuthForm';
 
-vi.mock('../services/authApi', () => ({
-    authApi: {
-        login: vi.fn(),
-        register: vi.fn(),
-    },
-}));
-
 describe('AuthForm', () => {
     it('renders the form with the correct title and button text', () => {
         render(
