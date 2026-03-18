@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { AuthContext } from "./authProvider";
+import { AuthContext } from "../contexts/authContext";
 
 /**
  * The useAuth hook provides an easy way for components to access the authentication context. It ensures that the hook is used within an AuthProvider and throws an error if it is not. 

@@ -1,5 +1,5 @@
-import { useAuth } from "../contexts/useAuth";
 import AuthForm from "../components/AuthForm";
+import { useAuth } from "../hooks/useAuth";
 
 
 /**

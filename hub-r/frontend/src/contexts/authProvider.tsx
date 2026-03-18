@@ -1,18 +1,9 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { authApi } from "../services/authApi";
 import type { AuthRequest, token } from "../types/auth";
+import { AuthContext } from "./authContext";
 
-/**
- * AuthContext provides a way to manage user authentication state across the application. It includes functions for logging in, registering, and logging out users, as well as storing the authentication token in localStorage for persistence. The useAuth hook allows components to easily access the authentication context and perform authentication-related actions.
- */
-interface AuthContextProps {
-    token: token;
-    login: (credentials: AuthRequest) => Promise<void>;
-    register: (credentials: AuthRequest) => Promise<void>;
-    logout: () => void;
-}
 
-export const AuthContext = createContext<AuthContextProps | undefined>(undefined);
 
 /** The AuthProvider component wraps the application and provides the authentication context to its children. 
  * It manages the authentication state, including the token and functions for logging in, registering, and logging out users. 
