@@ -29,7 +29,6 @@ const getRolesFromToken = (token: string | null): string[] => {
             return [];
         }
 
-        console.log('Extracted roles from token:', roles);
         return Array.isArray(roles) ? roles : [roles];
     } catch {
         return [];
