@@ -58,7 +58,8 @@ describe('DataDeposit Component', () => {
         });
         
         const fileInput = screen.getByLabelText('Upload File:') as HTMLInputElement;
-        const largeFile = new File([new ArrayBuffer(1.01 * 1024 * 1024 * 1024)], 'large-file.ndjson');
+        const largeFile = new File(['x'], 'large-file.ndjson');
+        Object.defineProperty(largeFile, 'size', { value: 1.01 * 1024 * 1024 * 1024 });
 
         fireEvent.change(fileInput, { target: { files: [largeFile] } });
         

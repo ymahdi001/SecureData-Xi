@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
-import { AuthContext } from './context/authContext';
+import { AuthContext } from './context/AuthContext';
 
 vi.mock('./components/DataDeposit', () => ({
   DataDeposit: () => <div>deposit-view</div>,

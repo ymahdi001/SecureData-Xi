@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { AuthContext } from '../context/authContext';
+import { AuthContext } from '../context/AuthContext';
 import { ProtectedRoute } from './ProtectedRoute';
 
 describe('ProtectedRoute', () => {
@@ -10,9 +10,8 @@ describe('ProtectedRoute', () => {
       <AuthContext.Provider
         value={{
           token: null,
-          isAuthenticated: false,
-          isAdmin: false,
           login: async () => {},
+          register: async () => {},
           logout: () => {},
         }}
       >
@@ -41,9 +40,9 @@ describe('ProtectedRoute', () => {
       <AuthContext.Provider
         value={{
           token: 'token',
-          isAuthenticated: true,
           isAdmin: false,
           login: async () => {},
+          register: async () => {},
           logout: () => {},
         }}
       >
