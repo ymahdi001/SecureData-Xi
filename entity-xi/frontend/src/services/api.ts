@@ -2,22 +2,22 @@ import type { ApiError } from "../types/types";
 
 const API_URL = '/api';
 
-const dispatchUnauthorized = () => {
-  localStorage.removeItem('token');
-  window.dispatchEvent(new Event('auth:unauthorized'));
-};
-
 /**
  * This service provides functions to interact with the backend API for making GET and POST requests, including handling authentication tokens.
  * 
  * @returns An object containing the get and post functions for making API requests.
  */
 export const api = () => {
-    const token = localStorage.getItem('token');
-
-    const headers = {
-        'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+    /**
+     * Gets the current authorization headers with the token from sessionStorage.
+     */
+    const getHeaders = () => {
+        const token = sessionStorage.getItem('token');
+        const headers = {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        };
+        return headers;
     };
 
     /**
@@ -30,9 +30,6 @@ export const api = () => {
     const handleResponse = async <T>(response: Response, responseJson: boolean = true): Promise<T> => {
         if (!response.ok) {
             const errorData: ApiError = await response.json();
-            if (response.status === 401) {
-                dispatchUnauthorized();
-            }
             throw new Error(errorData.message || 'API request failed');
         }
 
@@ -50,7 +47,7 @@ export const api = () => {
     const get = async <T>(endpoint: string): Promise<T> => {
         const response = await fetch(`${API_URL}${endpoint}`, {
             method: 'GET',
-            headers,
+            headers: getHeaders(),
         });
 
         return handleResponse(response);
@@ -66,22 +63,12 @@ export const api = () => {
     const post = async <T>(endpoint: string, body: unknown, responseJson: boolean = true): Promise<T> => {
         const response = await fetch(`${API_URL}${endpoint}`, {
             method: 'POST',
-            headers,
+            headers: getHeaders(),
             body: JSON.stringify(body),
         });
 
         return handleResponse(response, responseJson);
     };
 
-    const del = async <T>(endpoint: string, body: unknown): Promise<T> => {
-        const response = await fetch(`${API_URL}${endpoint}`, {
-            method: 'DELETE',
-            headers,
-            body: JSON.stringify(body),
-        });
-
-        return handleResponse(response);
-    };
-
-    return { get, post, del };
+    return { get, post };
 }
