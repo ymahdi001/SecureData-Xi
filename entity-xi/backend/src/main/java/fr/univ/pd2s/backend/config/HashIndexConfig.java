@@ -20,6 +20,9 @@ public class HashIndexConfig implements fr.pd2s.shared.hashing.HashIndexProvider
   /** List of composite indexes. Example: [ [firstname, lastname], [email, city] ] */
   private List<List<String>> hashIndexes; // map "hashIndexes" of YAML
 
+  /** Display labels aligned by index with fields (labels[i] -> fields[i]). */
+  private List<String> labels;
+
   // Override getter/setter to avoid EI_EXPOSE_REP
   public List<String> getFields() {
     return fields == null ? List.of() : List.copyOf(fields);
@@ -46,5 +49,13 @@ public class HashIndexConfig implements fr.pd2s.shared.hashing.HashIndexProvider
       }
     }
     this.hashIndexes = copy;
+  }
+
+  public List<String> getLabels() {
+    return labels == null ? List.of() : List.copyOf(labels);
+  }
+
+  public void setLabels(List<String> labels) {
+    this.labels = labels == null ? new ArrayList<>() : new ArrayList<>(labels);
   }
 }

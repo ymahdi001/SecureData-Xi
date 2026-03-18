@@ -13,4 +13,12 @@ public class IndexService {
   public List<String> getHashIndexes() {
     return hashIndexConfig.getFields();
   }
+
+  public List<String> getHashIndexLabels() {
+    return hashIndexConfig.getLabels();
+  }
+
+  public List<List<String>> getHashIndexGroups() {
+    return hashIndexConfig.getHashIndexes();
+  }
 }

@@ -27,6 +27,9 @@ public class HashIndexConfig implements fr.pd2s.shared.hashing.HashIndexProvider
   /** Composite index definitions. Example: {@code [[firstname, lastname], [email, city]]} */
   private List<List<String>> hashIndexes;
 
+  /** Display labels aligned by index with {@code fields}. Example: labels[0] -> fields[0]. */
+  private List<String> labels;
+
   public List<String> getFields() {
     return fields == null ? List.of() : List.copyOf(fields);
   }
@@ -52,5 +55,13 @@ public class HashIndexConfig implements fr.pd2s.shared.hashing.HashIndexProvider
       }
     }
     this.hashIndexes = copy;
+  }
+
+  public List<String> getLabels() {
+    return labels == null ? List.of() : List.copyOf(labels);
+  }
+
+  public void setLabels(List<String> labels) {
+    this.labels = labels == null ? new ArrayList<>() : new ArrayList<>(labels);
   }
 }

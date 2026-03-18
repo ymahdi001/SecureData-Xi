@@ -34,4 +34,29 @@ public class IndexController {
     }
     return hashIndexes;
   }
+
+  /**
+   * GET /hash-index-labels - Retrieves display labels for each searchable field.
+   *
+   * @return labels ordered by index, where labels[i] corresponds to fields[i]
+   */
+  @GetMapping(ApiEndpoints.HASH_INDEX_LABELS)
+  public List<String> getHashIndexLabels() {
+    return indexService.getHashIndexLabels();
+  }
+
+  /**
+   * GET /hash-index-groups - Retrieves dynamic search groups from hash-indexes config.
+   *
+   * @return list of field groups used for building one search block per configured index group
+   */
+  @GetMapping(ApiEndpoints.HASH_INDEX_GROUPS)
+  public List<List<String>> getHashIndexGroups() {
+    List<List<String>> groups = indexService.getHashIndexGroups();
+    if (groups == null || groups.isEmpty()) {
+      throw new ResponseStatusException(
+          HttpStatus.NOT_FOUND, "No index groups found in the system to search on.");
+    }
+    return groups;
+  }
 }
