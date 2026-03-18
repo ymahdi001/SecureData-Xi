@@ -1,4 +1,10 @@
-import type { HashIndexesResponse, SearchRequest, SearchResponse } from "../types/types";
+import type {
+    HashIndexGroupsResponse,
+    HashIndexLabelsResponse,
+    HashIndexesResponse,
+    SearchRequest,
+    SearchResponse,
+} from "../types/types";
 import { api } from "./api";
 
 const apiInstance = api();
@@ -15,6 +21,24 @@ export const searchApi = {
      */
     getHashIndexes: async (): Promise<HashIndexesResponse> => {
         const response = await apiInstance.get<HashIndexesResponse>('/hash-indexes');
+        return response;
+    },
+
+    /**
+     * Fetches display labels for hash index fields from the backend API.
+     * @returns A map keyed by technical field name with display labels.
+     */
+    getHashIndexLabels: async (): Promise<HashIndexLabelsResponse> => {
+        const response = await apiInstance.get<HashIndexLabelsResponse>('/hash-index-labels');
+        return response;
+    },
+
+    /**
+     * Fetches configured search groups from backend hash-index definitions.
+     * @returns A list of groups where each group is a list of field keys.
+     */
+    getHashIndexGroups: async (): Promise<HashIndexGroupsResponse> => {
+        const response = await apiInstance.get<HashIndexGroupsResponse>('/hash-index-groups');
         return response;
     },
 

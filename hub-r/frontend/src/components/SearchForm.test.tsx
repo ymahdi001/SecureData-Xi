@@ -8,11 +8,15 @@ vi.mock('../services/searchApi', () => ({
     searchApi: {
         searchData: vi.fn(),
         getHashIndexes: vi.fn(),
+        getHashIndexLabels: vi.fn(),
+        getHashIndexGroups: vi.fn(),
     },
 }));
 
 beforeEach(() => {
-  vi.clearAllMocks();
+    vi.clearAllMocks();
+    vi.mocked(searchApi.getHashIndexLabels).mockResolvedValue([]);
+    vi.mocked(searchApi.getHashIndexGroups).mockResolvedValue([]);
 });
 
 describe('SearchForm Component', () => {

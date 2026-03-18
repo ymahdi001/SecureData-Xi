@@ -10,6 +10,16 @@ export type SearchRequest = Record<string, string>;
 export type HashIndexesResponse = string[];
 
 /**
+ * Each inner array represents one search block generated from hash-index.hash-indexes config.
+ */
+export type HashIndexGroupsResponse = string[][];
+
+/**
+ * Labels returned by backend for dynamic field display in the UI.
+ */
+export type HashIndexLabelsResponse = string[];
+
+/**
  * This interface defines the structure of the decrypted data returned in the search response, 
  * including a tag and a payloadJson string.
  */

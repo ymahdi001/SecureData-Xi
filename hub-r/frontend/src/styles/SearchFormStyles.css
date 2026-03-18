@@ -15,7 +15,7 @@
 
 .search-groups {
     display: grid;
-    grid-template-columns: 1fr auto 2fr;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 16px;
     align-items: stretch;
 }
@@ -44,15 +44,6 @@
     margin: 0 0 12px 0;
     font-size: 0.9rem;
     opacity: 0.85;
-}
-
-.search-or-divider {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: #a8b0bb;
 }
 
 .search-input {
@@ -134,10 +125,6 @@ button:disabled {
 @media (max-width: 1024px) {
     .search-groups {
         grid-template-columns: 1fr;
-    }
-
-    .search-or-divider {
-        min-height: 24px;
     }
 
     .search-inputs {
