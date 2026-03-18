@@ -61,7 +61,7 @@ describe('SearchForm Component', () => {
         });
 
         expect(await screen.findByText('Entity test')).toBeInTheDocument();
-        expect(await screen.findByText('test-tag')).toBeInTheDocument();
+        expect(screen.queryByText('test-tag')).not.toBeInTheDocument();
         expect(await screen.findByText('key1:')).toBeInTheDocument();
         expect(await screen.findByText('value1')).toBeInTheDocument();
         expect(await screen.findByText('key2:')).toBeInTheDocument();
