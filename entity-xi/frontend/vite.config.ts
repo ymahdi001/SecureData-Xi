@@ -1,7 +1,8 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
-// https://vite.dev/config/
+const targetUrl = process.env.BACKEND_URL || 'http://localhost:8080';
+
 export default defineConfig({
   plugins: [react()],
   test: {
@@ -10,9 +11,10 @@ export default defineConfig({
     setupFiles: './src/setupTests.ts',
   },
   server: {
+    host: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: targetUrl,
         changeOrigin: true,
         secure: false,
       }
