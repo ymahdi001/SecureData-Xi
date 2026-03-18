@@ -1,6 +1,7 @@
 package fr.pd2s.backend.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
@@ -11,6 +12,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.pd2s.backend.audit.AuditLogger;
 import fr.pd2s.backend.config.ApiEndpoints;
+import fr.pd2s.backend.config.HashIndexConfig;
+import fr.pd2s.backend.hashing.HashFunction;
 import fr.pd2s.backend.hashing.IndexHashService;
 import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
@@ -42,6 +45,8 @@ class HubRControllerTest {
   @Mock private BroadcastService broadcastService;
   @Mock private DecryptionService decryptionService;
   @Mock private AuditLogger auditLogger;
+    @Mock private HashIndexConfig hashIndexConfig;
+    @Mock private HashFunction hashFunction;
 
   @InjectMocks private HubRController hubRController;
 
@@ -56,7 +61,10 @@ class HubRControllerTest {
   @Test
   void shouldProcessSearchRequestAndReturnDecryptedData() throws Exception {
     Map<String, String> clearTextQuery = Map.of("firstname", "John");
-    Map<String, String> hashedQuery = Map.of("firstname", "hash-of-john");
+        Map<String, String> hashedQuery = Map.of("h:firstname", "hash-of-john");
+
+        given(hashFunction.hash(anyString())).willAnswer(invocation -> "h:" + invocation.getArgument(0));
+        given(hashIndexConfig.getHashIndexes()).willReturn(List.of(List.of("firstname")));
 
     EncryptedDataRecord mockEncryptedRecord =
         EncryptedDataRecord.builder().id("1").tag("TAG1").encryptedPayload("cipher-data").build();
@@ -87,7 +95,10 @@ class HubRControllerTest {
   @Test
   void shouldReturnEmptyListWhenNoRecordsFoundOnXiNodes() throws Exception {
     Map<String, String> clearTextQuery = Map.of("email", "notfound@test.com");
-    Map<String, String> hashedQuery = Map.of("email", "hash-email");
+        Map<String, String> hashedQuery = Map.of("h:email", "hash-email");
+
+        given(hashFunction.hash(anyString())).willAnswer(invocation -> "h:" + invocation.getArgument(0));
+        given(hashIndexConfig.getHashIndexes()).willReturn(List.of(List.of("email")));
 
     given(indexHashService.generateCompositeIndexes(clearTextQuery)).willReturn(hashedQuery);
     given(broadcastService.fetchFromAllXiNodes(hashedQuery)).willReturn(Collections.emptyList());
@@ -133,8 +144,9 @@ class HubRControllerTest {
   void shouldReturnBadRequestWhenHashedIndexesAreEmpty() throws Exception {
     Map<String, String> queryAttributes = Map.of("unknown", "value");
 
+    given(hashIndexConfig.getHashIndexes()).willReturn(List.of(List.of("firstname"), List.of("email")));
     given(indexHashService.generateCompositeIndexes(queryAttributes))
-        .willReturn(java.util.Collections.emptyMap());
+        .willReturn(Map.of("h:unknown", "hashed-unknown"));
 
     mockMvc
         .perform(
@@ -146,5 +158,44 @@ class HubRControllerTest {
 
     then(broadcastService).should(never()).fetchFromAllXiNodes(any());
     then(decryptionService).should(never()).decrypt(any());
+  }
+
+  @Test
+  void shouldKeepOnlyExactMatchingIndexWhenSubsetIndexAlsoExists() throws Exception {
+    Map<String, String> clearTextQuery =
+        Map.of(
+            "NOM_USA", "DOE",
+            "PRENOM1", "JANE",
+            "JONAIS", "15",
+            "MONAIS", "08",
+            "ANNAIS", "2001");
+
+    String group0 = "NOM_USA_PRENOM1_JONAIS_MONAIS_ANNAIS";
+    String group2 = "PRENOM1_JONAIS";
+
+    given(hashFunction.hash(anyString())).willAnswer(invocation -> "h:" + invocation.getArgument(0));
+    given(hashIndexConfig.getHashIndexes())
+        .willReturn(
+            List.of(
+                List.of("NOM_USA", "PRENOM1", "JONAIS", "MONAIS", "ANNAIS"),
+                List.of("IDETU"),
+                List.of("PRENOM1", "JONAIS")));
+
+    given(indexHashService.generateCompositeIndexes(clearTextQuery))
+        .willReturn(Map.of("h:" + group0, "hash-group0", "h:" + group2, "hash-group2"));
+    given(broadcastService.fetchFromAllXiNodes(Map.of("h:" + group0, "hash-group0")))
+        .willReturn(Collections.emptyList());
+    given(decryptionService.decrypt(Collections.emptyList())).willReturn(Collections.emptyList());
+
+    mockMvc
+        .perform(
+            post(ApiEndpoints.SEARCH)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(clearTextQuery)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$").isArray())
+        .andExpect(jsonPath("$.length()").value(0));
+
+    then(broadcastService).should().fetchFromAllXiNodes(Map.of("h:" + group0, "hash-group0"));
   }
 }

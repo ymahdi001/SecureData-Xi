@@ -2,14 +2,18 @@ package fr.pd2s.backend.controller;
 
 import fr.pd2s.backend.audit.AuditLogger;
 import fr.pd2s.backend.config.ApiEndpoints;
+import fr.pd2s.backend.config.HashIndexConfig;
+import fr.pd2s.backend.hashing.HashFunction;
 import fr.pd2s.backend.hashing.IndexHashService;
 import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
 import fr.pd2s.backend.service.BroadcastService;
 import fr.pd2s.backend.service.DecryptionService;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -40,6 +44,12 @@ public class HubRController {
   /** Service to log search and deposit operations for auditing purposes */
   private final AuditLogger auditLogger;
 
+  /** Composite index configuration used to match query fields with the right index group */
+  private final HashIndexConfig hashIndexConfig;
+
+  /** Hash function used to derive hashed composite keys from configured index groups */
+  private final HashFunction hashFunction;
+
   /**
    * Searches encrypted data stored on Xi nodes.
    *
@@ -61,6 +71,7 @@ public class HubRController {
 
     // compute hashed indexes from plain-text attributes locally
     Map<String, String> indexHashes = indexHashService.generateCompositeIndexes(queryAttributes);
+    indexHashes = keepOnlyExactMatchingIndex(indexHashes, queryAttributes);
 
     if (indexHashes == null || indexHashes.isEmpty()) {
       throw new ResponseStatusException(
@@ -75,5 +86,28 @@ public class HubRController {
         broadcastService.fetchFromAllXiNodes(indexHashes);
 
     return decryptionService.decrypt(allEncryptedRecords);
+  }
+
+  private Map<String, String> keepOnlyExactMatchingIndex(
+      Map<String, String> generatedIndexHashes, Map<String, String> queryAttributes) {
+
+    Set<String> queryFields = new HashSet<>(queryAttributes.keySet());
+    Set<String> exactGroupHashedKeys = new HashSet<>();
+
+    for (List<String> configuredGroup : hashIndexConfig.getHashIndexes()) {
+      Set<String> groupFields = new HashSet<>(configuredGroup);
+      if (groupFields.equals(queryFields)) {
+        String plainKey = String.join("_", configuredGroup);
+        exactGroupHashedKeys.add(hashFunction.hash(plainKey));
+      }
+    }
+
+    if (exactGroupHashedKeys.isEmpty()) {
+      return Map.of();
+    }
+
+    return generatedIndexHashes.entrySet().stream()
+        .filter(entry -> exactGroupHashedKeys.contains(entry.getKey()))
+        .collect(java.util.stream.Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
   }
 }
