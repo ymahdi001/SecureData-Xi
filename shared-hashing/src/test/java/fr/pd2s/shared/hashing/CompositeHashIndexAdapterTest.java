@@ -49,13 +49,13 @@ class CompositeHashIndexAdapterTest {
     Map<String, String> result = service.generateCompositeIndexes(attributes);
 
     assertEquals(2, result.size());
-    // hashed key = SHA-256("firstname_lastname"), hashed value = SHA-256("johndoe")
+    // hashed key = SHA-256("firstname_lastname"), hashed value = SHA-256("JohnDoe")
     assertEquals(
-      "c2713b62c903791bdefc5a6a99df04d4330de491bbc7a0ca6a5007337e4a6028",
+        "63d65bfe030ff5cbaac27bb8c9215bf7b1c635b3a8ed7ee9ad45eccf9e4b2e2f",
         result.get(keyFirstnameLastname));
-    // hashed key = SHA-256("email_city"), hashed value = SHA-256("john@example.comparis")
+    // hashed key = SHA-256("email_city"), hashed value = SHA-256("john@example.comParis")
     assertEquals(
-      "fb8f752d30a6e1a499edcb36904c92c35ec7f1bef791ce6d10253a185744e116",
+        "ab0411ddb87c35073660c43050d44d0016571d5032fc542e0a8397480617e0d8",
         result.get(keyEmailCity));
   }
 
@@ -111,19 +111,5 @@ class CompositeHashIndexAdapterTest {
     String hash2 = service.generateCompositeIndexes(attributes).get(keyFirstnameLastname);
 
     assertEquals(hash1, hash2);
-  }
-
-  @Test
-  void shouldGenerateSameHashRegardlessOfValueCase() {
-    HashFunctionSha256Adapter hashFn = new HashFunctionSha256Adapter();
-    String keyFirstnameLastname = hashFn.hash("firstname_lastname");
-
-    Map<String, String> attrsUpper = Map.of("firstname", "JOHN", "lastname", "DOE");
-    Map<String, String> attrsLower = Map.of("firstname", "john", "lastname", "doe");
-
-    String hashUpper = service.generateCompositeIndexes(attrsUpper).get(keyFirstnameLastname);
-    String hashLower = service.generateCompositeIndexes(attrsLower).get(keyFirstnameLastname);
-
-    assertEquals(hashLower, hashUpper);
   }
 }

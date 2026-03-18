@@ -2,7 +2,6 @@ package fr.pd2s.shared.hashing;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -59,7 +58,7 @@ public class CompositeHashIndexAdapter implements IndexHashService {
       if (value == null) {
         return null;
       }
-      sb.append(value.trim().toLowerCase(Locale.ROOT));
+      sb.append(value);
     }
     return sb.toString();
   }
