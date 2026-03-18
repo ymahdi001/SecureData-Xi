@@ -45,8 +45,8 @@ class HubRControllerTest {
   @Mock private BroadcastService broadcastService;
   @Mock private DecryptionService decryptionService;
   @Mock private AuditLogger auditLogger;
-    @Mock private HashIndexConfig hashIndexConfig;
-    @Mock private HashFunction hashFunction;
+  @Mock private HashIndexConfig hashIndexConfig;
+  @Mock private HashFunction hashFunction;
 
   @InjectMocks private HubRController hubRController;
 
@@ -61,10 +61,11 @@ class HubRControllerTest {
   @Test
   void shouldProcessSearchRequestAndReturnDecryptedData() throws Exception {
     Map<String, String> clearTextQuery = Map.of("firstname", "John");
-        Map<String, String> hashedQuery = Map.of("h:firstname", "hash-of-john");
+    Map<String, String> hashedQuery = Map.of("h:firstname", "hash-of-john");
 
-        given(hashFunction.hash(anyString())).willAnswer(invocation -> "h:" + invocation.getArgument(0));
-        given(hashIndexConfig.getHashIndexes()).willReturn(List.of(List.of("firstname")));
+    given(hashFunction.hash(anyString()))
+        .willAnswer(invocation -> "h:" + invocation.getArgument(0));
+    given(hashIndexConfig.getHashIndexes()).willReturn(List.of(List.of("firstname")));
 
     EncryptedDataRecord mockEncryptedRecord =
         EncryptedDataRecord.builder().id("1").tag("TAG1").encryptedPayload("cipher-data").build();
@@ -95,10 +96,11 @@ class HubRControllerTest {
   @Test
   void shouldReturnEmptyListWhenNoRecordsFoundOnXiNodes() throws Exception {
     Map<String, String> clearTextQuery = Map.of("email", "notfound@test.com");
-        Map<String, String> hashedQuery = Map.of("h:email", "hash-email");
+    Map<String, String> hashedQuery = Map.of("h:email", "hash-email");
 
-        given(hashFunction.hash(anyString())).willAnswer(invocation -> "h:" + invocation.getArgument(0));
-        given(hashIndexConfig.getHashIndexes()).willReturn(List.of(List.of("email")));
+    given(hashFunction.hash(anyString()))
+        .willAnswer(invocation -> "h:" + invocation.getArgument(0));
+    given(hashIndexConfig.getHashIndexes()).willReturn(List.of(List.of("email")));
 
     given(indexHashService.generateCompositeIndexes(clearTextQuery)).willReturn(hashedQuery);
     given(broadcastService.fetchFromAllXiNodes(hashedQuery)).willReturn(Collections.emptyList());
@@ -144,7 +146,8 @@ class HubRControllerTest {
   void shouldReturnBadRequestWhenHashedIndexesAreEmpty() throws Exception {
     Map<String, String> queryAttributes = Map.of("unknown", "value");
 
-    given(hashIndexConfig.getHashIndexes()).willReturn(List.of(List.of("firstname"), List.of("email")));
+    given(hashIndexConfig.getHashIndexes())
+        .willReturn(List.of(List.of("firstname"), List.of("email")));
     given(indexHashService.generateCompositeIndexes(queryAttributes))
         .willReturn(Map.of("h:unknown", "hashed-unknown"));
 
@@ -173,7 +176,8 @@ class HubRControllerTest {
     String group0 = "NOM_USA_PRENOM1_JONAIS_MONAIS_ANNAIS";
     String group2 = "PRENOM1_JONAIS";
 
-    given(hashFunction.hash(anyString())).willAnswer(invocation -> "h:" + invocation.getArgument(0));
+    given(hashFunction.hash(anyString()))
+        .willAnswer(invocation -> "h:" + invocation.getArgument(0));
     given(hashIndexConfig.getHashIndexes())
         .willReturn(
             List.of(
