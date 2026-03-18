@@ -37,10 +37,11 @@ services:
              mvn -Dmaven.test.skip=true -Dproject.build.directory=target-hubr spring-boot:run"
     environment:
       SERVER_PORT: 8080
-      XI_NODES_CONFIG_FILE: /workspace/src/main/resources/xi-list.json
+      XI_NODES_CONFIG_FILE: /workspace/config/xi-list.json
       SPRING_MONGODB_URI: mongodb://mongo:27017/pd2s_hubr
     volumes:
       - ./hub-r/backend:/workspace
+      - ./hub-r/config:/workspace/config
       - ./shared-hashing:/shared-hashing
       - ./shared-authentication:/shared-authentication
       - maven-cache:/root/.m2

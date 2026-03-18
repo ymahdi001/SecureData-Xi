@@ -20,7 +20,7 @@ public class DynamicXiProvider {
 
   private final ObjectMapper objectMapper;
 
-  @Value("${xi.nodes.config.file:xi-list.json}")
+  @Value("${xi.nodes.config.file:../config/xi-list.json}")
   private String configFilePath;
 
   private List<String> cachedList = new ArrayList<>();
