@@ -1,0 +1,61 @@
+@startuml Frontend Sequence Diagram - Deposit Data
+
+actor User
+participant "App" as App
+participant "DataDeposit" as DD
+participant "useDepositData" as UD
+participant "parseFile" as PF
+participant "dataApi" as DA
+participant "api" as API
+participant "Backend" as BE
+
+User -> App: Click "Upload Data"
+activate App
+App -> DD: Render DataDeposit
+activate DD
+
+User -> DD: Select file & enter tag
+DD -> DD: handleFileChange()
+DD -> DD: Validate file size (<1GB)
+
+User -> DD: Submit form
+DD -> DD: handleSubmit()
+DD -> DD: Validate file & tag
+
+DD -> UD: handleDepositData(file, tag)
+activate UD
+
+UD -> PF: parseFile(file)
+activate PF
+PF -> PF: Read file content
+PF -> PF: Split by newlines
+PF -> PF: Parse each JSON line
+PF -> PF: convertValuesToStrings()
+PF --> UD: Return ParsedFile
+deactivate PF
+
+UD -> UD: sendDataInChunks()
+loop For each chunk (5000 items)
+    UD -> DA: depositData(chunk)
+    activate DA
+    DA -> API: post('/deposit', data)
+    activate API
+    API -> BE: POST /api/deposit
+    activate BE
+    BE --> API: 200 OK
+    deactivate BE
+    API --> DA: void
+    deactivate API
+    DA --> UD: void
+    deactivate DA
+end
+
+UD --> DD: Success
+deactivate UD
+DD -> DD: Clear form
+DD -> DD: fetchDistinctTags()
+DD --> User: Show success message
+deactivate DD
+deactivate App
+
+@enduml

@@ -1,0 +1,78 @@
+@startuml Frontend Sequence Diagram - Delete Data
+
+actor User
+participant "App" as App
+participant "DeleteData" as DD
+participant "useDistinctTags" as UT
+participant "useDeleteData" as UD
+participant "dataApi" as DA
+participant "api" as API
+participant "Backend" as BE
+
+User -> App: Click "Delete Data"
+activate App
+App -> DD: Render DeleteData
+activate DD
+
+DD -> UT: fetchDistinctTags()
+activate UT
+UT -> DA: getDistinctTags()
+activate DA
+DA -> API: get('/tags')
+activate API
+API -> BE: GET /api/tags
+activate BE
+BE --> API: Return tags[]
+deactivate BE
+API --> DA: DistinctTagResponse
+deactivate API
+DA --> UT: tags[]
+deactivate DA
+UT --> DD: Update tags state
+deactivate UT
+
+DD --> User: Display tags dropdown
+
+User -> DD: Select tag & submit
+DD -> DD: handleSubmit()
+DD -> DD: Validate tag selection
+
+DD -> UD: handleDeleteData(tag)
+activate UD
+UD -> DA: deleteData(tag)
+activate DA
+DA -> API: del('/data/' + tag)
+activate API
+API -> BE: DELETE /api/data/:tag
+activate BE
+BE --> API: DeleteDataResponse
+deactivate BE
+API --> DA: DeleteDataResponse
+deactivate API
+DA --> UD: response.message
+deactivate DA
+UD --> DD: Success message
+deactivate UD
+
+DD -> UT: fetchDistinctTags()
+activate UT
+UT -> DA: getDistinctTags()
+activate DA
+DA -> API: get('/tags')
+activate API
+API -> BE: GET /api/tags
+activate BE
+BE --> API: Updated tags[]
+deactivate BE
+API --> DA: DistinctTagResponse
+deactivate API
+DA --> UT: tags[]
+deactivate DA
+UT --> DD: Update tags state
+deactivate UT
+
+DD --> User: Show success message
+deactivate DD
+deactivate App
+
+@enduml

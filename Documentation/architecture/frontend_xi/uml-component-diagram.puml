@@ -1,0 +1,79 @@
+@startuml Frontend Component Diagram
+
+skinparam componentStyle rectangle
+
+package "Frontend Application" {
+    
+    [App Component] as App
+    
+    package "Features" {
+        [DataDeposit Component] as DataDeposit
+        [DeleteData Component] as DeleteData
+    }
+    
+    package "Custom Hooks" {
+        [useDepositData] as HookDeposit
+        [useDeleteData] as HookDelete
+        [useDistinctTags] as HookTags
+    }
+    
+    package "Services Layer" {
+        [parseFile Service] as ParseFile
+        [dataApi Service] as DataApi
+        [api Service] as ApiService
+    }
+    
+    package "Type Definitions" {
+        [Types] as Types
+    }
+}
+
+cloud "Backend API" {
+    [POST /api/deposit] as DepositEndpoint
+    [DELETE /api/data/:tag] as DeleteEndpoint
+    [GET /api/tags] as TagsEndpoint
+}
+
+' Component Relations
+App --> DataDeposit : renders
+App --> DeleteData : renders
+
+DataDeposit --> HookDeposit : uses
+DataDeposit --> HookTags : uses
+
+DeleteData --> HookDelete : uses
+DeleteData --> HookTags : uses
+
+HookDeposit --> ParseFile : uses
+HookDeposit --> DataApi : uses
+
+HookDelete --> DataApi : uses
+HookTags --> DataApi : uses
+
+DataApi --> ApiService : uses
+ApiService --> Types : uses
+
+' API Relations
+ApiService --> DepositEndpoint : POST
+ApiService --> DeleteEndpoint : DELETE
+ApiService --> TagsEndpoint : GET
+
+note right of App
+    Main component managing
+    navigation between 
+    Upload and Delete modes
+end note
+
+note right of HookDeposit
+    Handles file parsing,
+    chunking (5000 items),
+    and sequential upload
+end note
+
+note right of ApiService
+    Generic HTTP client
+    with JWT authentication
+    and error handling
+end note
+
+@enduml

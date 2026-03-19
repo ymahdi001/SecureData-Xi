@@ -1,0 +1,135 @@
+@startuml Frontend Class Diagram
+
+' Components
+package "Components" {
+    class App {
+        - isDeleteMode: boolean
+        - isUploadMode: boolean
+        + setUploadMode(value: boolean): void
+        + setDeleteMode(value: boolean): void
+        + render(): JSX.Element
+    }
+    
+    class DataDeposit {
+        - file: File | null
+        - tag: string
+        - validationError: string
+        - fileInputRef: RefObject<HTMLInputElement>
+        + handleFileChange(e: ChangeEvent): void
+        + handleSubmit(e: FormEvent): Promise<void>
+        + render(): JSX.Element
+    }
+    
+    class DeleteData {
+        - tag: string
+        - validationError: string | null
+        + handleSubmit(e: FormEvent): Promise<void>
+        + render(): JSX.Element
+    }
+}
+
+' Custom Hooks
+package "Hooks" {
+    class useDepositData {
+        - error: string | null
+        - isDepositing: boolean
+        - message: string | null
+        + handleDepositData(file: File, tag: string): Promise<void>
+        - sendDataInChunks(data: ParsedFile, tag: string): Promise<void>
+    }
+    
+    class useDeleteData {
+        - errorDelete: string | null
+        - isDeleting: boolean
+        - message: string | null
+        + handleDeleteData(tag: string): Promise<void>
+    }
+    
+    class useDistinctTags {
+        - tags: string[]
+        - error: string | null
+        - isLoading: boolean
+        + fetchDistinctTags(): Promise<void>
+    }
+}
+
+' Services
+package "Services" {
+    class api {
+        - token: string
+        - headers: object
+        + get<T>(endpoint: string): Promise<T>
+        + post<T>(endpoint: string, body: unknown): Promise<T>
+        + del<T>(endpoint: string, body: unknown): Promise<T>
+        - handleResponse<T>(response: Response): Promise<T>
+    }
+    
+    class dataApi {
+        {static} + depositData(depositData: DepositDataRequest): Promise<void>
+        {static} + deleteData(tag: string): Promise<DeleteDataResponse>
+        {static} + getDistinctTags(): Promise<DistinctTagResponse>
+    }
+    
+    class parseFile {
+        {static} + parseFile(file: File): Promise<ParsedFile>
+        {static} - convertValuesToStrings(obj: Record): Record<string, string>
+    }
+}
+
+' Types
+package "Types" {
+    class ApiError <<interface>> {
+        + timestamp: string
+        + message: string
+        + status: number
+        + error: string
+    }
+    
+    class DepositDataRequest <<interface>> {
+        + listNonEncryptedData: ParsedFile
+        + tag: string
+    }
+    
+    class DeleteDataResponse <<interface>> {
+        + message: string
+    }
+    
+    class ParsedFile <<type>> {
+        Record<string, string>[]
+    }
+    
+    class DistinctTagResponse <<type>> {
+        string[]
+    }
+}
+
+' Relations
+App --> DataDeposit : uses
+App --> DeleteData : uses
+
+DataDeposit --> useDepositData : uses
+DataDeposit --> useDistinctTags : uses
+
+DeleteData --> useDeleteData : uses
+DeleteData --> useDistinctTags : uses
+
+useDepositData --> dataApi : uses
+useDepositData --> parseFile : uses
+useDepositData ..> DepositDataRequest : creates
+
+useDeleteData --> dataApi : uses
+useDeleteData ..> DeleteDataResponse : receives
+
+useDistinctTags --> dataApi : uses
+useDistinctTags ..> DistinctTagResponse : receives
+
+dataApi --> api : uses
+dataApi ..> DepositDataRequest : uses
+dataApi ..> DeleteDataResponse : returns
+dataApi ..> DistinctTagResponse : returns
+
+api ..> ApiError : throws
+
+parseFile ..> ParsedFile : returns
+
+@enduml

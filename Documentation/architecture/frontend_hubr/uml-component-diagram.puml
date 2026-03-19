@@ -1,0 +1,100 @@
+@startuml Frontend Component Diagram
+
+skinparam componentStyle rectangle
+
+package "Frontend Application" {
+    
+    [Main] as Main
+    [App] as App
+    
+    package "Pages" {
+        [Login] as LoginPage
+        [Register] as RegisterPage
+    }
+
+    package "Components" {
+        [SearchForm] as SearchForm
+        [AuthForm] as AuthForm
+    }
+    
+    package "Hooks" {
+        [useSearchData] as HookSearch
+        [useHashIndexes] as HookHashIndexes
+        [useAuth] as HookAuth
+    }
+    
+    package "Contexts" {
+        [AuthProvider] as AuthProvider
+        () "AuthContext" as AuthContextInterface
+    }
+    
+    package "Services" {
+        [searchApi] as SearchApi
+        [authApi] as AuthApi
+        [api] as ApiService
+    }
+    
+    package "Types" {
+        [types]
+    }
+}
+
+cloud "Backend API" {
+    [POST /api/search] as SearchEndpoint
+    [GET /api/hash-indexes] as HashIndexesEndpoint
+    [POST /api/auth/login] as LoginEndpoint
+    [POST /api/register] as RegisterEndpoint
+}
+
+' --- Relations (Alignées sur le diagramme de classes) ---
+
+' Structure Entrée
+Main --> AuthProvider : instantiates
+Main --> App : renders
+Main --> LoginPage : renders
+Main --> RegisterPage : renders
+
+' Context
+AuthProvider --|> AuthContextInterface : implements
+HookAuth ..> AuthContextInterface : consumes
+
+' Pages & Forms (Pattern Container/Presenter)
+LoginPage *-- AuthForm
+RegisterPage *-- AuthForm
+LoginPage ..> HookAuth
+RegisterPage ..> HookAuth
+
+' Search Flow
+App *-- SearchForm
+SearchForm ..> HookSearch
+SearchForm ..> HookHashIndexes
+
+' Hook to Services
+HookSearch ..> SearchApi
+HookHashIndexes ..> SearchApi
+HookAuth ..> AuthApi
+
+' Services to Core API
+SearchApi ..> ApiService
+AuthApi ..> ApiService
+ApiService ..> Types
+
+' API Relations (Backend)
+ApiService --> SearchEndpoint : POST
+ApiService --> HashIndexesEndpoint : GET
+ApiService --> LoginEndpoint : POST
+ApiService --> RegisterEndpoint : POST
+
+' --- Notes ---
+
+note right of AuthProvider
+    Manages JWT state 
+    and session storage
+end note
+
+note right of ApiService
+    Common fetch client 
+    handling headers & errors
+end note
+
+@enduml
