@@ -8,16 +8,11 @@ const API_URL = '/api';
  * @returns An object containing the get and post functions for making API requests.
  */
 export const api = () => {
-    /**
-     * Gets the current authorization headers with the token from sessionStorage.
-     */
-    const getHeaders = () => {
-        const token = sessionStorage.getItem('token');
-        const headers = {
-            'Content-Type': 'application/json',
-            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        };
-        return headers;
+    const token = localStorage.getItem('token');
+
+    const headers = {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
     };
 
     /**
@@ -47,7 +42,7 @@ export const api = () => {
     const get = async <T>(endpoint: string): Promise<T> => {
         const response = await fetch(`${API_URL}${endpoint}`, {
             method: 'GET',
-            headers: getHeaders(),
+            headers,
         });
 
         return handleResponse(response);
@@ -63,12 +58,22 @@ export const api = () => {
     const post = async <T>(endpoint: string, body: unknown, responseJson: boolean = true): Promise<T> => {
         const response = await fetch(`${API_URL}${endpoint}`, {
             method: 'POST',
-            headers: getHeaders(),
+            headers,
             body: JSON.stringify(body),
         });
 
         return handleResponse(response, responseJson);
     };
 
-    return { get, post };
+    const del = async <T>(endpoint: string, body: unknown): Promise<T> => {
+        const response = await fetch(`${API_URL}${endpoint}`, {
+            method: 'DELETE',
+            headers,
+            body: JSON.stringify(body),
+        });
+
+        return handleResponse(response);
+    };
+
+    return { get, post, del };
 }

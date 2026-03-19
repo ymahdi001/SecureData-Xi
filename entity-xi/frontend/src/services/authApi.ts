@@ -1,4 +1,4 @@
-import type { CreateUserRequest, LoginResponse } from "../types/auth";
+import type { CreateUserRequest, LoginRequest, LoginResponse } from "../types/auth";
 import { api } from "./api";
 
 /**
@@ -13,7 +13,7 @@ export const authApi = {
      * @param password - The password of the user.
      * @returns A promise that resolves to the authentication token if login is successful.
      */
-    login: async (credentials: CreateUserRequest): Promise<LoginResponse> => {
+    login: async (credentials: LoginRequest): Promise<LoginResponse> => {
         const response = await api().post<LoginResponse>('/auth/login', credentials);
         return response;
     },
