@@ -33,13 +33,11 @@ const SearchForm = () => {
         payload: parsePayloadJson(result.payloadJson),
     }));
 
-    const dynamicColumns = hashIndexes.length > 0
-        ? hashIndexes
-        : Array.from(
-            new Set(
-                parsedResults.flatMap((result) => Object.keys(result.payload))
-            )
-        );
+    const dynamicColumns = Array.from(
+        new Set(
+            parsedResults.flatMap((result) => Object.keys(result.payload))
+        )
+    );
     
     useEffect(() => {
         fetchHashIndexes();
