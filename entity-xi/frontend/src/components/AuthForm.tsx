@@ -1,13 +1,22 @@
 import { useState, type FormEvent } from "react";
 import "../styles/authStyles.css";
-import type { LoginRequest } from "../types/auth";
+import type { CreateUserRequest, LoginRequest } from "../types/auth";
 
-interface AuthFormProps {
+interface LoginAuthFormProps {
     title: string;
     buttonText: string;
-    isRegister?: boolean;
+    isRegister?: false;
     onSubmit: (credentials: LoginRequest) => Promise<void>;
 }
+
+interface RegisterAuthFormProps {
+    title: string;
+    buttonText: string;
+    isRegister: true;
+    onSubmit: (credentials: CreateUserRequest) => Promise<void>;
+}
+
+type AuthFormProps = LoginAuthFormProps | RegisterAuthFormProps;
 
 /**
  * The AuthForm component renders a form for user authentication (login or register).
@@ -17,7 +26,9 @@ interface AuthFormProps {
  * @param onSubmit - The function to call when the form is submitted, which takes the user's credentials as an argument.
  * @returns A JSX element representing the authentication form, including input fields for username and password, and a submit button. The form also handles errors and displays an error message if the authentication process fails.
  */
-const AuthForm = ({ title, buttonText, isRegister = false, onSubmit }: AuthFormProps) => {
+const AuthForm = (props: AuthFormProps) => {
+    const { title, buttonText } = props;
+    const isRegister = props.isRegister === true;
     const [credentials, setCredentials] = useState<LoginRequest>({ username: "", password: "" });
     const [confirmPassword, setConfirmPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
@@ -34,7 +45,15 @@ const AuthForm = ({ title, buttonText, isRegister = false, onSubmit }: AuthFormP
         }
 
         try {
-            await onSubmit(credentials);
+            if (props.isRegister) {
+                const registerPayload: CreateUserRequest = {
+                    ...credentials,
+                    role: "USER",
+                };
+                await props.onSubmit(registerPayload);
+            } else {
+                await props.onSubmit(credentials);
+            }
             setMessage("Authentication successful!");
             setError(null);
             setCredentials({ username: "", password: "" });

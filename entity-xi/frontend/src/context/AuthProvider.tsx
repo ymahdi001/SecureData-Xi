@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { authApi } from "../services/authApi";
-import type { LoginRequest, token } from "../types/auth";
+import type { CreateUserRequest, LoginRequest, token } from "../types/auth";
 import { AuthContext } from "./AuthContext";
 
 
@@ -15,13 +15,43 @@ import { AuthContext } from "./AuthContext";
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [token, setToken] = useState<token>(sessionStorage.getItem('token'));
 
+    const isAuthenticated = Boolean(token);
+
+    const isAdmin = (() => {
+        if (!token) {
+            return false;
+        }
+
+        try {
+            const payload = token.split('.')[1];
+            if (!payload) {
+                return false;
+            }
+
+            const decodedPayload = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+            const roleClaim = decodedPayload.role ?? decodedPayload.roles ?? decodedPayload.authorities;
+
+            if (Array.isArray(roleClaim)) {
+                return roleClaim.some((role) => typeof role === 'string' && role.toUpperCase().includes('ADMIN'));
+            }
+
+            if (typeof roleClaim === 'string') {
+                return roleClaim.toUpperCase().includes('ADMIN');
+            }
+
+            return false;
+        } catch {
+            return false;
+        }
+    })();
+
     const login = async (credentials: LoginRequest) => {
         const response = await authApi.login(credentials);
         setToken(response.token);
         sessionStorage.setItem('token', response.token);
     };
 
-    const register = async (credentials: LoginRequest) => {
+    const register = async (credentials: CreateUserRequest) => {
         await authApi.register(credentials);
     };
 
@@ -31,7 +61,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ token, login, register, logout }}>
+        <AuthContext.Provider value={{ token, isAuthenticated, isAdmin, login, register, logout }}>
             {children}
         </AuthContext.Provider>
     );
