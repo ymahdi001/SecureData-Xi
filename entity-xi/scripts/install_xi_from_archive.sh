@@ -217,7 +217,7 @@ main() {
 
   local temp_extract
   temp_extract="$(mktemp -d)"
-  trap 'rm -rf "$temp_extract"' EXIT
+  trap 'rm -rf "${work_dir:-}"' EXIT
 
   log "Extracting archive: $ARCHIVE_PATH"
   extract_archive "$ARCHIVE_PATH" "$temp_extract"
