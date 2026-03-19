@@ -13,23 +13,19 @@ class App {
 package "Components" {
     class SearchForm {
         - queryAttributes: SearchRequest
-        - searchResults: SearchResponse
-        - hashIndexes: HashIndexesResponse
-        - searchError: string | null
-        - hashIndexesError: string | null
-        - isLoading: boolean
-        + setQueryAttributes(attributes: SearchRequest): void
-        + fetchSearchResults(queryAttributes: SearchRequest): void
-        + fetchHashIndexes(): void
         + render(): JSX.Element
     }
     
     class AuthForm {
+        + title
+        + buttonText: string
+        + isRegister: boolean
+        + onSubmit(credentials: AuthRequest): Promise<void>
         - credentials: AuthRequest
         - confirmPassword: string
         - error: string | null
         - message: string | null
-        + handleSubmit(e: FormEvent): Promise<void>
+        - handleSubmit(e: FormEvent): Promise<void>
         + render(): JSX.Element
     }
 }
@@ -37,15 +33,15 @@ package "Components" {
 ' --- Custom Hooks ---
 package "Hooks" {
     class useSearchData {
-        - searchResults: SearchResponse
-        - error: string | null
-        - isLoading: boolean
+        + searchResults: SearchResponse
+        + error: string | null
+        + isLoading: boolean
         + fetchSearchResults(queryAttributes: SearchRequest): Promise<void>
     }
     
     class useHashIndexes {
-        - hashIndexes: HashIndexesResponse
-        - error: string | null
+        + hashIndexes: HashIndexesResponse
+        + error: string | null
         + fetchHashIndexes(): Promise<void>
     }
 
@@ -60,11 +56,10 @@ package "Hooks" {
 ' --- Services ---
 package "Services" {
     class api {
-        - token: string
-        - headers: object
+        - getHeaders(): Record<String, String>
+        - handleResponse<T>(response: Response): Promise<T>
         + get<T>(endpoint: string): Promise<T>
         + post<T>(endpoint: string, body: unknown): Promise<T>
-        - handleResponse<T>(response: Response): Promise<T>
     }
     
     class searchApi {

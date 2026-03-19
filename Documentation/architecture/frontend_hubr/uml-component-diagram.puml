@@ -93,8 +93,9 @@ note right of AuthProvider
 end note
 
 note right of ApiService
-    Common fetch client 
-    handling headers & errors
+    Generic HTTP client
+    with JWT authentication
+    and error handling
 end note
 
 @enduml
