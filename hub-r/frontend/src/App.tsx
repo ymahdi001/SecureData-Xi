@@ -4,7 +4,6 @@ function App() {
 
   return (
     <>
-      <h1>Hub-R</h1>
       <SearchForm />
     </>
   )
