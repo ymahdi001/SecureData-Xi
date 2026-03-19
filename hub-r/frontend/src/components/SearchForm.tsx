@@ -4,6 +4,21 @@ import { useSearchData } from "../hooks/useSearchData";
 import "../styles/SearchFormStyles.css";
 import type { SearchRequest } from "../types/types";
 
+const parsePayloadJson = (payloadJson: string): Record<string, string> => {
+    try {
+        const parsed = JSON.parse(payloadJson) as unknown;
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            return Object.fromEntries(
+                Object.entries(parsed).map(([key, value]) => [key, String(value)])
+            );
+        }
+    } catch {
+        // Ignore malformed payload and display an empty row.
+    }
+
+    return {};
+};
+
 /**
  * This component is responsible for managing the search functionality of the application. It uses the useSearchData and useHashIndexes hooks to fetch search results and hash indexes from the backend API, and manages the state of the search query and results.
  * @returns A JSX element that represents the search interface, including input fields for the search query and a display of the search results.
@@ -12,6 +27,19 @@ const SearchForm = () => {
     const { searchResults, error: searchError, isLoading, fetchSearchResults } = useSearchData();
     const { hashIndexes, error: hashIndexesError, fetchHashIndexes } = useHashIndexes();
     const [queryAttributes, setQueryAttributes] = useState<SearchRequest>({});
+
+    const parsedResults = searchResults.map((result) => ({
+        ...result,
+        payload: parsePayloadJson(result.payloadJson),
+    }));
+
+    const dynamicColumns = hashIndexes.length > 0
+        ? hashIndexes
+        : Array.from(
+            new Set(
+                parsedResults.flatMap((result) => Object.keys(result.payload))
+            )
+        );
     
     useEffect(() => {
         fetchHashIndexes();
@@ -48,27 +76,32 @@ const SearchForm = () => {
 
             {/* Render search results */}
             <div className="search-results">
-                {searchResults && searchResults.length > 0 &&
-                    searchResults.map((result, idx) => {
-                        return (
-                            <div key={idx} className="search-result">
-                                <div className="result-header">
-                                    {result.name ? <span className="name-badge">{result.name}</span> : null}
-                                    <span className="tag-badge">{result.tag}</span>
-                                </div>
-                                <div className="payload">
-                                    {Object.entries(typeof result.payloadJson === 'string'
-                                        ? JSON.parse(result.payloadJson)
-                                        : result.payloadJson).map(([key, value]) => (
-                                            <div key={key} className="payload-field">
-                                                <span className="field-key">{key}:</span>
-                                                <span className="field-value">{String(value)}</span>
-                                            </div>
+                {parsedResults.length > 0 && (
+                    <div className="results-table-wrapper">
+                        <table className="results-table">
+                            <thead>
+                                <tr>
+                                    {parsedResults.some((result) => Boolean(result.name)) ? <th>name</th> : null}
+                                    <th>tag</th>
+                                    {dynamicColumns.map((column) => (
+                                        <th key={column}>{column}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {parsedResults.map((result, idx) => (
+                                    <tr key={`${result.tag}-${idx}`}>
+                                        {parsedResults.some((row) => Boolean(row.name)) ? <td>{result.name ?? "-"}</td> : null}
+                                        <td>{result.tag}</td>
+                                        {dynamicColumns.map((column) => (
+                                            <td key={`${result.tag}-${idx}-${column}`}>{result.payload[column] ?? "-"}</td>
                                         ))}
-                                </div>
-                            </div>
-                        );
-                    })}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
             </div>
         </div>
     );

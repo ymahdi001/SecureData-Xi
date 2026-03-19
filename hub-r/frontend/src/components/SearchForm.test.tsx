@@ -13,6 +13,7 @@ vi.mock('../services/searchApi', () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+    vi.mocked(searchApi.getHashIndexes).mockResolvedValue([]);
 });
 
 describe('SearchForm Component', () => {
@@ -62,9 +63,9 @@ describe('SearchForm Component', () => {
 
         expect(await screen.findByText('Entity test')).toBeInTheDocument();
         expect(await screen.findByText('test-tag')).toBeInTheDocument();
-        expect(await screen.findByText('key1:')).toBeInTheDocument();
+        expect(await screen.findByRole('columnheader', { name: 'key1' })).toBeInTheDocument();
         expect(await screen.findByText('value1')).toBeInTheDocument();
-        expect(await screen.findByText('key2:')).toBeInTheDocument();
+        expect(await screen.findByRole('columnheader', { name: 'key2' })).toBeInTheDocument();
         expect(await screen.findByText('value2')).toBeInTheDocument();
     });
 
