@@ -37,6 +37,50 @@ git config core.hooksPath .githooks
 
 > This activates the `pre-commit` hook that automatically formats the code with Spotless before each commit.
 
+## Xi quick install from archive
+
+You can install Xi from an archive in one command:
+
+```bash
+chmod +x entity-xi/scripts/install_xi_from_archive.sh
+sudo entity-xi/scripts/install_xi_from_archive.sh --archive /path/to/xi-package.tar.gz
+```
+
+The script now supports 3 runtime modes:
+
+- `--runtime auto` (default):
+  - uses `docker-compose.xi.yml` if present in the archive
+  - otherwise uses `backend-*.jar` if present
+- `--runtime compose`: force Docker Compose mode
+- `--runtime jar`: force Java JAR mode (no Docker Compose)
+
+Useful options and examples:
+
+```bash
+# Reinstall quickly in the same folder
+sudo entity-xi/scripts/install_xi_from_archive.sh \
+	--archive /path/to/xi-package.tar.gz \
+	--install-dir /opt/pd2s-xi \
+	--project-name pd2s_xi \
+	--reinstall
+
+# Force non-compose install (jar mode)
+sudo entity-xi/scripts/install_xi_from_archive.sh \
+	--archive /path/to/entity-xi-0.2.0.tar.gz \
+	--runtime jar
+
+# Install files only (do not start services)
+sudo entity-xi/scripts/install_xi_from_archive.sh \
+	--archive /path/to/entity-xi-0.2.0.tar.gz \
+	--runtime jar \
+	--skip-start
+```
+
+Notes:
+
+- In `compose` mode, the script sets `COMPOSE_PROJECT_NAME` to keep stable Docker volume names across reinstalls.
+- In `jar` mode, only the Xi backend is started (requires `java` + a reachable MongoDB instance).
+
 
 ## Git / Commit Standards
 
