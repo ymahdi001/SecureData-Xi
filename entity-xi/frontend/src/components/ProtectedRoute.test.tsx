@@ -10,6 +10,8 @@ describe('ProtectedRoute', () => {
       <AuthContext.Provider
         value={{
           token: null,
+          isAuthenticated: false,
+          isAdmin: false,
           login: async () => {},
           register: async () => {},
           logout: () => {},
@@ -40,6 +42,7 @@ describe('ProtectedRoute', () => {
       <AuthContext.Provider
         value={{
           token: 'token',
+          isAuthenticated: true,
           isAdmin: false,
           login: async () => {},
           register: async () => {},

@@ -26,6 +26,8 @@ describe('Login', () => {
         vi.mocked(useAuth).mockReturnValue({
             login: vi.fn(),
             token: null,
+            isAuthenticated: false,
+            isAdmin: false,
             register: vi.fn(),
             logout: vi.fn(),
         });
@@ -45,6 +47,8 @@ describe('Login', () => {
         vi.mocked(useAuth).mockReturnValue({
             login: mockLogin,
             token: null,
+            isAuthenticated: false,
+            isAdmin: false,
             register: vi.fn(),
             logout: vi.fn(),
         });
@@ -73,6 +77,8 @@ describe('Login', () => {
         vi.mocked(useAuth).mockReturnValue({
             login: mockLogin,
             token: null,
+            isAuthenticated: false,
+            isAdmin: false,
             register: vi.fn(),
             logout: vi.fn(),
         });

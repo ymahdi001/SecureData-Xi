@@ -16,6 +16,8 @@ describe('Register', () => {
         vi.mocked(useAuth).mockReturnValue({
             login: vi.fn(),
             token: null,
+            isAuthenticated: false,
+            isAdmin: false,
             register: vi.fn(),
             logout: vi.fn(),
         });
@@ -30,6 +32,8 @@ describe('Register', () => {
         vi.mocked(useAuth).mockReturnValue({
             login: vi.fn(),
             token: null,
+            isAuthenticated: false,
+            isAdmin: false,
             register: mockRegister,
             logout: vi.fn(),
         });
@@ -42,7 +46,7 @@ describe('Register', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Register' }));
 
         await waitFor(() => {
-            expect(mockRegister).toHaveBeenCalledWith({ username: 'testuser', password: 'password123' });
+            expect(mockRegister).toHaveBeenCalledWith({ username: 'testuser', password: 'password123', role: 'USER' });
         });
     });
 

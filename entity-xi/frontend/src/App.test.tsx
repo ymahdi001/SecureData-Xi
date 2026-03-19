@@ -25,6 +25,7 @@ describe('App', () => {
           isAuthenticated: true,
           isAdmin: true,
           login: async () => {},
+          register: async () => {},
           logout: () => {},
         }}
       >
@@ -48,6 +49,7 @@ describe('App', () => {
           isAuthenticated: true,
           isAdmin: false,
           login: async () => {},
+          register: async () => {},
           logout: () => {},
         }}
       >
