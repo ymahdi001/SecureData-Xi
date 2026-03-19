@@ -24,7 +24,7 @@ Cette application permet de rechercher et récupérer des données stockés par 
 3. Configurer les paramètres dans le fichier `application.properties`. Vous devrez:
    - Configurer la connexion à MongoDB.
    - Configurer la clé privée (normalement déjà configurée par Hub-R). Vous devez utiliser la clé privée RSA correspondante à la clé publique fournie aux entités pour chiffrer les données. Voir la section "Clé RSA" ci-dessous pour plus de détails.
-   - Le port de l'application (par défaut 8080).
+   - Le port de l'application (par défaut 8082).
    - Le compte administrateur (par défaut admin/admin).
    - L'authentification JWT (secret, durée de validité des tokens).
    - Des commentaires sont présents dans le fichier pour vous guider dans la configuration.
@@ -38,7 +38,7 @@ java -jar hub-r.jar
 
 ## Utilisation
 
-Vous pouvez lancer l'application via le navigateur en accédant à `http://localhost:8080` (ou le port que vous avez configuré). Vous devrez vous connecter avec les identifiants administrateur que vous avez configurés. Une fois connecté, vous pourrez déposer des fichiers, les supprimer à l'aide de tags.
+Vous pouvez lancer l'application via le navigateur en accédant à `http://localhost:8082` (ou le port que vous avez configuré). Vous devrez vous connecter avec les identifiants administrateur que vous avez configurés. Une fois connecté, vous pourrez déposer des fichiers, les supprimer à l'aide de tags.
 
 ## Exemples de configuration
 
@@ -59,14 +59,14 @@ server: # Server configuration
 
 admin: # Admin credentials for accessing the application
     # Replace with your desired admin username and password. It's recommended to change these from the default values for security reasons.
-    username: ${ADMIN_USERNAME:admin}
-    password: ${ADMIN_PASSWORD:adminpass}
+    username: admin
+    password: admin_password_here
 
 application:
     security:
         jwt: # JWT configuration for securing the application
-            secret-key: ${JWT_SECRET_KEY:your_jwt_secret_key_here}
-            expiration: ${JWT_EXPIRATION:your_jwt_expiration_time_in_milliseconds_here}
+            secret-key: your_jwt_secret_key_here
+            expiration: time_in_milliseconds_here
 
 rsa: # Replace with your actual RSA private key
     private-key: rsa_private_key_here
@@ -77,10 +77,10 @@ rsa: # Replace with your actual RSA private key
 ```properties
 # Hash Index Configuration Properties
 # Liste des champs indexés
-hash-index.fields=NOM_USA,PRENOM1,JONAIS,MONAIS,ANNAIS,IDETU
+hash-index.fields=firstname,lastname,email,city
 # Combinaisons de champs pour les indexes de hachage
-hash-index.hash-indexes[0]=NOM_USA,PRENOM1,JONAIS,MONAIS,ANNAIS
-hash-index.hash-indexes[1]=IDETU
+hash-index.hash-indexes[0]=firstname,lastname
+hash-index.hash-indexes[1]=email,city
 ```
 
 ### xi-list.json
@@ -116,5 +116,3 @@ Vous pouvez utiliser la commande suivante pour convertir la clé privée/publiqu
 ```
 
 Vous pouvez ensuite copier le contenu de `private_key.pem` et `public_key.pem` dans les fichiers de configuration respectifs.
-
-## Réinstallation de l'application

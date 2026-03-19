@@ -62,18 +62,18 @@ rsa: # Remplacez par votre clé publique RSA réelle
 
 server: # Configuration du serveur
    # Le port sur lequel l'application sera lancée (par défaut 8080)
-   port: ${SERVER_PORT:8080}
+   port: $8080
 
 admin: # Identifiants administrateur
    # Changez ces valeurs par défaut pour plus de sécurité
-   username: ${ADMIN_USERNAME:admin}
-   password: ${ADMIN_PASSWORD:adminpass}
+   username: admin
+   password: admin_password_here
 
 application:
    security:
       jwt: # Configuration JWT
-         secret-key: ${JWT_SECRET_KEY:yout_secret_key_here}
-         expiration: ${JWT_EXPIRATION:7200000}
+         secret-key: your_jwt_secret_key_here
+         expiration: time_in_milliseconds_here
 ```
 
 ### hash-index-config.properties
