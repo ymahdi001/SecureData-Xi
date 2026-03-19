@@ -119,6 +119,36 @@ Notes:
 - In compose mode, backup/restore uses the `mongo` service via Docker Compose.
 - In local/jar mode, backup/restore uses `mongodump` and `mongorestore` installed on the host.
 
+## Verify Xi after reinstall
+
+Use this script to validate that Xi is working after reinstall/restore:
+
+- `entity-xi/scripts/verify_xi_after_reinstall.sh`
+
+Examples:
+
+```bash
+# Auto-detect mode and backend URL
+sudo entity-xi/scripts/verify_xi_after_reinstall.sh \
+	--install-dir /opt/pd2s-xi
+
+# Force compose mode
+sudo entity-xi/scripts/verify_xi_after_reinstall.sh \
+	--install-dir /opt/pd2s-xi \
+	--runtime compose
+
+# Force local/jar mode with explicit Mongo URI
+sudo entity-xi/scripts/verify_xi_after_reinstall.sh \
+	--install-dir /opt/pd2s-xi \
+	--runtime local \
+	--mongo-uri mongodb://localhost:27017/pd2s
+```
+
+The verification checks:
+
+- Backend availability via `POST /api/fetch`
+- MongoDB connectivity (`ping`) in compose or local mode
+
 
 ## Git / Commit Standards
 
