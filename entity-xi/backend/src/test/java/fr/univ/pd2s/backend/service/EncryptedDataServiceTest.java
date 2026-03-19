@@ -456,9 +456,9 @@ class EncryptedDataServiceTest {
             "firstname_lastname", "other",
             "email_city", "zzz"));
 
-    when(repository.findAll()).thenReturn(List.of(ed1, ed2));
-
     Map<String, String> searchIndex = Map.of("firstname_lastname", "hash1");
+
+    when(repository.searchByHashedIndexes(searchIndex)).thenReturn(List.of(ed1));
 
     List<EncryptedDataResponse> results = service.searchByIndex(searchIndex);
 
@@ -480,9 +480,9 @@ class EncryptedDataServiceTest {
             "firstname_lastname", "hash1",
             "email_city", "hash3"));
 
-    when(repository.findAll()).thenReturn(List.of(ed1, ed2));
-
     Map<String, String> searchIndex = Map.of("firstname_lastname", "hash1");
+
+    when(repository.searchByHashedIndexes(searchIndex)).thenReturn(List.of(ed1, ed2));
 
     List<EncryptedDataResponse> results = service.searchByIndex(searchIndex);
 
@@ -503,9 +503,9 @@ class EncryptedDataServiceTest {
             "firstname_lastname", "hash1",
             "email_city", "hash3"));
 
-    when(repository.findAll()).thenReturn(List.of(ed1, ed2));
-
     Map<String, String> searchIndex = Map.of("firstname_lastname", "hash1");
+
+    when(repository.searchByHashedIndexes(searchIndex)).thenReturn(List.of(ed1, ed2));
 
     List<EncryptedDataResponse> results = service.searchByIndex(searchIndex);
 
@@ -528,9 +528,9 @@ class EncryptedDataServiceTest {
             "month_of_birth", "hash(10)",
             "age", "hash(1)"));
 
-    when(repository.findAll()).thenReturn(List.of(ed1, ed2));
-
     Map<String, String> searchIndex = Map.of("month_of_birth", "hash(1)");
+
+    when(repository.searchByHashedIndexes(searchIndex)).thenReturn(List.of(ed1));
 
     List<EncryptedDataResponse> results = service.searchByIndex(searchIndex);
     assertEquals(1, results.size());
@@ -551,9 +551,9 @@ class EncryptedDataServiceTest {
             "firstname_lastname", "noMatchHash3",
             "email_city", "noMatchHash4"));
 
-    when(repository.findAll()).thenReturn(List.of(ed1, ed2));
-
     Map<String, String> searchIndex = Map.of("firstname_lastname", "hash");
+
+    when(repository.searchByHashedIndexes(searchIndex)).thenReturn(List.of());
 
     List<EncryptedDataResponse> results = service.searchByIndex(searchIndex);
     assertEquals(0, results.size());

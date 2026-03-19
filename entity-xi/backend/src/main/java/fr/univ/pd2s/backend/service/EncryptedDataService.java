@@ -105,10 +105,7 @@ public class EncryptedDataService {
    * @return list of matching encrypted data records
    */
   public List<EncryptedDataResponse> searchByIndex(Map<String, String> indexHash) {
-    List<EncryptedData> matches =
-        repository.findAll().stream()
-            .filter(ed -> ed.getIndexHash().entrySet().containsAll(indexHash.entrySet()))
-            .toList();
+    List<EncryptedData> matches = repository.searchByHashedIndexes(indexHash);
 
     List<EncryptedDataResponse> response =
         matches.stream()
