@@ -81,6 +81,44 @@ Notes:
 - In `compose` mode, the script sets `COMPOSE_PROJECT_NAME` to keep stable Docker volume names across reinstalls.
 - In `jar` mode, only the Xi backend is started (requires `java` + a reachable MongoDB instance).
 
+## Xi backup and quick restore (MongoDB + config)
+
+Use these scripts to copy Xi data and configuration for fast disaster recovery:
+
+- `entity-xi/scripts/backup_xi_state.sh`
+- `entity-xi/scripts/restore_xi_state.sh`
+
+Examples:
+
+```bash
+# Create a backup archive (auto-detect compose/local mode)
+sudo entity-xi/scripts/backup_xi_state.sh \
+	--install-dir /opt/pd2s-xi \
+	--output /opt/pd2s-xi/backups/xi-backup-$(date +%Y%m%d-%H%M%S).tar.gz
+
+# Restore everything (MongoDB + config)
+sudo entity-xi/scripts/restore_xi_state.sh \
+	--backup /opt/pd2s-xi/backups/xi-backup-YYYYMMDD-HHMMSS.tar.gz \
+	--install-dir /opt/pd2s-xi
+
+# Restore only database
+sudo entity-xi/scripts/restore_xi_state.sh \
+	--backup /opt/pd2s-xi/backups/xi-backup-YYYYMMDD-HHMMSS.tar.gz \
+	--install-dir /opt/pd2s-xi \
+	--skip-config
+
+# Restore only config files
+sudo entity-xi/scripts/restore_xi_state.sh \
+	--backup /opt/pd2s-xi/backups/xi-backup-YYYYMMDD-HHMMSS.tar.gz \
+	--install-dir /opt/pd2s-xi \
+	--skip-db
+```
+
+Notes:
+
+- In compose mode, backup/restore uses the `mongo` service via Docker Compose.
+- In local/jar mode, backup/restore uses `mongodump` and `mongorestore` installed on the host.
+
 
 ## Git / Commit Standards
 
