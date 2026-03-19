@@ -9,6 +9,18 @@ It allows a **central hub (R)** to query and retrieve data from multiple **distr
 - **GDPR-compliant**: secure deletion and traceability.
 
 ---
+## Table of Contents
+
+1. [Project Structure](#project-structure)
+2. [Prerequisites](#prerequisites)
+3. [Development Installation](#development-installation)
+4. [Running the Project](#running-the-project)
+5. [Tests and Coverage](#tests-and-coverage)
+6. [Git / Commit Standards](#git--commit-standards)
+7. [Contribution](#contribution)
+8. [Technologies Used](#technologies-used)
+9. [Authors / Supervision](#authors--supervision)
+----
 
 ## Project Structure
 ```
@@ -22,133 +34,69 @@ It allows a **central hub (R)** to query and retrieve data from multiple **distr
 ```
 
 ---
+## Prerequisites
 
-## Installation (Backend)
+- **Java JDK 21+**
+- **MongoDB**
+- **Node.js / npm** (for frontend)
+- **Maven** (or Gradle)
+------
+
+## Development Installation
 
 1. Clone the project:
+
 ```bash
-git clone <project-url>  TODO to complet
+git clone https://gitlab.emi.u-bordeaux.fr/pfe-data-network/projet
+cd <projet>
 ```
 
-2. Enable Git hooks (once after cloning):
+2. Enable Git hooks (Husky)
+
 ```bash
 git config core.hooksPath .githooks
 ```
+This activates the pre-commit hook that automatically formats the code with Spotless before each commit.
 
-> This activates the `pre-commit` hook that automatically formats the code with Spotless before each commit.
+3. Backend Configuration
 
-## Xi quick install from archive
+Copy or modify configuration files as needed:
 
-You can install Xi from an archive in one command:
+- `hub-r/backend/application.yml`
+- `hub-r/backend/hash-index-config.properties`
+- `entity-xi/backend/application.yml`
+- `entity-xi/backend/hash-index-config.properties`
+- `entity-xi/backend/xi-list.json`
 
+## Running the Project
+
+### Backend
+
+#### Hub-R
 ```bash
-chmod +x entity-xi/scripts/install_xi_from_archive.sh
-sudo entity-xi/scripts/install_xi_from_archive.sh --archive /path/to/xi-package.tar.gz
+cd hub-r/backend
+mvn spring-boot:run
 ```
 
-The script now supports 3 runtime modes:
-
-- `--runtime auto` (default):
-  - uses `docker-compose.xi.yml` if present in the archive
-  - otherwise uses `backend-*.jar` if present
-- `--runtime compose`: force Docker Compose mode
-- `--runtime jar`: force Java JAR mode (no Docker Compose)
-
-Useful options and examples:
-
+#### Entity-Xi
 ```bash
-# Reinstall quickly in the same folder
-sudo entity-xi/scripts/install_xi_from_archive.sh \
-	--archive /path/to/xi-package.tar.gz \
-	--install-dir /opt/pd2s-xi \
-	--project-name pd2s_xi \
-	--reinstall
-
-# Force non-compose install (jar mode)
-sudo entity-xi/scripts/install_xi_from_archive.sh \
-	--archive /path/to/entity-xi-0.2.0.tar.gz \
-	--runtime jar
-
-# Install files only (do not start services)
-sudo entity-xi/scripts/install_xi_from_archive.sh \
-	--archive /path/to/entity-xi-0.2.0.tar.gz \
-	--runtime jar \
-	--skip-start
+cd entity-xi/backend
+mvn spring-boot:run
 ```
 
-Notes:
+## Tests and Coverage
 
-- In `compose` mode, the script sets `COMPOSE_PROJECT_NAME` to keep stable Docker volume names across reinstalls.
-- In `jar` mode, only the Xi backend is started (requires `java` + a reachable MongoDB instance).
-
-## Xi backup and quick restore (MongoDB + config)
-
-Use these scripts to copy Xi data and configuration for fast disaster recovery:
-
-- `entity-xi/scripts/backup_xi_state.sh`
-- `entity-xi/scripts/restore_xi_state.sh`
-
-Examples:
+Run unit tests and generate JaCoCo coverage report:
 
 ```bash
-# Create a backup archive (auto-detect compose/local mode)
-sudo entity-xi/scripts/backup_xi_state.sh \
-	--install-dir /opt/pd2s-xi \
-	--output /opt/pd2s-xi/backups/xi-backup-$(date +%Y%m%d-%H%M%S).tar.gz
-
-# Restore everything (MongoDB + config)
-sudo entity-xi/scripts/restore_xi_state.sh \
-	--backup /opt/pd2s-xi/backups/xi-backup-YYYYMMDD-HHMMSS.tar.gz \
-	--install-dir /opt/pd2s-xi
-
-# Restore only database
-sudo entity-xi/scripts/restore_xi_state.sh \
-	--backup /opt/pd2s-xi/backups/xi-backup-YYYYMMDD-HHMMSS.tar.gz \
-	--install-dir /opt/pd2s-xi \
-	--skip-config
-
-# Restore only config files
-sudo entity-xi/scripts/restore_xi_state.sh \
-	--backup /opt/pd2s-xi/backups/xi-backup-YYYYMMDD-HHMMSS.tar.gz \
-	--install-dir /opt/pd2s-xi \
-	--skip-db
+mvn clean test
 ```
-
-Notes:
-
-- In compose mode, backup/restore uses the `mongo` service via Docker Compose.
-- In local/jar mode, backup/restore uses `mongodump` and `mongorestore` installed on the host.
-
-## Verify Xi after reinstall
-
-Use this script to validate that Xi is working after reinstall/restore:
-
-- `entity-xi/scripts/verify_xi_after_reinstall.sh`
-
-Examples:
-
+Check code formatting and static analysis:
 ```bash
-# Auto-detect mode and backend URL
-sudo entity-xi/scripts/verify_xi_after_reinstall.sh \
-	--install-dir /opt/pd2s-xi
-
-# Force compose mode
-sudo entity-xi/scripts/verify_xi_after_reinstall.sh \
-	--install-dir /opt/pd2s-xi \
-	--runtime compose
-
-# Force local/jar mode with explicit Mongo URI
-sudo entity-xi/scripts/verify_xi_after_reinstall.sh \
-	--install-dir /opt/pd2s-xi \
-	--runtime local \
-	--mongo-uri mongodb://localhost:27017/pd2s
+mvn spotless:check
+mvn checkstyle:check
+mvn spotbugs:check
 ```
-
-The verification checks:
-
-- Backend availability via `POST /api/fetch`
-- MongoDB connectivity (`ping`) in compose or local mode
-
 
 ## Git / Commit Standards
 
@@ -164,19 +112,26 @@ Example:
 feat(project): Create backend folders for entity-xi and hub-r
 ```
 
-##  Technologies Used
+## Contribution
 
-- Java Spring Boot (backend)
+1. Create a branch `feature/<feature-name>` from `dev` or `main`.
+2. Implement your changes / fixes.
+3. Ensure all tests pass and code is properly formatted.
+4. Commit using the correct commit format.
+5. Push your branch and create a Merge Request (or Pull Request).
 
-- AES / RSA / SHA256 for security
+## Technologies Used
 
-- (frontend) ----- TODO to complet
+- **Backend:** Java + Spring Boot
+- **Frontend:** React
+- **Security:** AES-GCM, RSA, SHA-256
+- **Database:** MongoDB
+- **Testing and Code Quality:**
+  - Backend: JUnit, JaCoCo, Spotless, Checkstyle, SpotBugs
+  - Frontend: Vitest, React Testing Library
+- **Git / CI:** GitLab, Husky, Commitlint
 
-- Git + Husky + Commitlint for commit quality
+## Authors / Supervision
 
-
-## Author / Team
-
-- PFE 2025-2026 Team
-
-- Project supervised by: M.David Auber
+- **PFE 2025-2026 Team**
+- **Project supervised by:** M. David Auber

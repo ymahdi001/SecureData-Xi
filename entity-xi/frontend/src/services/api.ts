@@ -8,11 +8,17 @@ const API_URL = '/api';
  * @returns An object containing the get and post functions for making API requests.
  */
 export const api = () => {
-    const token = localStorage.getItem('token');
 
-    const headers = {
-        'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+    /**
+     * Sets the headers for the API requests, including the Authorization header if a token is present in sessionStorage.
+     * @returns The headers object for the API requests.
+     */
+    const getHeaders = () => {
+        const token = sessionStorage.getItem('token');
+        return {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        };
     };
 
     /**
@@ -42,7 +48,7 @@ export const api = () => {
     const get = async <T>(endpoint: string): Promise<T> => {
         const response = await fetch(`${API_URL}${endpoint}`, {
             method: 'GET',
-            headers,
+            headers: getHeaders(),
         });
 
         return handleResponse(response);
@@ -58,17 +64,23 @@ export const api = () => {
     const post = async <T>(endpoint: string, body: unknown, responseJson: boolean = true): Promise<T> => {
         const response = await fetch(`${API_URL}${endpoint}`, {
             method: 'POST',
-            headers,
+            headers: getHeaders(),
             body: JSON.stringify(body),
         });
 
         return handleResponse(response, responseJson);
     };
 
+    /**
+     * Makes a DELETE request to the specified API endpoint with the provided body.
+     * @param endpoint - The API endpoint to send the DELETE request to.
+     * @param body - The data to be sent in the body of the DELETE request.
+     * @returns A promise that resolves to the parsed JSON data from the response.
+     */
     const del = async <T>(endpoint: string, body: unknown): Promise<T> => {
         const response = await fetch(`${API_URL}${endpoint}`, {
             method: 'DELETE',
-            headers,
+            headers: getHeaders(),
             body: JSON.stringify(body),
         });
 

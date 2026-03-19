@@ -26,12 +26,16 @@ package "Decryption Adapters" {
         + decryptKey(encryptedKeyBase64 : String) : byte[]
     }
 
-    class AesGcmDecryptAdapter implements SymmetricDecryptService {
+    class AesGcmDecryptAdapter {
         + decrypt(encryptedPayload, aesKey, iv) : String
     }
-    class RsaPrivateKeyAdapter implements AsymmetricDecryptService {
+    class RsaPrivateKeyAdapter {
         + decryptKey(encryptedKeyBase64) : byte[]
     }
+
+    ' Liaison d'implémentation claire
+    AesGcmDecryptAdapter ..|> SymmetricDecryptService
+    RsaPrivateKeyAdapter ..|> AsymmetricDecryptService
 }
 
 package "Model" {
@@ -57,8 +61,6 @@ package "Model" {
 HubRController --> DecryptionService : uses
 DecryptionService --> SymmetricDecryptService : uses
 DecryptionService --> AsymmetricDecryptService : uses
-AesGcmDecryptAdapter ..|> SymmetricDecryptService
-RsaPrivateKeyAdapter ..|> AsymmetricDecryptService
 DecryptionService --> DecryptedDataResponse : returns
 DecryptionService --> EncryptedDataRecord : consumes
 

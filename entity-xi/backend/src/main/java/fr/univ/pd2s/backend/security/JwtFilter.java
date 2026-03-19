@@ -3,6 +3,7 @@ package fr.univ.pd2s.backend.security;
 import fr.univ.pd2s.backend.model.JwtUserAdapter;
 import fr.univ.pd2s.backend.model.User;
 import fr.univ.pd2s.common_auth.exception.InvalidTokenException;
+import fr.univ.pd2s.common_auth.exception.TokenExpiredException;
 import fr.univ.pd2s.common_auth.model.JwtUser;
 import fr.univ.pd2s.common_auth.service.JwtService;
 import jakarta.servlet.FilterChain;
@@ -79,6 +80,10 @@ public class JwtFilter extends OncePerRequestFilter {
       // Exceptions like InvalidTokenException must be caught here because
       // filters run before controllers, so @ExceptionHandler cannot handle them.
       // We return 401 and clear the security context for invalid tokens.
+      SecurityContextHolder.clearContext();
+      response.sendError(HttpServletResponse.SC_UNAUTHORIZED, ex.getMessage());
+    } catch (TokenExpiredException ex) {
+      // Handle expired token exception
       SecurityContextHolder.clearContext();
       response.sendError(HttpServletResponse.SC_UNAUTHORIZED, ex.getMessage());
     }

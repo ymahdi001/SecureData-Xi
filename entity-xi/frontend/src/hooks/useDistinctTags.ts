@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { dataApi } from '../services/dataApi';
 
 /**
@@ -16,7 +16,7 @@ export const useDistinctTags = () => {
     /**
      * Fetches the distinct tags from the backend API and updates the state accordingly. It handles loading and error states to provide feedback to the user.
      */
-    const fetchDistinctTags = async () => {
+    const fetchDistinctTags = useCallback(async () => {
         setIsLoading(true);
         setError(null);
         setTags([]);
@@ -28,7 +28,7 @@ export const useDistinctTags = () => {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [getDistinctTags]);
 
     return { tags, fetchDistinctTags, isLoading, error };
 }
