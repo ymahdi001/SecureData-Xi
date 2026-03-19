@@ -6,6 +6,7 @@ import fr.univ.pd2s.backend.model.JwtUserAdapter;
 import fr.univ.pd2s.backend.model.User;
 import fr.univ.pd2s.backend.model.UserRequest;
 import fr.univ.pd2s.backend.repository.UserRepository;
+import fr.univ.pd2s.backend.utils.Role;
 import fr.univ.pd2s.common_auth.exception.UsernameAlreadyExistsException;
 import fr.univ.pd2s.common_auth.model.JwtUser;
 import fr.univ.pd2s.common_auth.service.JwtService;
@@ -52,10 +53,13 @@ public class AuthenticationService {
     if (exists) {
       throw new UsernameAlreadyExistsException(request.username());
     }
+    final Role role = request.role() != null ? request.role() : Role.USER;
+
     var user =
         User.builder()
             .username(request.username())
             .password(passwordEncoder.encode(request.password()))
+            .role(role)
             // .plainPassword(request.getPlainPassword())
 
             .build();

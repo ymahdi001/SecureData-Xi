@@ -17,7 +17,7 @@ export const DeleteData = () => {
 
     useEffect(() => {
         fetchDistinctTags();
-    }, []);
+    }, [fetchDistinctTags]);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
