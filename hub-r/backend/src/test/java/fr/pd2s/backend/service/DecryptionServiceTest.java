@@ -140,6 +140,28 @@ class DecryptionServiceTest {
   }
 
   @Test
+  void shouldPreserveOriginOfRecords() throws Exception {
+    EncryptedDataRecord record =
+        EncryptedDataRecord.builder()
+            .tag("tag1")
+            .encryptedKs("encryptedKey")
+            .encryptedPayload("payload")
+            .origin("X1")
+            .iv("ivBase64")
+            .build();
+
+    byte[] mockedAesKey = new byte[16];
+    when(rsaService.decryptKey("encryptedKey")).thenReturn(mockedAesKey);
+    when(aesService.decrypt(eq("payload"), eq(mockedAesKey), any()))
+        .thenReturn("{\"hello\":\"world\"}");
+
+    List<DecryptedDataResponse> results = decryptionService.decrypt(List.of(record));
+
+    assertEquals(1, results.size(), "The service must return 1 results.");
+    assertEquals("X1", results.get(0).origin());
+  }
+
+  @Test
   @Tag("performance")
   @EnabledIfSystemProperty(named = "runPerf", matches = "true")
   void shouldHandleLargeVolumeOfRecordsWithinTimeLimit() throws Exception {

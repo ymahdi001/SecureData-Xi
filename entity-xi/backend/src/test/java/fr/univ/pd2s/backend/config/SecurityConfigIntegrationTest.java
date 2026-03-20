@@ -27,7 +27,7 @@ class SecurityConfigIntegrationTest {
   // -------------------- CONSTANTS --------------------
   private static final String URL_LOGIN = ApiEndoints.LOGIN;
   private static final String URL_FETCH = ApiEndoints.FETCH;
-  private static final String URL_PRIVATE = "/private/resource";
+  private static final String URL_PRIVATE = "/api/private/resource";
 
   private static final String TEST_USERNAME = "test";
   private static final String TEST_PASSWORD = "123456";

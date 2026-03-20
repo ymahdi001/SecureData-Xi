@@ -2,6 +2,7 @@ package fr.pd2s.backend.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.pd2s.backend.model.Xi;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -23,11 +24,11 @@ public class DynamicXiProvider {
   @Value("${xi.nodes.config.file:xi-list.json}")
   private String configFilePath;
 
-  private List<String> cachedList = new ArrayList<>();
+  private List<Xi> cachedList = new ArrayList<>();
   private long lastModifiedTime = 0;
 
   /** Returns the list of base URLs */
-  public List<String> getXiListUrls() {
+  public List<Xi> getXiListUrls() {
     File configFile = new File(configFilePath);
 
     if (!configFile.exists()) {
@@ -44,7 +45,7 @@ public class DynamicXiProvider {
   private synchronized void reloadList(File file) {
     if (file.lastModified() > lastModifiedTime) {
       try {
-        cachedList = objectMapper.readValue(file, new TypeReference<List<String>>() {});
+        cachedList = objectMapper.readValue(file, new TypeReference<List<Xi>>() {});
         lastModifiedTime = file.lastModified();
       } catch (IOException e) {
       }

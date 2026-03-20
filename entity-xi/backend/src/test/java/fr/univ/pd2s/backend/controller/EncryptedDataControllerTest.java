@@ -1,5 +1,6 @@
 package fr.univ.pd2s.backend.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -11,7 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import fr.univ.pd2s.backend.model.DepositStatistics;
-import fr.univ.pd2s.backend.model.EncryptedData;
+import fr.univ.pd2s.backend.model.EncryptedDataResponse;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
 import fr.univ.pd2s.backend.service.EncryptedDataService;
@@ -26,6 +27,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
@@ -193,12 +195,8 @@ class EncryptedDataControllerTest {
             "firstname", "hashed-firstname-123",
             "lastname", "hashed-lastname-456");
 
-    EncryptedData mockRecord =
-        EncryptedData.builder()
-            .id("1")
-            .tag("tag1")
-            .encryptedPayload("encrypted-payload-xyz")
-            .build();
+    EncryptedDataResponse mockRecord =
+        new EncryptedDataResponse("id1", "encrypted-payload-xyz", "ks", "iv", "tag1", "checksum1");
 
     when(encryptionService.searchByIndex(indexHashes)).thenReturn(List.of(mockRecord));
 
@@ -209,7 +207,7 @@ class EncryptedDataControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$").isArray())
         .andExpect(jsonPath("$.length()").value(1))
-        .andExpect(jsonPath("$[0].id").value("1"))
+        .andExpect(jsonPath("$[0].id").value("id1"))
         .andExpect(jsonPath("$[0].tag").value("tag1"));
 
     verify(encryptionService).searchByIndex(indexHashes);
@@ -251,6 +249,34 @@ class EncryptedDataControllerTest {
         .andExpect(status().isBadRequest());
 
     verify(encryptionService, never()).searchByIndex(any());
+  }
+
+  @Test
+  void testFetchByMultipleHashes_ShouldNotExposePlaintextContent() throws Exception {
+    String sensitivePlainValue = "RIB-SECRET-123456789";
+    Map<String, String> indexHashes = Map.of("rib", "hashed-rib-123");
+
+    EncryptedDataResponse mockRecord =
+        new EncryptedDataResponse("id1", "encrypted-payload-xyz", "ks", "iv", "tag1", "checksum1");
+
+    when(encryptionService.searchByIndex(indexHashes)).thenReturn(List.of(mockRecord));
+
+    MvcResult result =
+        mockMvc
+            .perform(
+                post("/api/fetch")
+                    .contentType("application/json")
+                    .content(objectMapper.writeValueAsString(indexHashes)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].encryptedPayload").value("encrypted-payload-xyz"))
+            .andExpect(jsonPath("$[0].encryptedKs").value("ks"))
+            .andExpect(jsonPath("$[0].iv").value("iv"))
+            .andExpect(jsonPath("$[0].rib").doesNotExist())
+            .andReturn();
+
+    String responseBody = result.getResponse().getContentAsString();
+    assertThat(responseBody).doesNotContain(sensitivePlainValue);
   }
 
   @Nested

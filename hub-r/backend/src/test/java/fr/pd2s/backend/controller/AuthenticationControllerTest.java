@@ -1,29 +1,34 @@
 package fr.pd2s.backend.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.pd2s.backend.config.ApiEndpoints;
 import fr.pd2s.backend.config.SecurityConfig;
 import fr.pd2s.backend.model.AuthenticationRequest;
 import fr.pd2s.backend.model.AuthenticationResponse;
 import fr.pd2s.backend.model.UserRequest;
 import fr.pd2s.backend.security.AuthenticationService;
-import org.junit.jupiter.api.BeforeEach;
+import fr.univ.pd2s.common_auth.exception.UsernameAlreadyExistsException;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -47,80 +52,140 @@ class AuthenticationControllerTest {
   private static final String NEW_USER_EMAIL = "newuser@example.com";
 
   @Autowired private MockMvc mockMvc;
+  @Autowired private ObjectMapper objectMapper;
 
-  @Mock private AuthenticationService authenticationService;
+  @MockitoBean private AuthenticationService authenticationService;
 
-  @InjectMocks private AuthenticationController authenticationController;
+  @Nested
+  class LoginTests {
+    @Test
+    void login_ShouldReturnAuthenticationResponse_WhenCredentialsAreValid() throws Exception {
+      AuthenticationRequest request = new AuthenticationRequest(USER_EMAIL, USER_PASSWORD);
+      AuthenticationResponse response = new AuthenticationResponse("fake-jwt-token");
+      when(authenticationService.authenticate(any(AuthenticationRequest.class)))
+          .thenReturn(response);
 
-  @BeforeEach
-  void setUp() {
-    MockitoAnnotations.openMocks(this);
+      mockMvc
+          .perform(
+              post(ApiEndpoints.LOGIN)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(objectMapper.writeValueAsString(request)))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.token").value("fake-jwt-token"));
+
+      verify(authenticationService)
+          .authenticate(
+              argThat(
+                  req ->
+                      USER_EMAIL.equals(req.username()) && USER_PASSWORD.equals(req.password())));
+    }
+
+    @Test
+    void login_ShouldReturnUnauthorized_WhenCredentialsAreInvalid() throws Exception {
+      AuthenticationRequest request = new AuthenticationRequest(WRONG_EMAIL, WRONG_PASSWORD);
+      when(authenticationService.authenticate(request))
+          .thenThrow(new BadCredentialsException("Invalid username or password"));
+
+      mockMvc
+          .perform(
+              post(ApiEndpoints.LOGIN)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(objectMapper.writeValueAsString(request)))
+          .andExpect(status().isUnauthorized())
+          .andExpect(jsonPath("$.error").value("AUTH_ERROR"));
+
+      verify(authenticationService)
+          .authenticate(
+              argThat(
+                  req ->
+                      WRONG_EMAIL.equals(req.username()) && WRONG_PASSWORD.equals(req.password())));
+    }
   }
 
-  // =======================
-  // Positive Tests
-  // =======================
+  @Nested
+  class RegisterTests {
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void createUser_ShouldReturnCreated_WhenUserIsRegistered() throws Exception {
+      UserRequest request = new UserRequest(NEW_USER_EMAIL, USER_PASSWORD);
 
-  @Test
-  void login_ShouldReturnAuthenticationResponse_WhenCredentialsAreValid() {
-    // Arrange
-    AuthenticationRequest request = new AuthenticationRequest(USER_EMAIL, USER_PASSWORD);
-    AuthenticationResponse response = new AuthenticationResponse("fake-jwt-token");
-    when(authenticationService.authenticate(request)).thenReturn(response);
+      mockMvc
+          .perform(
+              post(ApiEndpoints.REGISTER)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(objectMapper.writeValueAsString(request)))
+          .andExpect(status().isCreated());
 
-    // Act
-    ResponseEntity<AuthenticationResponse> result = authenticationController.login(request);
+      verify(authenticationService)
+          .createUser(
+              argThat(
+                  req ->
+                      NEW_USER_EMAIL.equals(req.username())
+                          && USER_PASSWORD.equals(req.password())));
+    }
 
-    // Assert
-    assertEquals(HttpStatus.OK, result.getStatusCode());
-    assertEquals("fake-jwt-token", result.getBody().token());
-    verify(authenticationService).authenticate(request);
-  }
+    @Test
+    void createUser_ShouldReturnUnauthorized_WhenNoAuthentication() throws Exception {
+      UserRequest request = new UserRequest(NEW_USER_EMAIL, USER_PASSWORD);
 
-  @Test
-  void createUser_ShouldReturnCreated_WhenUserIsRegistered() {
-    // Arrange
-    UserRequest request = new UserRequest(NEW_USER_EMAIL, USER_PASSWORD);
+      mockMvc
+          .perform(
+              post(ApiEndpoints.REGISTER)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(objectMapper.writeValueAsString(request)))
+          .andExpect(status().isUnauthorized());
 
-    // Act
-    ResponseEntity<Void> result = authenticationController.createUser(request);
+      verify(authenticationService, never()).createUser(any(UserRequest.class));
+    }
 
-    // Assert
-    assertEquals(HttpStatus.CREATED, result.getStatusCode());
-    verify(authenticationService).createUser(request);
-  }
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void createUser_ShouldReturnBadRequest_WhenPasswordIsEmpty() throws Exception {
+      UserRequest request = new UserRequest(NEW_USER_EMAIL, "");
 
-  // =======================
-  // Negative Tests
-  // =======================
+      mockMvc
+          .perform(
+              post(ApiEndpoints.REGISTER)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(objectMapper.writeValueAsString(request)))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.error").value("VALIDATION_ERROR"));
 
-  @Test
-  void login_ShouldThrow_WhenCredentialsAreInvalid() {
-    // Arrange: wrong credentials
-    AuthenticationRequest request = new AuthenticationRequest(WRONG_EMAIL, WRONG_PASSWORD);
-    when(authenticationService.authenticate(request))
-        .thenThrow(new BadCredentialsException("Invalid username or password"));
+      verify(authenticationService, never()).createUser(any(UserRequest.class));
+    }
 
-    // Act & Assert: expect BadCredentialsException
-    BadCredentialsException ex =
-        assertThrows(BadCredentialsException.class, () -> authenticationController.login(request));
-    assertEquals("Invalid username or password", ex.getMessage());
-    verify(authenticationService).authenticate(request);
-  }
+    @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
+    void createUser_ShouldReturnBadRequest_WhenUsernameExists() throws Exception {
+      UserRequest request = new UserRequest(NEW_USER_EMAIL, USER_PASSWORD);
+      doThrow(new UsernameAlreadyExistsException("Username already exists"))
+          .when(authenticationService)
+          .createUser(any(UserRequest.class));
 
-  @Test
-  void createUser_ShouldThrow_WhenPasswordIsEmpty() {
-    // Arrange: empty password
-    UserRequest request = new UserRequest(NEW_USER_EMAIL, "");
-    doThrow(new IllegalArgumentException("Password cannot be empty"))
-        .when(authenticationService)
-        .createUser(request);
+      mockMvc
+          .perform(
+              post(ApiEndpoints.REGISTER)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(objectMapper.writeValueAsString(request)))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.error").value("USERNAME_DUPLICATE"));
 
-    // Act & Assert: expect IllegalArgumentException
-    IllegalArgumentException ex =
-        assertThrows(
-            IllegalArgumentException.class, () -> authenticationController.createUser(request));
-    assertEquals("Password cannot be empty", ex.getMessage());
-    verify(authenticationService).createUser(request);
+      verify(authenticationService).createUser(any(UserRequest.class));
+    }
+
+    @Test
+    @WithMockUser(username = "user", roles = "USER")
+    void createUser_ShouldReturnForbidden_WhenUserIsNotAdmin() throws Exception {
+      UserRequest request = new UserRequest(NEW_USER_EMAIL, USER_PASSWORD);
+
+      mockMvc
+          .perform(
+              post(ApiEndpoints.REGISTER)
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(objectMapper.writeValueAsString(request)))
+          .andExpect(status().isForbidden());
+
+      verify(authenticationService, never()).createUser(any(UserRequest.class));
+    }
   }
 }

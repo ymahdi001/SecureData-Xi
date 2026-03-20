@@ -2,6 +2,7 @@ package fr.pd2s.backend.controller;
 
 import fr.pd2s.backend.config.ApiEndpoints;
 import fr.pd2s.backend.service.IndexService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,9 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @RestController
 @RequiredArgsConstructor
+@Tag(
+    name = "Index Management",
+    description = "Endpoints for retrieving and managing hashed indexes")
 public class IndexController {
   private final IndexService indexService;
 

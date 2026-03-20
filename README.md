@@ -9,6 +9,18 @@ It allows a **central hub (R)** to query and retrieve data from multiple **distr
 - **GDPR-compliant**: secure deletion and traceability.
 
 ---
+## Table of Contents
+
+1. [Project Structure](#project-structure)
+2. [Prerequisites](#prerequisites)
+3. [Development Installation](#development-installation)
+4. [Running the Project](#running-the-project)
+5. [Tests and Coverage](#tests-and-coverage)
+6. [Git / Commit Standards](#git--commit-standards)
+7. [Contribution](#contribution)
+8. [Technologies Used](#technologies-used)
+9. [Authors / Supervision](#authors--supervision)
+----
 
 ## Project Structure
 ```
@@ -22,21 +34,69 @@ It allows a **central hub (R)** to query and retrieve data from multiple **distr
 ```
 
 ---
+## Prerequisites
 
-## Installation (Backend)
+- **Java JDK 21+**
+- **MongoDB**
+- **Node.js / npm** (for frontend)
+- **Maven** (or Gradle)
+------
+
+## Development Installation
 
 1. Clone the project:
+
 ```bash
-git clone <project-url>  TODO to complet
+git clone https://gitlab.emi.u-bordeaux.fr/pfe-data-network/projet
+cd <projet>
 ```
 
-2. Enable Git hooks (once after cloning):
+2. Enable Git hooks (Husky)
+
 ```bash
 git config core.hooksPath .githooks
 ```
+This activates the pre-commit hook that automatically formats the code with Spotless before each commit.
 
-> This activates the `pre-commit` hook that automatically formats the code with Spotless before each commit.
+3. Backend Configuration
 
+Copy or modify configuration files as needed:
+
+- `hub-r/backend/application.yml`
+- `hub-r/backend/hash-index-config.properties`
+- `entity-xi/backend/application.yml`
+- `entity-xi/backend/hash-index-config.properties`
+- `entity-xi/backend/xi-list.json`
+
+## Running the Project
+
+### Backend
+
+#### Hub-R
+```bash
+cd hub-r/backend
+mvn spring-boot:run
+```
+
+#### Entity-Xi
+```bash
+cd entity-xi/backend
+mvn spring-boot:run
+```
+
+## Tests and Coverage
+
+Run unit tests and generate JaCoCo coverage report:
+
+```bash
+mvn clean test
+```
+Check code formatting and static analysis:
+```bash
+mvn spotless:check
+mvn checkstyle:check
+mvn spotbugs:check
+```
 
 ## Git / Commit Standards
 
@@ -52,19 +112,26 @@ Example:
 feat(project): Create backend folders for entity-xi and hub-r
 ```
 
-##  Technologies Used
+## Contribution
 
-- Java Spring Boot (backend)
+1. Create a branch `feature/<feature-name>` from `dev` or `main`.
+2. Implement your changes / fixes.
+3. Ensure all tests pass and code is properly formatted.
+4. Commit using the correct commit format.
+5. Push your branch and create a Merge Request (or Pull Request).
 
-- AES / RSA / SHA256 for security
+## Technologies Used
 
-- (frontend) ----- TODO to complet
+- **Backend:** Java + Spring Boot
+- **Frontend:** React
+- **Security:** AES-GCM, RSA, SHA-256
+- **Database:** MongoDB
+- **Testing and Code Quality:**
+  - Backend: JUnit, JaCoCo, Spotless, Checkstyle, SpotBugs
+  - Frontend: Vitest, React Testing Library
+- **Git / CI:** GitLab, Husky, Commitlint
 
-- Git + Husky + Commitlint for commit quality
+## Authors / Supervision
 
-
-## Author / Team
-
-- PFE 2025-2026 Team
-
-- Project supervised by: M.David Auber
+- **PFE 2025-2026 Team**
+- **Project supervised by:** M. David Auber

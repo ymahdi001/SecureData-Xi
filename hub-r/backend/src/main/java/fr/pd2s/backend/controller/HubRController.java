@@ -7,6 +7,7 @@ import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
 import fr.pd2s.backend.service.BroadcastService;
 import fr.pd2s.backend.service.DecryptionService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
@@ -26,6 +27,10 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @RestController
 @RequiredArgsConstructor
+@Tag(
+    name = "Hub R Decryption",
+    description =
+        "Endpoints for searching encrypted data via Hub R and returning decrypted responses")
 public class HubRController {
 
   /** Service to decrypt AES keys and payloads */

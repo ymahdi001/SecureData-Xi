@@ -1,6 +1,7 @@
 package fr.univ.pd2s.backend.model;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import fr.univ.pd2s.common_auth.model.JwtUser;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,6 @@ class JwtUserAdapterTest {
     // Assert
     assertEquals("123", jwtUser.getId());
     assertEquals("testuser", jwtUser.getUsername());
-    assertArrayEquals(new String[0], jwtUser.getRoles());
+    assertArrayEquals(new String[] {"USER"}, jwtUser.getRoles());
   }
 }

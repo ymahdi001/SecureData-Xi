@@ -83,7 +83,7 @@ public class DecryptionService {
       // Step 3: Decrypt the payload using AES
       String decryptedJson = aesService.decrypt(record.getEncryptedPayload(), aesKey, ivBytes);
 
-      return new DecryptedDataResponse(record.getTag(), decryptedJson);
+      return new DecryptedDataResponse(record.getTag(), record.getOrigin(), decryptedJson);
 
     } catch (ChecksumValidationException e) {
       log.error("Data integrity validation failed for record {}", record.getId(), e);

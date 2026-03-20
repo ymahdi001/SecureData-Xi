@@ -10,7 +10,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
-import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,7 +45,6 @@ public class DecryptionServiceFileTest {
             .encryptedPayload(root.path("encryptedPayload").asText())
             .encryptedKs(root.path("encryptedKs").asText())
             .iv(root.path("iv").asText())
-            .createdAt(Instant.parse(root.path("createdAt").path("$date").asText()))
             .build();
     List<DecryptedDataResponse> results = decryptionService.decrypt(List.of(record));
 
@@ -73,7 +71,6 @@ public class DecryptionServiceFileTest {
             .encryptedPayload(root.path("encryptedPayload").asText())
             .encryptedKs(root.path("encryptedKs").asText())
             .iv(root.path("iv").asText())
-            .createdAt(Instant.parse(root.path("createdAt").path("$date").asText()))
             .build();
 
     EncryptedDataRecord record2 =
@@ -83,7 +80,6 @@ public class DecryptionServiceFileTest {
             .encryptedPayload(record1.getEncryptedPayload())
             .encryptedKs(record1.getEncryptedKs())
             .iv(record1.getIv())
-            .createdAt(Instant.now())
             .build();
 
     List<DecryptedDataResponse> results = decryptionService.decrypt(List.of(record1, record2));

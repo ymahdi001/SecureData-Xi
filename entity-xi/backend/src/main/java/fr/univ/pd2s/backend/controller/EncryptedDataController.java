@@ -4,9 +4,10 @@ import fr.univ.pd2s.backend.audit.AuditLogger;
 import fr.univ.pd2s.backend.config.ApiEndoints;
 import fr.univ.pd2s.backend.model.DeletionResponse;
 import fr.univ.pd2s.backend.model.DepositStatistics;
-import fr.univ.pd2s.backend.model.EncryptedData;
+import fr.univ.pd2s.backend.model.EncryptedDataResponse;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.service.EncryptedDataService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -34,6 +35,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(ApiEndoints.API_BASE)
+@Tag(
+    name = "Encrypted Data Management",
+    description = "Endpoints to encrypt, store, fetch, and delete encrypted data records")
 @SuppressFBWarnings("EI_EXPOSE_REP2")
 public class EncryptedDataController {
 
@@ -107,14 +111,14 @@ public class EncryptedDataController {
    * @return list of matching encrypted data records
    */
   @PostMapping(ApiEndoints.FETCH)
-  public ResponseEntity<List<EncryptedData>> fetchByMultipleHashes(
+  public ResponseEntity<List<EncryptedDataResponse>> fetchByMultipleHashes(
       @RequestBody Map<String, String> indexHashes, HttpServletRequest httpRequest) {
     if (indexHashes == null || indexHashes.isEmpty()) {
       return ResponseEntity.badRequest().build();
     }
 
     auditLogger.logFetch(httpRequest.getRemoteAddr(), httpRequest.getRequestURI(), indexHashes);
-    List<EncryptedData> foundRecords = encryptionService.searchByIndex(indexHashes);
+    List<EncryptedDataResponse> foundRecords = encryptionService.searchByIndex(indexHashes);
     return ResponseEntity.ok(foundRecords);
   }
 

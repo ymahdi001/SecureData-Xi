@@ -1,5 +1,6 @@
 package fr.pd2s.backend.model;
 
+import fr.pd2s.backend.utils.Role;
 import java.util.Collection;
 import java.util.Collections;
 import lombok.AllArgsConstructor;
@@ -34,16 +35,16 @@ public class User implements UserDetails {
 
   @Transient private String plainPassword;
 
+  @Builder.Default private Role role = Role.USER;
+
   /**
    * Returns the authorities granted to the user.
    *
-   * <p>Since no roles are used in this project, this returns an empty collection.
-   *
-   * @return empty collection of authorities
+   * @return a collection of granted authorities
    */
   @Override
   public Collection<? extends GrantedAuthority> getAuthorities() {
-    return Collections.emptyList();
+    return Collections.singletonList(() -> "ROLE_" + role.name());
   }
 
   @Override
