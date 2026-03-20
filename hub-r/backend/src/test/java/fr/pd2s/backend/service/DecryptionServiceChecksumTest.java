@@ -20,6 +20,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.context.ActiveProfiles;
 
 /**
  * Unit tests for {@link DecryptionService} with checksum validation.
@@ -27,6 +28,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
  * <p>Verifies that data integrity is checked before decryption and that corrupted data is rejected.
  */
 @ExtendWith(MockitoExtension.class)
+@ActiveProfiles("test")
 class DecryptionServiceChecksumTest {
 
   @Mock private SymmetricDecryptService aesService;
