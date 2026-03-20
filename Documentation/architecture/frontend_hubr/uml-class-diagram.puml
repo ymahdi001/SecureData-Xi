@@ -1,0 +1,165 @@
+@startuml Frontend Class Diagram
+
+' --- Entrypoint ---
+class Main {
+    + render(): JSX.Element
+}
+
+class App {
+    + render(): JSX.Element
+}
+
+' --- Components ---
+package "Components" {
+    class SearchForm {
+        - queryAttributes: SearchRequest
+        + render(): JSX.Element
+    }
+    
+    class AuthForm {
+        + title
+        + buttonText: string
+        + isRegister: boolean
+        + onSubmit(credentials: AuthRequest): Promise<void>
+        - credentials: AuthRequest
+        - confirmPassword: string
+        - error: string | null
+        - message: string | null
+        - handleSubmit(e: FormEvent): Promise<void>
+        + render(): JSX.Element
+    }
+}
+
+' --- Custom Hooks ---
+package "Hooks" {
+    class useSearchData {
+        + searchResults: SearchResponse
+        + error: string | null
+        + isLoading: boolean
+        + fetchSearchResults(queryAttributes: SearchRequest): Promise<void>
+    }
+    
+    class useHashIndexes {
+        + hashIndexes: HashIndexesResponse
+        + error: string | null
+        + fetchHashIndexes(): Promise<void>
+    }
+
+    class useAuth {
+        + login(credentials: AuthRequest): Promise<void>
+        + register(credentials: AuthRequest): Promise<void>
+        + logout(): void
+        + token: string | null
+    }
+}
+
+' --- Services ---
+package "Services" {
+    class api {
+        - getHeaders(): Record<String, String>
+        - handleResponse<T>(response: Response): Promise<T>
+        + get<T>(endpoint: string): Promise<T>
+        + post<T>(endpoint: string, body: unknown): Promise<T>
+    }
+    
+    class searchApi {
+        {static} + getHashIndexes(): Promise<HashIndexesResponse>
+        {static} + searchData(queryAttributes: SearchRequest): Promise<SearchResponse>
+    }
+
+    class authApi {
+        {static} + login(credentials: AuthRequest): Promise<LoginResponse>
+        {static} + register(credentials: AuthRequest): Promise<void>
+    }
+}
+
+' --- Contextes ---
+package "Contexts" {
+    class AuthContext {
+        + token: string | null
+        + login(credentials: AuthRequest): Promise<void>
+        + register(credentials: AuthRequest): Promise<void>
+        + logout(): void
+    }
+    class AuthProvider {
+        + render(): JSX.Element
+    }
+}
+
+' --- Pages ---
+package "Pages" {
+    class Login {
+        + render(): JSX.Element
+    }
+    class Register {
+        + render(): JSX.Element
+    }
+}
+
+' --- Types ---
+package "Types" {
+    interface ApiError {
+        + timestamp: string
+        + message: string
+        + status: number
+        + error: string
+    }
+    interface SearchRequest <<type>> {
+        Record<string, string>
+    }
+
+    interface SearchResponse <<type>> {
+        DecryptedData[]
+    }
+
+    interface HashIndexesResponse <<type>> {
+        string[]
+    }
+
+    interface DecryptedData {
+        + name: string | null
+        + tag: string
+        + payloadJson: string
+    }
+    
+    interface AuthRequest {
+        + username: string
+        + password: string
+    }
+    interface LoginResponse {
+        + token: string
+    }
+}
+
+' --- Relations ---
+' Structure de l'App
+Main *-- App
+Main *-- Login
+Main *-- Register
+Main *-- AuthProvider
+
+' Flux de données Search
+App *-- SearchForm
+SearchForm ..> useSearchData
+SearchForm ..> useHashIndexes
+useSearchData ..> searchApi
+useHashIndexes ..> searchApi
+searchApi ..> api
+
+AuthProvider --|> AuthContext
+useAuth ..> AuthContext
+authApi ..> api
+
+' Interaction Pages/Forms (Pattern Container/Presenter)
+Login ..> useAuth 
+Login *-- AuthForm 
+Register ..> useAuth
+Register *-- AuthForm
+
+' Types (Simplifié pour la lecture)
+searchApi ..> "Types"
+authApi ..> "Types"
+
+SearchResponse ..> DecryptedData
+
+@enduml

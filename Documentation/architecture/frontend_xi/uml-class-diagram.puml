@@ -1,0 +1,228 @@
+@startuml Frontend Class Diagram
+
+' --- Entrypoint ---
+class Main {
+    + render(): JSX.Element
+}
+
+class App {
+    - activeView: 'upload' | 'delete' | 'create-user' | null
+    - isAdmin: boolean
+    - setUploadMode(value: boolean): void
+    - setDeleteMode(value: boolean): void
+    + render(): JSX.Element
+}
+
+' Components
+package "Components" {
+    class AdminUserCreation {
+        - username: string
+        - password: string
+        - confirmPassword: string
+        - role: 'USER' | 'ADMIN'
+        - error: string | null
+        - isSubmitting: boolean
+        - handleSubmit(e: FormEvent): Promise<void>
+        + render(): JSX.Element
+    }
+    
+    class DataDeposit {
+        - file: File | null
+        - tag: string
+        - validationError: string
+        - fileInputRef: RefObject<HTMLInputElement>
+        - handleFileChange(e: ChangeEvent): void
+        - handleSubmit(e: FormEvent): Promise<void>
+        + render(): JSX.Element
+    }
+    
+    class DeleteData {
+        - tag: string
+        - validationError: string | null
+        - handleSubmit(e: FormEvent): Promise<void>
+        + render(): JSX.Element
+    }
+
+    class AuthForm {
+        + title: string
+        + buttonText: string
+        + isRegister: boolean
+        + onSubmit(credentials: LoginRequest | CreateUserRequest): Promise<void>
+        - credentials: LoginRequest
+        - confirmPassword: string
+        - error: string | null
+        - message: string | null
+        - handleSubmit(e: FormEvent): Promise<void>
+        + render(): JSX.Element
+    }
+}
+
+' Custom Hooks
+package "Hooks" {
+    class useDepositData {
+        + error: string | null
+        + isDepositing: boolean
+        + message: string | null
+        + handleDepositData(file: File, tag: string): Promise<void>
+        - sendDataInChunks(data: ParsedFile, tag: string): Promise<void>
+    }
+    
+    class useDeleteData {
+        + errorDelete: string | null
+        + isDeleting: boolean
+        + message: string | null
+        + handleDeleteData(tag: string): Promise<void>
+    }
+    
+    class useDistinctTags {
+        + tags: string[]
+        + error: string | null
+        + isLoading: boolean
+        + fetchDistinctTags(): Promise<void>
+    }
+
+    class useAuth {
+        + login(credentials: AuthRequest): Promise<void>
+        + register(credentials: AuthRequest): Promise<void>
+        + logout(): void
+        + token: string | null
+    }
+}
+
+' Services
+package "Services" {
+    class api {
+        - getHeaders(): Record<String, String>
+        - handleResponse<T>(response: Response): Promise<T>
+        + get<T>(endpoint: string): Promise<T>
+        + post<T>(endpoint: string, body: unknown): Promise<T>
+        + del<T>(endpoint: string, body: unknown): Promise<T>
+    }
+    
+    class dataApi {
+        {static} + depositData(depositData: DepositDataRequest): Promise<void>
+        {static} + deleteData(tag: string): Promise<DeleteDataResponse>
+        {static} + getDistinctTags(): Promise<DistinctTagResponse>
+    }
+    
+    class parseFile {
+        {static} + parseFile(file: File): Promise<ParsedFile>
+        {static} - convertValuesToStrings(obj: Record): Record<string, string>
+    }
+
+    class authApi {
+        {static} + login(credentials: LoginRequest): Promise<LoginResponse>
+        {static} + register(credentials: CreateUserRequest): Promise<void>
+    }
+}
+
+' --- Contextes ---
+package "Contexts" {
+    class AuthContext {
+        + token: string | null
+        + isAuthenticated: boolean
+        + isAdmin: boolean
+        + login(credentials: AuthRequest): Promise<void>
+        + register(credentials: AuthRequest): Promise<void>
+        + logout(): void
+    }
+    
+    class AuthProvider {
+        + render(): JSX.Element
+    }
+}
+
+' --- Pages ---
+package "Pages" {
+    class LoginPage {
+        + render(): JSX.Element
+    }
+    class RegisterPage {
+        + render(): JSX.Element
+    }
+}
+
+' Types
+package "Types" {
+    interface ApiError {
+        + timestamp: string
+        + message: string
+        + status: number
+        + error: string
+    }
+    
+    interface DepositDataRequest {
+        + listNonEncryptedData: ParsedFile
+        + tag: string
+    }
+    
+    interface DeleteDataResponse {
+        + message: string
+    }
+    
+    interface ParsedFile <<type>> {
+        Record<string, string>[]
+    }
+    
+    interface DistinctTagResponse <<type>> {
+        string[]
+    }
+
+    interface LoginRequest{
+        + username: string
+        + password: string
+    }
+
+    interface LoginResponse {
+        + token: string
+    }
+
+    interface CreateUserRequest {
+        + username: string
+        + password: string
+        + role: 'USER' | 'ADMIN'
+    }
+}
+
+' Relations
+
+Main *-- App
+Main *-- LoginPage
+Main *-- RegisterPage
+Main *-- AuthProvider
+
+
+App *-- DataDeposit 
+App *-- DeleteData
+App *-- AdminUserCreation
+
+AdminUserCreation ..> authApi
+
+LoginPage ..> useAuth 
+LoginPage *-- AuthForm 
+RegisterPage ..> useAuth
+RegisterPage *-- AuthForm
+
+DataDeposit ..> useDepositData
+DataDeposit ..> useDistinctTags
+
+DeleteData ..> useDeleteData
+DeleteData ..> useDistinctTags
+
+AuthProvider --|> AuthContext
+useAuth ..> AuthContext
+authApi ..> api
+
+useDepositData ..> dataApi
+useDepositData ..> parseFile
+useDeleteData --> dataApi
+useDistinctTags ..> dataApi
+
+dataApi ..> api
+
+
+authApi ..> Types
+dataApi ..> Types
+parseFile ..> Types
+
+@enduml

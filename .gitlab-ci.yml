@@ -233,6 +233,8 @@ release_entity_xi:
     - cp target/*.jar ../../release/entity-xi/
     - cp src/main/resources/application.yml ../../release/entity-xi/
     - cp src/main/resources/hash-index-config.properties ../../release/entity-xi/
+    - cp ../README.md ../../release/entity-xi/
+    - cp -r ../scripts ../../release/entity-xi/
     - cd ../../release
     - tar -czf entity-xi-${CI_COMMIT_TAG}.tar.gz entity-xi/
   artifacts:
@@ -261,6 +263,7 @@ release_hub_r:
     - cp src/main/resources/application.yml ../../release/hub-r/
     - cp src/main/resources/hash-index-config.properties ../../release/hub-r/
     - cp src/main/resources/xi-list.json ../../release/hub-r/
+    - cp ../README.md ../../release/hub-r/
     - cd ../../release
     - tar -czf hub-r-${CI_COMMIT_TAG}.tar.gz hub-r/
   artifacts:
