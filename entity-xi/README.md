@@ -89,19 +89,29 @@ hash-index.hash-indexes[1]=city,email
 
 ## Backup et restauration de MongoDB
 
-Un script de backup et de restauration de MongoDB est disponible dans le dossier `scripts`. Ce script utilise `mongodump` pour créer une sauvegarde de la base de données et `mongorestore` pour restaurer à partir d'une sauvegarde. Le script détecte automatiquement les paramètres de connexion à MongoDB à partir des fichiers de configuration `application.yml`. Vous pouvez l'utiliser pour sauvegarder régulièrement votre base de données ou pour restaurer à partir d'une sauvegarde en cas de besoin.
+Un script de backup et de restauration de MongoDB est disponible dans le dossier `scripts`: `backup_mongodb.sh`. Ce script utilise `mongodump` pour créer une sauvegarde de la base de données et `mongorestore` pour restaurer à partir d'une sauvegarde. Le script détecte automatiquement les paramètres de connexion à MongoDB à partir des fichiers de configuration `application.yml`. Vous pouvez l'utiliser pour sauvegarder régulièrement votre base de données ou pour restaurer à partir d'une sauvegarde en cas de besoin.
 
 ### Backup
 
 Pour effectuer un backup de la base de données MongoDB, utilisez la commande suivante :
 
-TODO
+```bash
+./scripts/backup_mongodb.sh
+```
 
 ### Restauration
 
-Pour restaurer la base de données à partir d'une sauvegarde, utilisez la commande
+Pour restaurer la base de données à partir d'une sauvegarde, utilisez la commande suivante :
 
-TODO
+```bash
+./scripts/backup_mongodb.sh --restore
+```
+
+Cela restaurera la base de données à partir du dernier backup effectué. Assurez-vous que le service MongoDB est en cours d'exécution avant de lancer la restauration. Vous pouvez également spécifier un fichier de sauvegarde particulier à restaurer en utilisant `--restore <backup_file>`.
+
+### Vérification du statut de l'application
+
+Un script de vérification du statut de l'application est disponible dans le dossier `scripts`: `check_xi_status.sh`. Ce script vérifie si l'application est accessible à l'URL configurée et si la connexion à MongoDB est fonctionnelle. Vous pouvez l'utiliser pour diagnostiquer les problèmes de connectivité ou pour vérifier que l'application fonctionne correctement après une installation/réinstallation.
 
 ## Réinstallation de l'application
 
