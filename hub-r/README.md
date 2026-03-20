@@ -115,4 +115,14 @@ Vous pouvez utiliser la commande suivante pour convertir la clé privée/publiqu
     grep -v -- "-----" public_key.pem | tr -d '\n\r' > public_key_oneline.pem
 ```
 
-Vous pouvez ensuite copier le contenu de `private_key.pem` et `public_key.pem` dans les fichiers de configuration respectifs.
+Vous pouvez ensuite copier le contenu de `private_key_oneline.pem` et `public_key_oneline.pem` dans les fichiers de configuration respectifs.
+
+## Quelques conseils
+
+Si vous rencontrez des problèmes lors de l'installation ou de l'exécution de l'application, voici quelques conseils pour vous aider à résoudre les problèmes courants :
+- Assurez-vous que MongoDB est en cours d'exécution et que la connexion est correctement configurée dans `application.properties`.
+- Vérifiez que les champs configurés dans `hash-index.config.properties` correspondent à ceux utilisés par les entités pour le hachage des données.
+- Assurez-vous que les adresses des entités dans `xi-list.json` sont correctes et que les entités sont accessibles depuis Hub-R.
+- Vérifiez que la clé privée RSA est correctement configurée et correspond à la clé publique utilisée par les entités pour chiffrer les données.
+- Vérifiez que les ports utilisés par l'application et MongoDB ne sont pas bloqués par un pare-feu ou utilisés par une autre application.
+- Vérifiez que les configurations sont correctement formatées et qu'il n'y a pas d'erreurs de syntaxe dans les fichiers de configuration.
