@@ -127,6 +127,7 @@
 	</dependencies>
 
 	<build>
+		<finalName>entity-xi</finalName>
 		<plugins>
 			<!-- Jacoco plugin -->
 			<plugin>

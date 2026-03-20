@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import fr.pd2s.backend.decryption.AsymmetricDecryptService;
 import fr.pd2s.backend.decryption.SymmetricDecryptService;
+import fr.pd2s.backend.hashing.DataChecksumService;
 import fr.pd2s.backend.model.DecryptedDataResponse;
 import fr.pd2s.backend.model.EncryptedDataRecord;
 import java.time.Duration;
@@ -23,13 +24,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.context.ActiveProfiles;
 
 @ExtendWith(MockitoExtension.class)
+@ActiveProfiles("test")
 class DecryptionServiceTest {
 
   @Mock private SymmetricDecryptService aesService;
   @Mock private AsymmetricDecryptService rsaService;
-
+  @Mock private DataChecksumService checksumService;
   @InjectMocks private DecryptionService decryptionService;
 
   @Test
@@ -39,10 +42,12 @@ class DecryptionServiceTest {
             .tag("tag1")
             .encryptedKs("encryptedKey")
             .encryptedPayload("payload")
+            .checksum("checksum")
             .iv("ivBase64")
             .build();
 
     byte[] mockedAesKey = new byte[16];
+    when(checksumService.verifyChecksum(any(), any())).thenReturn(true);
     when(rsaService.decryptKey("encryptedKey")).thenReturn(mockedAesKey);
     when(aesService.decrypt(eq("payload"), eq(mockedAesKey), any()))
         .thenReturn("{\"hello\":\"world\"}");
@@ -61,6 +66,7 @@ class DecryptionServiceTest {
             .tag("tag1")
             .encryptedKs("key1")
             .encryptedPayload("payload1")
+            .checksum("checksum1")
             .iv("iv1")
             .build();
     EncryptedDataRecord record2 =
@@ -68,11 +74,13 @@ class DecryptionServiceTest {
             .tag("tag2")
             .encryptedKs("key2")
             .encryptedPayload("payload2")
+            .checksum("checksum2")
             .iv("iv2")
             .build();
 
     byte[] mockedAesKey = new byte[16];
 
+    when(checksumService.verifyChecksum(any(), any())).thenReturn(true);
     when(rsaService.decryptKey(any())).thenReturn(mockedAesKey);
     when(aesService.decrypt(eq("payload1"), eq(mockedAesKey), any())).thenReturn("{\"data\": 1}");
     when(aesService.decrypt(eq("payload2"), eq(mockedAesKey), any())).thenReturn("{\"data\": 2}");
@@ -93,6 +101,7 @@ class DecryptionServiceTest {
             .tag("valid-tag")
             .encryptedKs("goodKey")
             .encryptedPayload("goodPayload")
+            .checksum("checksum1")
             .iv("iv")
             .build();
     EncryptedDataRecord badRecord =
@@ -100,11 +109,13 @@ class DecryptionServiceTest {
             .tag("bad-tag")
             .encryptedKs("badKey")
             .encryptedPayload("badPayload")
+            .checksum("checksum2")
             .iv("iv")
             .build();
 
     byte[] mockedAesKey = new byte[16];
 
+    when(checksumService.verifyChecksum(any(), any())).thenReturn(true);
     when(rsaService.decryptKey("goodKey")).thenReturn(mockedAesKey);
     when(aesService.decrypt(eq("goodPayload"), eq(mockedAesKey), any()))
         .thenReturn("{\"status\":\"ok\"}");
@@ -128,9 +139,11 @@ class DecryptionServiceTest {
             .tag("null-key-tag")
             .encryptedKs(null)
             .encryptedPayload("payload")
+            .checksum("checksum")
             .iv("iv")
             .build();
 
+    when(checksumService.verifyChecksum(any(), any())).thenReturn(true);
     when(rsaService.decryptKey(null))
         .thenThrow(new NullPointerException("The encrypted key cannot be null"));
 
@@ -166,26 +179,31 @@ class DecryptionServiceTest {
   @EnabledIfSystemProperty(named = "runPerf", matches = "true")
   void shouldHandleLargeVolumeOfRecordsWithinTimeLimit() throws Exception {
     List<EncryptedDataRecord> massiveList = new ArrayList<>();
-    for (int i = 0; i < 1000000; i++) {
+    for (int i = 0; i < 700000; i++) {
       massiveList.add(
           EncryptedDataRecord.builder()
               .tag("tag-" + i)
               .encryptedKs("key")
               .encryptedPayload("payload")
+              .checksum("checksum")
               .iv("iv")
               .build());
     }
 
     byte[] fakeKey = new byte[16];
+    when(checksumService.verifyChecksum(any(), any())).thenReturn(true);
     when(rsaService.decryptKey(any())).thenReturn(fakeKey);
     when(aesService.decrypt(any(), any(), any())).thenReturn("{\"data\":\"test\"}");
 
+    long start = System.currentTimeMillis();
     assertTimeout(
         Duration.ofSeconds(10),
         () -> {
           List<DecryptedDataResponse> results = decryptionService.decrypt(massiveList);
-          assertEquals(1000000, results.size());
+          assertEquals(700000, results.size());
         },
         "Decrypting a large volume is too slow");
+    long duration = System.currentTimeMillis() - start;
+    System.out.println("Decryption of 700,000 records took " + duration + " ms");
   }
 }

@@ -116,6 +116,7 @@
     </dependencies>
 
     <build>
+        <finalName>hub-r</finalName>
         <plugins>
             <!-- Jacoco plugin -->
             <plugin>

@@ -1,67 +1,155 @@
 @startuml
 ' ==========================
-' Packages
+' Configuration Visuelle
 ' ==========================
-package "Controller" {
-    class HubRController {
-        - xiClient : XiClient
-        - decryptionService : DecryptionService
-        + search(indexHash : Map<String,String>) : List<DecryptedDataResponse>
+skinparam classAttributeIconSize 0
+skinparam nodesep 60
+skinparam ranksep 80
+' Force une disposition de haut en bas
+top to bottom direction 
+
+' ==========================
+' Définition des Packages
+' ==========================
+
+package "Audit" {
+    class AuditLogger
+}
+
+package "Config" {
+    class HashIndexConfig {
+        - fields: List<String>
+        - hashIndexes: List<List<String>>
+        + getFields(): List<String>
+        + getHashIndexes(): List<List<String>>
     }
 }
 
-package "Service" {
+package "Controllers" {
+    class HubRController {
+        - indexHashService: IndexHashService
+        - decryptionService : DecryptionService
+        - broadcastService: BroadcastService
+        - auditLogger: AuditLogger
+        + search(indexHash : Map<String,String>) : ResponseEntity
+    }
+
+    class IndexController {
+        - indexService: IndexService
+        + getHashIndexes(): ResponseEntity
+    }
+
+    class AuthenticationController {
+        - authenticationService: AuthenticationService
+        + login(request: AuthenticationRequest): ResponseEntity
+        + createUser(request: AuthenticationRequest): ResponseEntity
+    }
+}
+
+package "Security" {
+    class AuthenticationService {
+        - userRepository: UserRepository
+        - passwordEncoder: PasswordEncoder
+        - authenticationManager: AuthenticationManager
+        - jwtService: JwtService
+        + authenticate(request: AuthenticationRequest): AuthenticationResponse
+        + createUser(request: AuthenticationRequest): void
+    }
+}
+
+package "Services" {
     class DecryptionService {
+        - checksumService: DataChecksumService
         - aesService : SymmetricDecryptService
         - rsaService : AsymmetricDecryptService
         + decrypt(encryptedDataList : List<EncryptedDataRecord>) : List<DecryptedDataResponse>
     }
+    class BroadcastService {
+        - dynamicXiProvider: DynamicXiProvider
+        + {static} FETCH_ENDPOINT: String
+        + fetchFromAllXiNodes(indexHashes): List
+    }
+    class DynamicXiProvider {
+        - configFilePath: String
+        + getXiListUrls(): List<String>
+    }
+    class IndexService {
+        - hashIndexConfig: HashIndexConfig
+        + getIndexHashes(): Map
+    }
 }
 
-package "Decryption Adapters" {
-    interface SymmetricDecryptService {
-        + decrypt(encryptedPayload : String, aesKey : byte[], iv : byte[]) : String
+package "Hashing" {
+    interface IndexHashService {
+        + generateCompositeHashIndex(attributes): Map
     }
-    interface AsymmetricDecryptService {
-        + decryptKey(encryptedKeyBase64 : String) : byte[]
+    class CompositeHashIndexAdapter {
+        + generateCompositeHashIndex(attributes): Map
     }
-
-    class AesGcmDecryptAdapter {
-        + decrypt(encryptedPayload, aesKey, iv) : String
-    }
-    class RsaPrivateKeyAdapter {
-        + decryptKey(encryptedKeyBase64) : byte[]
-    }
-
-    ' Liaison d'implémentation claire
-    AesGcmDecryptAdapter ..|> SymmetricDecryptService
-    RsaPrivateKeyAdapter ..|> AsymmetricDecryptService
 }
 
-package "Model" {
-    class EncryptedDataRecord {
+package "Decryption" {
+    interface SymmetricDecryptService 
+    interface AsymmetricDecryptService 
+    interface DataChecksumService
+    
+    class AesGcmDecryptAdapter
+    class RsaPrivateKeyAdapter
+    class DataChecksumAdapter
+}
+
+package "Models" {
+    class EncryptedDataRecord << (R,#FF7700) record >> {
         - id : String
-        - tag : String
-        - indexHash : Map<String,String>
         - encryptedPayload : String
-        - encryptedKs : String
         - iv : String
-        - createdAt : Instant
     }
-
-    class DecryptedDataResponse {
+    class DecryptedDataResponse << (R,#FF7700) record >> {
         - tag : String
         - payloadJson : String
     }
+    class AuthenticationRequest << (R,#FF7700) record >>
+    class AuthenticationResponse << (R,#FF7700) record >>
 }
 
-' ==========================
-' Relations
-' ==========================
-HubRController --> DecryptionService : uses
-DecryptionService --> SymmetricDecryptService : uses
-DecryptionService --> AsymmetricDecryptService : uses
-DecryptionService --> DecryptedDataResponse : returns
-DecryptionService --> EncryptedDataRecord : consumes
+class AuditLogger {
+    - {static} + AUDIT_MARKER: String
+    + logSearchRequest(who: String, endpoint: String, indexHashes: Object): void
+    + logRequest(who: String, method: String, endpoint: String): void
+    + logWithTrace(who: String, method: String, endpoint: String, traceId: String): void
+}
+
+Controllers -[hidden]down- Services
+Services -[hidden]down- Decryption
+Services -[hidden]down- Hashing
+Decryption -[hidden]down- Models
+
+' Implementations
+CompositeHashIndexAdapter .up.|> IndexHashService
+AesGcmDecryptAdapter .up.|> SymmetricDecryptService
+RsaPrivateKeyAdapter .up.|> AsymmetricDecryptService
+DataChecksumAdapter .up.|> DataChecksumService
+
+'Associations
+HubRController o-- DecryptionService
+HubRController o-- IndexHashService
+HubRController o-- BroadcastService
+HubRController o-- AuditLogger
+
+IndexController o-- IndexService
+AuthenticationController o-- AuthenticationService
+
+DecryptionService o-- DataChecksumService
+DecryptionService o-- SymmetricDecryptService
+DecryptionService o-- AsymmetricDecryptService
+
+BroadcastService o-- DynamicXiProvider
+IndexService o-- HashIndexConfig
+
+' DTO
+DecryptionService ..> EncryptedDataRecord
+DecryptionService ..> DecryptedDataResponse
+AuthenticationService ..> AuthenticationRequest
+AuthenticationService ..> AuthenticationResponse
 
 @enduml

@@ -14,11 +14,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest
 @Tag("performance")
 @EnabledIfSystemProperty(named = "runPerf", matches = "true")
+@ActiveProfiles("test")
 public class EncryptedDataPerformanceTest {
   @Autowired private EncryptedDataService encryptedDataService;
 

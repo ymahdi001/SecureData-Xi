@@ -1,0 +1,125 @@
+@startuml Frontend Component Diagram
+
+skinparam componentStyle rectangle
+
+package "Frontend Application" {
+    
+    [Main] as Main
+    [App] as App
+
+    package "Pages" {
+        [LoginPage] as LoginPage
+        [RegisterPage] as RegisterPage
+    }
+
+    package "Components" {
+        [DataDeposit ] as DataDeposit
+        [DeleteData Component] as DeleteData
+        [AuthForm] as AuthForm
+        [CreateUserForm] as CreateUserForm
+    }
+    
+    package "Hooks" {
+        [useDepositData] as HookDeposit
+        [useDeleteData] as HookDelete
+        [useDistinctTags] as HookTags
+        [useAuth] as HookAuth
+    }
+    
+    package "Contexts" {
+        [AuthProvider] as AuthProvider
+        () "AuthContext" as AuthContextInterface
+    }
+
+    package "Services" {
+        [parseFile] as ParseFile
+        [dataApi] as DataApi
+        [api] as ApiService
+        [authApi] as AuthApi
+    }
+    
+    package "Types" {
+        [types]
+    }
+}
+
+cloud "Backend API" {
+    [POST /api/deposit] as DepositEndpoint
+    [DELETE /api/data/:tag] as DeleteEndpoint
+    [GET /api/tags] as TagsEndpoint
+    [POST /api/auth/login] as LoginEndpoint
+    [POST /api/register] as RegisterEndpoint
+}
+
+' Component Relations
+
+' Structure Entrée
+Main --> AuthProvider : instantiates
+Main --> App : renders
+Main --> LoginPage : renders
+Main --> RegisterPage : renders
+
+' Context
+AuthProvider --|> AuthContextInterface : implements
+HookAuth ..> AuthContextInterface : consumes
+
+' Pages & Forms (Pattern Container/Presenter)
+LoginPage *-- AuthForm
+RegisterPage *-- AuthForm
+LoginPage ..> HookAuth
+RegisterPage ..> HookAuth
+
+' DeleteFlow
+App *-- DeleteData
+DeleteData ..> HookDelete
+DeleteData ..> HookTags 
+
+' DepositFlow
+App *-- DataDeposit
+DataDeposit ..> HookDeposit 
+DataDeposit ..> HookTags
+
+'Hooks to Services
+HookDeposit ..> ParseFile
+HookDeposit ..> DataApi 
+HookDelete ..> DataApi 
+HookTags ..> DataApi
+HookAuth ..> AuthApi
+CreateUserForm ..> AuthApi
+
+'Services to Core API
+DataApi ..> ApiService
+AuthApi ..> ApiService
+ApiService ..> Types
+
+' API Relations
+ApiService --> DepositEndpoint : POST
+ApiService --> DeleteEndpoint : DELETE
+ApiService --> TagsEndpoint : GET
+ApiService --> LoginEndpoint : POST
+ApiService --> RegisterEndpoint : POST
+
+note right of App
+    Main component managing
+    navigation between 
+    Upload, Delete and Create User modes
+end note
+
+note right of HookDeposit
+    Handles file parsing,
+    chunking (5000 items),
+    and sequential upload
+end note
+
+note right of AuthProvider
+    Manages JWT state 
+    and session storage
+end note
+
+note right of ApiService
+    Generic HTTP client
+    with JWT authentication
+    and error handling
+end note
+
+@enduml

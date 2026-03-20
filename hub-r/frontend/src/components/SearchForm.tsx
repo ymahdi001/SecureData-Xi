@@ -79,7 +79,7 @@ const SearchForm = () => {
                         <table className="results-table">
                             <thead>
                                 <tr>
-                                    {parsedResults.some((result) => Boolean(result.name)) ? <th>name</th> : null}
+                                    {parsedResults.some((result) => Boolean(result.origin)) ? <th>origin</th> : null}
                                     <th>tag</th>
                                     {dynamicColumns.map((column) => (
                                         <th key={column}>{column}</th>
@@ -89,7 +89,7 @@ const SearchForm = () => {
                             <tbody>
                                 {parsedResults.map((result, idx) => (
                                     <tr key={`${result.tag}-${idx}`}>
-                                        {parsedResults.some((row) => Boolean(row.name)) ? <td>{result.name ?? "-"}</td> : null}
+                                        {parsedResults.some((row) => Boolean(row.origin)) ? <td>{result.origin ?? "-"}</td> : null}
                                         <td>{result.tag}</td>
                                         {dynamicColumns.map((column) => (
                                             <td key={`${result.tag}-${idx}-${column}`}>{result.payload[column] ?? "-"}</td>

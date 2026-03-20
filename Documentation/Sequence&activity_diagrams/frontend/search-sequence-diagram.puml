@@ -1,0 +1,68 @@
+@startuml Frontend Sequence Diagram - Search Data
+
+actor User
+participant "App" as App
+participant "SearchForm" as SF
+participant "useHashIndexes" as UH
+participant "useSearchData" as US
+participant "searchApi" as SA
+participant "api" as API
+participant "Backend" as BE
+
+User -> App: Access Application
+activate App
+App -> SF: Render SearchForm
+activate SF
+
+SF -> UH: fetchHashIndexes()
+activate UH
+UH -> SA: getHashIndexes()
+activate SA
+SA -> API: get('/hash-indexes')
+activate API
+API -> BE: GET /api/hash-indexes
+activate BE
+BE --> API: Return hash indexes[]
+deactivate BE
+API --> SA: HashIndexesResponse
+deactivate API
+SA --> UH: hash indexes[]
+deactivate SA
+UH --> SF: Update hashIndexes state
+deactivate UH
+
+SF --> User: Display search form with dynamic inputs
+
+User -> SF: Enter search criteria & submit
+SF -> SF: Build queryAttributes
+
+SF -> US: fetchSearchResults(queryAttributes)
+activate US
+US -> US: Filter empty values
+US -> SA: searchData(filteredQuery)
+activate SA
+SA -> API: post('/search', queryAttributes)
+activate API
+API -> BE: POST /api/search
+activate BE
+BE --> API: SearchResponse
+deactivate BE
+API --> SA: SearchResponse
+deactivate API
+SA --> US: DecryptedData[]
+deactivate SA
+US --> SF: Update searchResults
+deactivate US
+
+SF --> User: Display search results
+note right of SF
+    Results show:
+    - Xi name (if available)
+    - Tag
+    - Decrypted payloadJson
+end note
+
+deactivate SF
+deactivate App
+
+@enduml
