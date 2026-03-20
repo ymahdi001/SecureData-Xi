@@ -80,6 +80,7 @@ To extract the tar.gz files, you can use the following command in your terminal:
 ```bash
 tar -xzf <filename>.tar.gz
 ```
+
 ## Running the Project
 
 ### Backend
@@ -103,6 +104,13 @@ Run unit tests and generate JaCoCo coverage report:
 ```bash
 mvn clean test
 ```
+
+Run performance tests:
+
+```bash
+mvn clean test -DrunPerf=true -Dgroups=performance
+```
+
 Check code formatting and static analysis:
 ```bash
 mvn spotless:check
