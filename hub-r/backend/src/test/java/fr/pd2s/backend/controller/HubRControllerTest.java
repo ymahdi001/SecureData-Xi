@@ -63,7 +63,7 @@ class HubRControllerTest {
     List<EncryptedDataRecord> encryptedList = List.of(mockEncryptedRecord);
 
     DecryptedDataResponse mockDecryptedResponse =
-        new DecryptedDataResponse("TAG1", "{\"name\":\"John\"}");
+        new DecryptedDataResponse("TAG1", "X1", "{\"name\":\"John\"}");
 
     given(indexHashService.generateCompositeIndexes(clearTextQuery)).willReturn(hashedQuery);
     given(broadcastService.fetchFromAllXiNodes(hashedQuery)).willReturn(encryptedList);

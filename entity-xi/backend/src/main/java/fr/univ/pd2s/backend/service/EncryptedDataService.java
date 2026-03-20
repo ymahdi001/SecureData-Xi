@@ -6,6 +6,7 @@ import fr.univ.pd2s.backend.crypto.SymmetricKey;
 import fr.univ.pd2s.backend.mapper.EncryptionMapper;
 import fr.univ.pd2s.backend.model.DepositStatistics;
 import fr.univ.pd2s.backend.model.EncryptedData;
+import fr.univ.pd2s.backend.model.EncryptedDataResponse;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.model.EncryptionResult;
 import fr.univ.pd2s.backend.repository.EncryptedDataRepository;
@@ -24,11 +25,10 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Provides methods to:
  *
  * <ul>
- *   <li>Encrypt batches of JSON payloads using AES-GCM.
- *   <li>Encrypt AES keys with R's RSA public key.
- *   <li>Generate hashed indexes for secure searching.
- *   <li>Store encrypted data in distributed nodes (Xi).
+ *   <li>Encrypt tagged batches of JSON data using AES-GCM, storing them using hashed indexes for
+ *       retrieval.
  *   <li>Search stored data by hashed indexes without revealing the underlying content.
+ *   <li>Delete a batch of encrypted data using the tag that was used when depositing them.
  * </ul>
  */
 @Service
@@ -100,11 +100,27 @@ public class EncryptedDataService {
    * <p>Returns all records whose indexHash contains all entries from the provided map. This allows
    * secure search without revealing underlying data.
    *
-   * @param indexHash map of hashed attribute names and values to search for
+   * @param indexHash map of hashed attribute names and values to search for, the keys of the map
+   *     must also be hashed
    * @return list of matching encrypted data records
    */
-  public List<EncryptedData> searchByIndex(Map<String, String> indexHash) {
-    return repository.searchByHashedIndexes(indexHash);
+  public List<EncryptedDataResponse> searchByIndex(Map<String, String> indexHash) {
+    List<EncryptedData> matches = repository.searchByHashedIndexes(indexHash);
+
+    List<EncryptedDataResponse> response =
+        matches.stream()
+            .map(
+                e ->
+                    new EncryptedDataResponse(
+                        e.getId(),
+                        e.getEncryptedPayload(),
+                        e.getEncryptedKs(),
+                        e.getIv(),
+                        e.getTag(),
+                        e.getChecksum()))
+            .toList();
+
+    return response;
   }
 
   /**
