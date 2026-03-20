@@ -27,6 +27,7 @@ Cette application permet de rechercher et récupérer des données stockés par 
    - Le port de l'application (par défaut 8082).
    - Le compte administrateur (par défaut admin/admin).
    - L'authentification JWT (secret, durée de validité des tokens).
+        - Le secret-key doit être une chaîne d'au moins 32 caractères pour assurer la sécurité des tokens JWT.
    - Des commentaires sont présents dans le fichier pour vous guider dans la configuration.
 4. Configurer les indexes pour la recherche des données dans le fichier `hash-index.config.properties`. Assurez-vous que les champs indexés correspondent à ceux utilisés par les entités pour le hachage des données. Si les champs ne correspondent pas, la recherche peut ne pas fonctionner correctement.
 5. Configurer la liste des entités dans le fichier `xi-list.json`. Ce fichier doit contenir les adresses des entités pour pouvoir faire les requêtes de récupération. Assurez-vous que les adresses sont correctes et que les entités sont accessibles depuis Hub-R.
@@ -70,6 +71,12 @@ application:
 
 rsa: # Replace with your actual RSA private key
     private-key: rsa_private_key_here
+```
+
+Vous pouvez générer un secret-key avec la commande suivante:
+
+```bash
+openssl rand -base64 32
 ```
 
 ### hash-index-config.properties

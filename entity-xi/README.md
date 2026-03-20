@@ -29,6 +29,7 @@ Cette application permet de déposer des fichiers sur un serveur qui seront chif
    - Le port de l'application (par défaut 8080).
    - Le compte administrateur (par défaut admin/admin).
    - L'authentification JWT (secret, durée de validité des tokens).
+      - Le secret-key doit être une chaîne d'au moins 32 caractères pour assurer la sécurité des tokens JWT.
    - Des commentaires sont présents dans le fichier pour vous guider dans la configuration.
 4. Configurer les indexes pour la recherche des données dans le fichier `hash-index.config.properties`.
 5. Lancer l'application avec la commande suivante :
@@ -74,6 +75,12 @@ application:
       jwt: # Configuration JWT
          secret-key: your_jwt_secret_key_here
          expiration: time_in_milliseconds_here
+```
+
+Vous pouvez générer un secret-key avec la commande suivante:
+
+```bash
+openssl rand -base64 32
 ```
 
 ### hash-index-config.properties
