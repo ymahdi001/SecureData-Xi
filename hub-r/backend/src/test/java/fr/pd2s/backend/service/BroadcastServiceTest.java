@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import fr.pd2s.backend.model.EncryptedDataRecord;
+import fr.pd2s.backend.model.Xi;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +35,8 @@ class BroadcastServiceTest {
 
   @BeforeEach
   void setUp() {
-    when(dynamicXiProvider.getXiListUrls()).thenReturn(List.of("http://ip-x1", "http://ip-x2"));
+    when(dynamicXiProvider.getXiListUrls())
+        .thenReturn(List.of(new Xi("http://ip-x1", null), new Xi("http://ip-x2", null)));
   }
 
   @Test
@@ -108,9 +110,9 @@ class BroadcastServiceTest {
   void shouldHandleLargeNumberOfXiNodes() {
     Map<String, String> searchHashes = Map.of("tag", "massive-search");
 
-    List<String> hundredNodes = new ArrayList<>();
+    List<Xi> hundredNodes = new ArrayList<>();
     for (int i = 0; i < 100; i++) {
-      hundredNodes.add("http://ip-x" + i + "/api/fetch");
+      hundredNodes.add(new Xi("http://ip-x" + i + "/api/fetch", null));
     }
     when(dynamicXiProvider.getXiListUrls()).thenReturn(hundredNodes);
 
@@ -155,9 +157,9 @@ class BroadcastServiceTest {
   void shouldFetchDataFromOneNodeAmongOneHundred() {
     Map<String, String> searchHashes = Map.of("tag", "value");
 
-    List<String> hundredNodes = new ArrayList<>();
+    List<Xi> hundredNodes = new ArrayList<>();
     for (int i = 0; i < 100; i++) {
-      hundredNodes.add("http://ip-x" + i);
+      hundredNodes.add(new Xi("http://ip-x" + i, null));
     }
     when(dynamicXiProvider.getXiListUrls()).thenReturn(hundredNodes);
 
@@ -252,5 +254,56 @@ class BroadcastServiceTest {
 
     assertEquals(1, results.size(), "Must ignore the node that returned corrupted data");
     assertEquals("77", results.get(0).getId());
+  }
+
+  @Test
+  void shouldSaveOriginOfMultipleXi() {
+    Map<String, String> searchHashes = Map.of("firstname", "hashed-john");
+
+    EncryptedDataRecord[] responseNode1 = {
+      EncryptedDataRecord.builder().id("1").tag("tag1").build()
+    };
+    EncryptedDataRecord[] responseNode2 = {
+      EncryptedDataRecord.builder().id("2").tag("tag1").build(),
+      EncryptedDataRecord.builder().id("3").tag("tag2").build()
+    };
+    EncryptedDataRecord[] responseNode3 = {};
+    EncryptedDataRecord[] responseNode4 = {
+      EncryptedDataRecord.builder().id("5").tag("tag5").build(),
+      EncryptedDataRecord.builder().id("6").tag("tag2").build()
+    };
+
+    when(dynamicXiProvider.getXiListUrls())
+        .thenReturn(
+            List.of(
+                new Xi("http://ip-x1", null),
+                new Xi("http://ip-x2", null),
+                new Xi("http://ip-x3", null),
+                new Xi("http://ip-x4", null)));
+
+    when(restTemplate.postForObject(
+            eq("http://ip-x1/api/fetch"), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenReturn(responseNode1);
+
+    when(restTemplate.postForObject(
+            eq("http://ip-x2/api/fetch"), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenReturn(responseNode2);
+
+    when(restTemplate.postForObject(
+            eq("http://ip-x3/api/fetch"), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenReturn(responseNode3);
+
+    when(restTemplate.postForObject(
+            eq("http://ip-x4/api/fetch"), eq(searchHashes), eq(EncryptedDataRecord[].class)))
+        .thenReturn(responseNode4);
+
+    List<EncryptedDataRecord> results = broadcastService.fetchFromAllXiNodes(searchHashes);
+
+    assertEquals(5, results.size(), "Should combine records from all responsive nodes");
+    assertEquals("http://ip-x1", results.get(0).getOrigin());
+    assertEquals("http://ip-x2", results.get(1).getOrigin());
+    assertEquals("http://ip-x2", results.get(2).getOrigin());
+    assertEquals("http://ip-x4", results.get(3).getOrigin());
+    assertEquals("http://ip-x4", results.get(4).getOrigin());
   }
 }

@@ -1,5 +1,5 @@
 [
-  "http://localhost:8081",
-  "http://xi-1:8081",
-  "http://host.docker.internal:8081"
+  {"url":"http://localhost:8081"},
+  {"url":"http://xi-1:8081"},
+  {"url":"http://host.docker.internal:8081"}
 ]

@@ -4,7 +4,7 @@ import fr.univ.pd2s.backend.audit.AuditLogger;
 import fr.univ.pd2s.backend.config.ApiEndoints;
 import fr.univ.pd2s.backend.model.DeletionResponse;
 import fr.univ.pd2s.backend.model.DepositStatistics;
-import fr.univ.pd2s.backend.model.EncryptedData;
+import fr.univ.pd2s.backend.model.EncryptedDataResponse;
 import fr.univ.pd2s.backend.model.EncryptionBatchRequest;
 import fr.univ.pd2s.backend.service.EncryptedDataService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -111,14 +111,14 @@ public class EncryptedDataController {
    * @return list of matching encrypted data records
    */
   @PostMapping(ApiEndoints.FETCH)
-  public ResponseEntity<List<EncryptedData>> fetchByMultipleHashes(
+  public ResponseEntity<List<EncryptedDataResponse>> fetchByMultipleHashes(
       @RequestBody Map<String, String> indexHashes, HttpServletRequest httpRequest) {
     if (indexHashes == null || indexHashes.isEmpty()) {
       return ResponseEntity.badRequest().build();
     }
 
     auditLogger.logFetch(httpRequest.getRemoteAddr(), httpRequest.getRequestURI(), indexHashes);
-    List<EncryptedData> foundRecords = encryptionService.searchByIndex(indexHashes);
+    List<EncryptedDataResponse> foundRecords = encryptionService.searchByIndex(indexHashes);
     return ResponseEntity.ok(foundRecords);
   }
 

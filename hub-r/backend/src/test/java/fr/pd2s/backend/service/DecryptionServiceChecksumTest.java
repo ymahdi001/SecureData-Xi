@@ -13,7 +13,6 @@ import fr.pd2s.backend.decryption.SymmetricDecryptService;
 import fr.pd2s.backend.hashing.DataChecksumService;
 import fr.pd2s.backend.model.EncryptedDataRecord;
 import java.util.Base64;
-import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -51,7 +50,6 @@ class DecryptionServiceChecksumTest {
             .encryptedKs("encryptedKey")
             .iv(Base64.getEncoder().encodeToString(new byte[] {1, 2, 3, 4, 5, 6, 7, 8}))
             .checksum("validChecksum123")
-            .indexHash(Map.of("key1", "hash1"))
             .build();
 
     aesKey = new byte[] {1, 2, 3, 4, 5, 6, 7, 8};
@@ -100,7 +98,6 @@ class DecryptionServiceChecksumTest {
             .encryptedKs("encryptedKey")
             .iv(Base64.getEncoder().encodeToString(ivBytes))
             .checksum(null)
-            .indexHash(Map.of("key1", "hash1"))
             .build();
 
     when(rsaService.decryptKey("encryptedKey")).thenReturn(aesKey);
@@ -127,7 +124,6 @@ class DecryptionServiceChecksumTest {
             .encryptedKs("encryptedKey")
             .iv(Base64.getEncoder().encodeToString(ivBytes))
             .checksum("")
-            .indexHash(Map.of("key1", "hash1"))
             .build();
 
     when(rsaService.decryptKey("encryptedKey")).thenReturn(aesKey);

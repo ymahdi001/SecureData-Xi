@@ -1,6 +1,7 @@
 package fr.pd2s.backend.service;
 
 import fr.pd2s.backend.model.EncryptedDataRecord;
+import fr.pd2s.backend.model.Xi;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -26,7 +27,7 @@ public class BroadcastService {
   private static final String FETCH_ENDPOINT = "/api/fetch";
 
   public List<EncryptedDataRecord> fetchFromAllXiNodes(Map<String, String> indexHashes) {
-    List<String> currentList = dynamicXiProvider.getXiListUrls();
+    List<Xi> currentList = dynamicXiProvider.getXiListUrls();
 
     if (currentList == null || currentList.isEmpty()) {
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Xi list is empty");
@@ -37,9 +38,9 @@ public class BroadcastService {
     List<CompletableFuture<List<EncryptedDataRecord>>> futures =
         currentList.stream()
             .map(
-                url ->
+                xi ->
                     CompletableFuture.supplyAsync(
-                        () -> fetchFromSingleNode(url, indexHashes, failureCount)))
+                        () -> fetchFromSingleNode(xi, indexHashes, failureCount)))
             .collect(Collectors.toList());
 
     List<EncryptedDataRecord> allResults =
@@ -66,14 +67,21 @@ public class BroadcastService {
 
   /** Single thread */
   private List<EncryptedDataRecord> fetchFromSingleNode(
-      String baseUrl, Map<String, String> indexHashes, AtomicInteger failureCount) {
-    String fullUrl = baseUrl + FETCH_ENDPOINT;
+      Xi xi, Map<String, String> indexHashes, AtomicInteger failureCount) {
+    String fullUrl = xi.url() + FETCH_ENDPOINT;
 
     try {
       EncryptedDataRecord[] records =
           restTemplate.postForObject(fullUrl, indexHashes, EncryptedDataRecord[].class);
 
       if (records != null && records.length > 0) {
+        for (EncryptedDataRecord record : records) {
+          if (xi.alias() != null) {
+            record.setOrigin(xi.alias());
+          } else {
+            record.setOrigin(xi.url());
+          }
+        }
         return Arrays.asList(records);
       }
     } catch (RestClientException e) {
