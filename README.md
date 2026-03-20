@@ -14,11 +14,12 @@ It allows a **central hub (R)** to query and retrieve data from multiple **distr
 1. [Project Structure](#project-structure)
 2. [Prerequisites](#prerequisites)
 3. [Development Installation](#development-installation)
-4. [Running the Project](#running-the-project)
-5. [Tests and Coverage](#tests-and-coverage)
-6. [Git / Commit Standards](#git--commit-standards)
-7. [Contribution](#contribution)
-8. [Technologies Used](#technologies-used)
+4. [Release Installation](#release-installation)
+5. [Running the Project](#running-the-project)
+6. [Tests and Coverage](#tests-and-coverage)
+7. [Git / Commit Standards](#git--commit-standards)
+8. [Contribution](#contribution)
+9. [Technologies Used](#technologies-used)
 9. [Authors / Supervision](#authors--supervision)
 ----
 
@@ -68,6 +69,17 @@ Copy or modify configuration files as needed:
 - `entity-xi/backend/hash-index-config.properties`
 - `entity-xi/backend/xi-list.json`
 
+## Release Installation
+
+You can download the latest release from the GitLab repository here: [PD2S Releases](https://gitlab.emi.u-bordeaux.fr/pfe-data-network/projet/-/releases).
+
+There you will find 2 tar.gz files for the Hub-R and Entity-Xi components, each containing a README with installation and Configuration instructions. Make sure to follow those instructions carefully to set up the project correctly. They also include a .jar file and configuration files that you can use to run the project without needing to build it from source.
+
+To extract the tar.gz files, you can use the following command in your terminal:
+
+```bash
+tar -xzf <filename>.tar.gz
+```
 ## Running the Project
 
 ### Backend
