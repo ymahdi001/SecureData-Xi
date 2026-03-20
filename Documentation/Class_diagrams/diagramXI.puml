@@ -2,45 +2,113 @@
 ' ==========================
 ' Packages
 ' ==========================
+
+package "Audit" {
+    class AuditLogger
+}
+
 package "Controller" {
-    class EncryptedDataController
+    class EncryptedDataController {
+        - encryptedDataService: EncryptedDataService
+        - auditLogger: AuditLogger
+        + encryptBatchRequest(request: EncryptBatchRequest): ResponseEntity<void>
+        + deleteByTag(tag: String): ResponseEntity<DeletionResponse>
+        + fetchByMultipleHashes(indexHashes: Map<String, String>): ResponseEntity<List<EncryptedDataResponse>>
+        + getDistinctTags(): ResponseEntity<List<String>>
+    }
+
+    class AuthenticationController {
+        - authenticationService: AuthenticationService
+        + login(request: AuthenticationRequest): ResponseEntity
+        + createUser(request: AuthenticationRequest): ResponseEntity
+    }
 }
 
 package "Service" {
-    class EncryptedDataService
+    class EncryptedDataService{
+        - symmetricCryptoService: SymmetricCryptoService
+        - rsaCryptoService: RsaCryptoService
+        - indexHashService: IndexHashService
+        - encryptedDataRepository: EncryptedDataRepository
+        + encryptAndStoreBatch(request: EncryptBatchRequest): DepositStatistics
+        + deleteByTag(tag: String): long
+        + searchByIndex(indexHashes: Map<String, String>): List<EncryptedDataResponse>
+        + getDistinctTags(): List<String>
+    }
+}
+
+package "Crypto" {
     interface SymmetricCryptoService
     interface RsaCryptoService
-    interface IndexHashService
-}
-
-package "Adapters" {
-    class AesKeyAdapter
-    class AesGcmCryptoAdapter
-    class RsaCryptoAdapter
-}
-
-package "Interfaces" {
     interface SymmetricKey
+    class AesKeyAdapter implements SymmetricKey
+    class AesGcmCryptoAdapter implements SymmetricCryptoService
+    class RsaCryptoAdapter implements RsaCryptoService
+}
+
+
+package "Common" {
+    interface IndexHashService
+    class CompositeHashIndexAdapter implements IndexHashService
+}
+
+package "Security" {
+    class AuthenticationService {
+        - userRepository: UserRepository
+        - passwordEncoder: PasswordEncoder
+        - authenticationManager: AuthenticationManager
+        - jwtService: JwtService
+        + authenticate(request: AuthenticationRequest): AuthenticationResponse
+        + createUser(request: AuthenticationRequest): void
+    }
 }
 
 package "Models" {
-    class EncryptionResult
-    class EncryptedData
+    class EncryptionResult << (R,#FF7700) >> {
+        - encryptedPayload: String
+        - encryptedKs: String
+        - iv: String
+    }
+
+    class EncryptedData {
+        - id: long
+        - tag: String
+        - indexHash: Map<String, String>
+        - encryptedPayload: String
+        - encryptedKs: String
+        - iv: String
+        - checksum: String
+        - createdAt: Instant
+    }
+}
+
+package "Repository"{
+    interface EncryptedDataRepository extends EncryptedDataRepositioryCustom{
+        + deleteByTag(tag: String): long
+    }
+
+    interface EncryptedDataRepositioryCustom {
+        + findDistinctTags(): List<String>
+        + searchByHashedIndexes(indexHashes: Map<String, String>): List<EncryptedData>
+    }
+
+    class EncryptedDataRepositoryImpl implements EncryptedDataRepositioryCustom {}
 }
 
 ' ==========================
 ' Relations
 ' ==========================
-EncryptedDataController --> EncryptedDataService : uses
+EncryptedDataController o-- EncryptedDataService 
+AuditLogger o-- EncryptedDataController
+AuthenticationController o-- AuthenticationService
 
-EncryptedDataService --> SymmetricCryptoService : uses
-EncryptedDataService --> RsaCryptoService : uses
-EncryptedDataService --> IndexHashService : uses
-EncryptedDataService --> EncryptedData
-EncryptedDataService --> EncryptionResult
+EncryptedDataService o-- SymmetricCryptoService
+EncryptedDataService o-- IndexHashService 
+EncryptedDataService o-- EncryptedDataRepository
+EncryptedDataService ..> EncryptedData
+EncryptedDataService ..> EncryptionResult
 
-' Héritage / Implémentations
-AesKeyAdapter ..|> SymmetricKey
-AesGcmCryptoAdapter ..|> SymmetricCryptoService
-RsaCryptoAdapter ..|> RsaCryptoService
+AesGcmCryptoAdapter o-- RsaCryptoAdapter
+AesGcmCryptoAdapter ..> SymmetricKey : generates/uses
+
 @enduml
