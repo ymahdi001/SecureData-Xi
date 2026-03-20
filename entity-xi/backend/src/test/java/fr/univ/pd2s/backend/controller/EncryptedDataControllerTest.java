@@ -256,15 +256,8 @@ class EncryptedDataControllerTest {
     String sensitivePlainValue = "RIB-SECRET-123456789";
     Map<String, String> indexHashes = Map.of("rib", "hashed-rib-123");
 
-    EncryptedData mockRecord =
-        EncryptedData.builder()
-            .id("1")
-            .tag("tag1")
-            .indexHash(indexHashes)
-            .encryptedPayload("ciphertext-payload")
-            .encryptedKs("ciphertext-key")
-            .iv("iv-value")
-            .build();
+    EncryptedDataResponse mockRecord =
+        new EncryptedDataResponse("id1", "encrypted-payload-xyz", "ks", "iv", "tag1", "checksum1");
 
     when(encryptionService.searchByIndex(indexHashes)).thenReturn(List.of(mockRecord));
 
@@ -276,9 +269,9 @@ class EncryptedDataControllerTest {
                     .content(objectMapper.writeValueAsString(indexHashes)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(1))
-            .andExpect(jsonPath("$[0].encryptedPayload").value("ciphertext-payload"))
-            .andExpect(jsonPath("$[0].encryptedKs").value("ciphertext-key"))
-            .andExpect(jsonPath("$[0].iv").value("iv-value"))
+            .andExpect(jsonPath("$[0].encryptedPayload").value("encrypted-payload-xyz"))
+            .andExpect(jsonPath("$[0].encryptedKs").value("ks"))
+            .andExpect(jsonPath("$[0].iv").value("iv"))
             .andExpect(jsonPath("$[0].rib").doesNotExist())
             .andReturn();
 
